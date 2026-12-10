@@ -7,6 +7,17 @@ window.NebulaNestApp = {
       userInput: "",
       isLoading: false,
       activeView: "chat",
+      checkDrafts: [],
+      checksOpen: false,
+      taskRuns: [],
+      taskRunId: "",
+      taskState: null,
+      taskHistory: [],
+      taskListLoading: false,
+      taskDetailLoading: false,
+      taskListError: "",
+      taskDetailError: "",
+      taskActionId: "",
       abortController: null,
       userId: "user_" + Math.random().toString(36).slice(2, 11),
       sessionId: "session_" + Date.now(),
@@ -71,6 +82,7 @@ window.NebulaNestApp = {
     viewTitle() {
       const titles = {
         chat: { eyebrow: "主 Agent 协调检索、工具与执行计划", title: "研究与分析" },
+        tasks: { eyebrow: "跨会话查看工作流、交付验收与恢复点", title: "任务中心" },
         knowledge: { eyebrow: "管理本地文档与混合检索索引", title: "知识库" },
         config: { eyebrow: "管理 MCP、Skills 与命令权限", title: "配置中心" },
         memory: { eyebrow: "查看和维护跨会话的用户上下文", title: "长期记忆" },
@@ -111,6 +123,8 @@ window.NebulaNestApp = {
     contextProgressPercent() {
       const steps = this.contextPlanSteps;
       if (!this.latestAgentMessage) return 0;
+      const checks = this.latestAgentMessage.acceptance?.check_results;
+      if (checks?.length) return Math.round(100 * checks.filter(c => c.passed).length / checks.length);
       if (!steps.length) return this.isLoading ? 28 : 100;
       const complete = steps.filter((step) => ["done", "skipped"].includes(step.status)).length;
       const active = steps.some((step) => step.status === "in_progress") ? 0.45 : 0;
@@ -118,6 +132,8 @@ window.NebulaNestApp = {
     },
     contextProgressText() {
       if (!this.latestAgentMessage) return "等待任务";
+      const checks = this.latestAgentMessage.acceptance?.check_results;
+      if (checks?.length) return checks.filter(c => c.passed).length + " / " + checks.length + " 项验收";
       if (!this.contextPlanSteps.length) return this.isLoading ? "正在分析" : "已完成";
       const complete = this.contextPlanSteps.filter((step) => ["done", "skipped"].includes(step.status)).length;
       return `${complete} / ${this.contextPlanSteps.length}`;
@@ -128,6 +144,7 @@ window.NebulaNestApp = {
         ? this.latestAgentMessage.workflow.run_status
         : "";
       if (workflowStatus) return this.workflowStatusLabel(workflowStatus);
+      if (this.latestAgentMessage?.acceptance) return this.workflowStatusLabel(this.latestAgentMessage.acceptance.status);
       if (this.contextPlanSteps.some((step) => step.status === "failed")) return "需处理";
       if (this.contextPlanSteps.some((step) => ["pending", "in_progress"].includes(step.status))) return "待继续";
       return this.latestAgentMessage ? "已完成" : "就绪";
@@ -140,6 +157,7 @@ window.NebulaNestApp = {
     this.restoreState();
     this.loadSessionResources();
     this.syncShellContext();
+    if (this.activeView === "tasks") this.startTaskPolling();
     this.$nextTick(() => this.scrollToBottom());
   },
 
@@ -188,10 +206,12 @@ window.NebulaNestApp = {
         const saved = JSON.parse(raw);
         this.sessionId = saved.sessionId || this.sessionId;
         const restoredView = saved.activeView || "chat";
-        this.activeView = ["chat", "knowledge", "config", "memory"].includes(restoredView)
+        this.activeView = ["chat", "tasks", "knowledge", "config", "memory"].includes(restoredView)
           ? restoredView
           : "chat";
         this.userInput = saved.userInput || "";
+        this.checkDrafts = Array.isArray(saved.checkDrafts) ? saved.checkDrafts : [];
+        this.taskRunId = saved.taskRunId || "";
         this.messages = Array.isArray(saved.messages) ? saved.messages : [];
       } catch (error) {
         console.warn("State restore failed", error);
@@ -203,6 +223,8 @@ window.NebulaNestApp = {
         sessionId: this.sessionId,
         activeView: this.activeView,
         userInput: this.userInput,
+        checkDrafts: this.checkDrafts,
+        taskRunId: this.taskRunId,
         messages: this.messages.slice(-80),
       };
       localStorage.setItem(this.stateKey, JSON.stringify(state));
@@ -298,6 +320,8 @@ window.NebulaNestApp = {
       this.historyRequestId += 1;
       this.messages = [];
       this.userInput = "";
+      this.checkDrafts = [];
+      this.checksOpen = false;
       this.sessionId = "session_" + Date.now();
       this.activeView = "chat";
       this.showHistorySidebar = false;
@@ -340,9 +364,15 @@ window.NebulaNestApp = {
     userInput() {
       this.persistState();
     },
-    activeView() {
+    checkDrafts: {deep: true, handler() { this.persistState(); }},
+    activeView(view) {
       this.persistState();
       this.syncShellContext();
+      if (view === "tasks") this.startTaskPolling();
+      else this.stopTaskPolling();
     },
+  },
+  beforeUnmount() {
+    this.stopTaskPolling();
   },
 };

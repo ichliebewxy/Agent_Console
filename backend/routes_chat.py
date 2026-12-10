@@ -28,7 +28,7 @@ def _raise_model_error(error: Exception):
 @router.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatRequest):
     try:
-        result = await chat_with_agent(request.message, request.user_id, request.session_id)
+        result = await chat_with_agent(**_chat_args(request))
         return ChatResponse(**result)
     except HTTPException:
         raise
@@ -40,7 +40,7 @@ async def chat_endpoint(request: ChatRequest):
 async def chat_stream_endpoint(request: ChatRequest):
     async def event_generator():
         try:
-            async for chunk in chat_with_agent_stream(request.message, request.user_id, request.session_id):
+            async for chunk in chat_with_agent_stream(**_chat_args(request)):
                 yield chunk
         except Exception as exc:
             yield f"data: {json.dumps({'type': 'error', 'content': str(exc)}, ensure_ascii=False)}\n\n"
@@ -54,3 +54,10 @@ async def chat_stream_endpoint(request: ChatRequest):
             "X-Accel-Buffering": "no",
         },
     )
+
+
+def _chat_args(request: ChatRequest) -> dict:
+    return {
+        "user_text": request.message, "user_id": request.user_id, "session_id": request.session_id,
+        "acceptance_checks": request.model_dump()["acceptance_checks"],
+    }

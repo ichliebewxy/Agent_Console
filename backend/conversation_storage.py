@@ -39,12 +39,12 @@ class ConversationStorage:
                 ),
             }
             if same_message:
-                for key in ("rag_trace", "artifacts", "plan", "workflow"):
+                for key in ("rag_trace", "artifacts", "plan", "workflow", "acceptance"):
                     if key in previous:
                         record[key] = previous[key]
             if extra_message_data and idx < len(extra_message_data):
                 extra = extra_message_data[idx] or {}
-                for key in ("rag_trace", "artifacts", "plan", "workflow"):
+                for key in ("rag_trace", "artifacts", "plan", "workflow", "acceptance"):
                     if key in extra:
                         record[key] = extra[key]
             serialized.append(record)
@@ -97,29 +97,31 @@ class ConversationStorage:
         run_id: str,
         workflow: dict,
     ) -> bool:
-        """Update the UI projection for an existing durable workflow run."""
+        """Save recovery results even if the original SSE turn disconnected before its final write."""
         data = self._load()
-        session = data.get(user_id, {}).get(session_id)
-        if not isinstance(session, dict):
-            return False
-        messages = session.get("messages") or []
-        for record in reversed(messages):
-            current = record.get("workflow") or {}
-            if current.get("run_id") != run_id:
-                continue
-            record["workflow"] = workflow
-            record["plan"] = {
-                "objective": workflow.get("objective", ""),
-                "steps": workflow.get("steps", []),
-                "reflections": (record.get("plan") or {}).get("reflections", []),
-            }
-            if workflow.get("final_response"):
-                record["content"] = workflow["final_response"]
-            record["rag_trace"] = workflow.get("rag_trace")
-            session["updated_at"] = datetime.now().isoformat()
-            self._write(data)
-            return True
-        return False
+        session = data.setdefault(user_id, {}).setdefault(session_id, {"metadata": {}, "messages": []})
+        messages = session["messages"]
+        record = next((m for m in reversed(messages) if (m.get("workflow") or {}).get("run_id") == run_id), None)
+        now = datetime.now(UTC).isoformat()
+        if record is None:
+            if not workflow.get("request"):
+                return False
+            messages.append({"type": "human", "content": workflow["request"], "timestamp": now})
+            record = {"type": "ai", "content": "", "timestamp": now}
+            messages.append(record)
+        record["workflow"] = workflow
+        if "artifacts" in workflow:
+            record["artifacts"] = workflow["artifacts"]
+        record["plan"] = {
+            "objective": workflow.get("objective", ""),
+            "steps": workflow.get("steps", []),
+            "reflections": (record.get("plan") or {}).get("reflections", []),
+        }
+        record["content"] = workflow.get("final_response") or (workflow.get("last_error") or {}).get("message") or record["content"]
+        record["rag_trace"] = workflow.get("rag_trace")
+        session["updated_at"] = now
+        self._write(data)
+        return True
 
     def load(self, user_id: str, session_id: str) -> list:
         data = self._load()

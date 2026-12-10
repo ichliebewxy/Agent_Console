@@ -25,6 +25,7 @@ class StepState(TypedDict, total=False):
     detail: str
     status: StepStatus
     result: str
+    acceptance_checks: list[dict]
 
 
 class StepResult(TypedDict, total=False):
@@ -35,6 +36,7 @@ class StepResult(TypedDict, total=False):
     tool_events: list[dict[str, Any]]
     rag_trace: dict[str, Any] | None
     completed_at: str
+    check_results: list[dict]
 
 
 class ErrorInfo(TypedDict, total=False):
@@ -60,6 +62,7 @@ class WorkflowState(TypedDict, total=False):
     session_id: str
     request: str
     history: list[dict]
+    acceptance_checks: list[dict]
     created_at: str
     updated_at: str
 
@@ -96,6 +99,7 @@ def initial_workflow_state(
     session_id: str,
     request: str,
     history: list[dict] | None = None,
+    acceptance_checks: list[dict] | None = None,
 ) -> WorkflowState:
     now = utc_now()
     return {
@@ -105,6 +109,7 @@ def initial_workflow_state(
         "session_id": session_id,
         "request": request,
         "history": history or [],
+        "acceptance_checks": acceptance_checks or [],
         "created_at": now,
         "updated_at": now,
         "objective": request,
@@ -134,9 +139,13 @@ def ordered_steps(state: WorkflowState) -> list[StepState]:
 
 
 def plan_payload(state: WorkflowState) -> dict[str, Any]:
+    results = state.get("results") or {}
     return {
         "objective": state.get("objective") or state.get("request") or "",
-        "steps": [dict(step) for step in ordered_steps(state)],
+        "steps": [
+            {**step, "check_results": results.get(step["id"], {}).get("check_results", [])}
+            for step in ordered_steps(state)
+        ],
     }
 
 
@@ -147,8 +156,9 @@ def public_workflow_state(state: WorkflowState) -> dict[str, Any]:
         "user_id": state.get("user_id", ""),
         "session_id": state.get("session_id", ""),
         "request": state.get("request", ""),
+        "acceptance_checks": list(state.get("acceptance_checks") or []),
         "objective": state.get("objective", ""),
-        "steps": [dict(step) for step in ordered_steps(state)],
+        "steps": plan_payload(state)["steps"],
         "current_step_id": state.get("current_step_id"),
         "last_committed_step_id": state.get("last_committed_step_id"),
         "attempts": dict(state.get("attempts") or {}),

@@ -15,7 +15,7 @@ async def stream_workflow_events(initial_state: dict):
         "type": "workflow",
         "run_id": run_id,
         "status": "planning",
-        "resumable": True,
+        "resumable": False,
     }
     yield {
         "type": "plan_step",
@@ -83,21 +83,26 @@ async def stream_workflow_events(initial_state: dict):
                     yield {"type": "tool_step", "step": event}
                 output = str(result.get("output") or "")
                 step = (state.get("steps") or {}).get(step_id, {})
-                if output:
+                if output and not state.get("acceptance_checks"):
                     yield {"type": "content", "content": f"### {step.get('title', '步骤')}\n{output}\n"}
-            elif node_name == "validate_step" and state.get("validation_status") != "success":
+            elif node_name == "validate_step":
                 step_id = state.get("current_step_id")
                 step = (state.get("steps") or {}).get(step_id, {})
-                yield {
-                    "type": "execute",
-                    "step_id": step_id,
-                    "status": "failed" if state.get("validation_status") == "recover" else "in_progress",
-                    "title": step.get("title", ""),
-                    "result": ((state.get("last_error") or {}).get("message") or "")[:200],
-                }
+                checks = (state.get("results") or {}).get(step_id, {}).get("check_results", [])
+                if checks or state.get("validation_status") != "success":
+                    yield {
+                        "type": "execute",
+                        "step_id": step_id,
+                        "status": "failed" if state.get("validation_status") == "recover" else "in_progress",
+                        "title": step.get("title", ""),
+                        "result": ((state.get("last_error") or {}).get("message") or "")[:200],
+                        "check_results": checks,
+                    }
             elif node_name == "commit_step":
                 step_id = state.get("last_committed_step_id")
                 step = (state.get("steps") or {}).get(step_id, {})
+                if state.get("acceptance_checks") and step.get("result"):
+                    yield {"type": "content", "content": f"### {step['title']}\n{step['result']}\n"}
                 yield {
                     "type": "execute",
                     "step_id": step_id,
@@ -119,7 +124,7 @@ async def stream_workflow_events(initial_state: dict):
                     "type": "workflow",
                     "run_id": run_id,
                     "status": state.get("run_status"),
-                    "resumable": state.get("run_status") != "completed",
+                    "resumable": False,
                 }
 
     await register_run(public_workflow_state(state))

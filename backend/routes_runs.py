@@ -1,8 +1,13 @@
 """Durable workflow inspection, recovery, and time-travel routes."""
 
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Query
 
 from agent import storage
+from goal_mode import agent_cycle_budget
+from artifact_service import list_run_artifacts, open_run_artifact
+from routes_artifacts import artifact_response
 from checkpoint_service import (
     fork_run,
     get_run_history,
@@ -45,17 +50,29 @@ async def get_runs(user_id: str | None = None, session_id: str | None = None):
 @router.get("/{run_id}", response_model=WorkflowStateResponse)
 async def get_run(run_id: str):
     try:
-        return WorkflowStateResponse(state=await get_run_state(run_id))
+        state = await get_run_state(run_id)
+        state["artifacts"] = await asyncio.to_thread(list_run_artifacts, state)
+        return WorkflowStateResponse(state=state)
     except KeyError:
         raise HTTPException(status_code=404, detail="工作流运行不存在")
 
 
 @router.get("/{run_id}/checkpoints", response_model=WorkflowHistoryResponse)
-async def get_checkpoints(run_id: str, limit: int = Query(100, ge=1, le=500)):
-    checkpoints = await get_run_history(run_id, limit)
+async def get_checkpoints(run_id: str, limit: int = Query(100, ge=1, le=500), compact: bool = False):
+    checkpoints = await get_run_history(run_id, limit, compact=compact)
     if not checkpoints:
         raise HTTPException(status_code=404, detail="工作流运行不存在")
     return WorkflowHistoryResponse(checkpoints=checkpoints)
+
+
+@router.get("/{run_id}/artifacts/{step_id}/{artifact_path:path}")
+async def download_run_artifact(run_id: str, step_id: str, artifact_path: str, token: str = ""):
+    try:
+        state = await get_run_state(run_id)
+        opened = await asyncio.to_thread(open_run_artifact, state, step_id, artifact_path, token)
+        return artifact_response(*opened)
+    except (KeyError, OSError, ValueError):
+        raise HTTPException(status_code=404, detail="找不到该运行的产物")
 
 
 @router.post("/{run_id}/resume", response_model=WorkflowStateResponse)
@@ -64,8 +81,12 @@ async def resume(run_id: str, request: WorkflowActionRequest):
         current = await get_run_state(run_id)
         async with session_async_lock(current["user_id"], current["session_id"]):
             _require_managed_workspace(current)
-            state = await resume_run(run_id, request.model_dump(exclude_none=True))
-        _project_to_conversation(state)
+            payload = request.model_dump(exclude_none=True)
+            payload.setdefault("checkpoint_id", current.get("checkpoint_id"))
+            with agent_cycle_budget():
+                state = await resume_run(run_id, payload)
+            state["artifacts"] = await asyncio.to_thread(list_run_artifacts, state)
+            _project_to_conversation(state)
         return WorkflowStateResponse(state=state)
     except KeyError:
         raise HTTPException(status_code=404, detail="工作流运行不存在")
@@ -79,13 +100,12 @@ async def fork(run_id: str, request: WorkflowForkRequest):
         current = await get_run_state(run_id)
         async with session_async_lock(current["user_id"], current["session_id"]):
             _require_managed_workspace(current)
-            state = await fork_run(
-                run_id,
-                request.checkpoint_id,
-                request.patch,
-                continue_run=request.continue_run,
-            )
-        _project_to_conversation(state)
+            with agent_cycle_budget():
+                state = await fork_run(
+                    run_id, request.checkpoint_id, request.patch, continue_run=request.continue_run,
+                )
+            state["artifacts"] = await asyncio.to_thread(list_run_artifacts, state)
+            _project_to_conversation(state)
         return WorkflowStateResponse(state=state)
     except KeyError:
         raise HTTPException(status_code=404, detail="运行或检查点不存在")

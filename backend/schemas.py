@@ -1,6 +1,10 @@
+import re
+from pathlib import Path, PureWindowsPath
 from typing import Annotated, Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field, StringConstraints
+from artifact_service import DELIVERABLES_DIR
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from settings import LOCAL_RUN_COMMAND_MAX_CHARS
 
 RuntimeId = Annotated[
     str,
@@ -13,10 +17,56 @@ RuntimeId = Annotated[
 ]
 
 
+CheckText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=512)]
+
+
+class ArtifactCheck(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    path: CheckText
+
+    @field_validator("path")
+    @classmethod
+    def artifact_path(cls, value: str) -> str:
+        path = value.replace("\\", "/").removeprefix(f"{DELIVERABLES_DIR}/")
+        if (
+            PureWindowsPath(path).anchor
+            or any(part in {"", ".", ".."} for part in path.split("/"))
+            or re.search(r'[\x00-\x1f:<>|"?*]', path)
+        ):
+            raise ValueError("请使用 deliverables 内的相对文件路径")
+        return path
+
+
+class FileCheck(ArtifactCheck):
+    kind: Literal["file_exists"]
+
+
+class TableCheck(ArtifactCheck):
+    kind: Literal["table_columns"]
+    columns: list[CheckText] = Field(min_length=1, max_length=128)
+
+    @field_validator("path")
+    @classmethod
+    def table_format(cls, value: str) -> str:
+        if Path(value).suffix.lower() not in {".csv", ".tsv", ".xlsx"}:
+            raise ValueError("表格验收支持 CSV、TSV 和 XLSX")
+        return value
+
+
+class TestCheck(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["test_exit_code"]
+    command: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=LOCAL_RUN_COMMAND_MAX_CHARS)]
+
+
+AcceptanceCheck = Annotated[FileCheck | TableCheck | TestCheck, Field(discriminator="kind")]
+
+
 class ChatRequest(BaseModel):
     message: str
     user_id: RuntimeId = "default_user"
     session_id: RuntimeId = "default_session"
+    acceptance_checks: list[AcceptanceCheck] | None = Field(default=None, max_length=32)
 
 
 class RetrievedChunk(BaseModel):
@@ -89,6 +139,7 @@ class ChatResponse(BaseModel):
     artifacts: List[ArtifactInfo] = Field(default_factory=list)
     plan: Optional[Dict[str, Any]] = None
     workflow: Optional[Dict[str, Any]] = None
+    acceptance: dict[str, Any] | None = None
 
 
 class MessageInfo(BaseModel):
@@ -99,6 +150,7 @@ class MessageInfo(BaseModel):
     artifacts: List[ArtifactInfo] = Field(default_factory=list)
     plan: Optional[Dict[str, Any]] = None
     workflow: Optional[Dict[str, Any]] = None
+    acceptance: dict[str, Any] | None = None
 
 
 class SessionMessagesResponse(BaseModel):
@@ -133,6 +185,7 @@ class WorkflowActionRequest(BaseModel):
     action: Literal["retry", "modify", "skip", "abort"] = "retry"
     title: Optional[str] = None
     detail: Optional[str] = None
+    checkpoint_id: str | None = None
 
 
 class WorkflowForkRequest(BaseModel):

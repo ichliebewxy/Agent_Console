@@ -5,8 +5,10 @@ import threading
 from collections.abc import Awaitable, Callable
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from uuid import uuid4
 
+from acceptance import check_instructions, failed_checks, request_checks, run_checks
 from langchain.agents.middleware.types import AgentMiddleware
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
@@ -81,10 +83,11 @@ class GoalDirective:
     prompt: str
     condition: str = ""
     response: str = ""
+    checks: list[dict] = field(default_factory=list)
 
 
 def prepare_goal_request(
-    text: str, storage, user_id: str, session_id: str
+    text: str, storage, user_id: str, session_id: str, acceptance_checks: list[dict] | None = None
 ) -> GoalDirective:
     stripped = text.strip()
     if stripped.lower() == "/goal":
@@ -101,6 +104,15 @@ def prepare_goal_request(
                 f"最近原因：{state.get('last_reason') or '无'}"
             ),
         )
+    state = storage.load_goal_state(user_id, session_id)
+    retry = stripped.lower().split()
+    if retry[:2] == ["/goal", "retry"] and len(retry) <= 3:
+        if (not state or state.get("status") != "waiting_user"
+                or (len(retry) == 3 and retry[2] != state.get("goal_id"))):
+            return GoalDirective("status", "", response="该 Goal 已更新，当前没有可重做的这次验收。")
+        checks = state.get("acceptance_checks") or []
+        prompt = f"{state['condition']}\n上次验收需要修复\n{state.get('last_reason', '')}"
+        return GoalDirective("run", prompt + check_instructions(checks), state["condition"], checks=checks)
     if stripped.lower().startswith("/goal "):
         condition = stripped[6:].strip()
         if condition.lower() in _CLEAR_COMMANDS:
@@ -110,24 +122,34 @@ def prepare_goal_request(
             return GoalDirective(
                 "invalid", "", response=f"Goal 条件须为 1–{MAX_GOAL_LENGTH} 个字符。"
             )
+        checks = request_checks(condition, acceptance_checks)
         storage.save_goal_state(
             user_id,
             session_id,
             {
                 "condition": condition,
+                "goal_id": uuid4().hex,
+                "acceptance_checks": checks,
                 "status": "active",
                 "iterations": 0,
                 "last_reason": "",
             },
         )
-        return GoalDirective("run", condition, condition)
-    state = storage.load_goal_state(user_id, session_id)
-    if state and state.get("status") == "active":
+        return GoalDirective("run", condition + check_instructions(checks), condition, checks=checks)
+    if state and state.get("status") in {"active", "waiting_user"}:
         condition = str(state.get("condition") or "")
-        return GoalDirective(
-            "run", f"{text}\n\n当前 Goal 完成条件：{condition}", condition
-        )
-    return GoalDirective("normal", text)
+        checks = list(state.get("acceptance_checks") or [])
+        for check in request_checks(text, acceptance_checks):
+            if check not in checks:
+                checks.append(check)
+        if checks and (not state.get("goal_id") or checks != (state.get("acceptance_checks") or [])):
+            storage.save_goal_state(user_id, session_id, {
+                **state, "goal_id": state.get("goal_id") or uuid4().hex, "acceptance_checks": checks,
+            })
+        prompt = f"{text}\n\n当前 Goal 完成条件：{condition}" + check_instructions(checks)
+        return GoalDirective("run", prompt, condition, checks=checks)
+    checks = request_checks(text, acceptance_checks)
+    return GoalDirective("normal", text + check_instructions(checks), checks=checks)
 
 
 def update_goal(
@@ -138,6 +160,7 @@ def update_goal(
     status: str,
     reason: str,
     increment: bool = False,
+    check_results: list[dict] | None = None,
 ) -> dict | None:
     state = storage.load_goal_state(user_id, session_id)
     if not state:
@@ -148,6 +171,8 @@ def update_goal(
         "last_reason": reason[:2_000],
         "iterations": int(state.get("iterations", 0)) + int(increment),
     }
+    if check_results is not None:
+        updated["check_results"] = check_results
     storage.save_goal_state(user_id, session_id, updated)
     return updated
 
@@ -266,6 +291,8 @@ async def run_goal_loop(
     """Run, judge, and continue one active goal under the shared 100-cycle cap."""
     current = messages
     rounds = 0
+    goal = storage.load_goal_state(user_id, session_id) or {}
+    checks = goal.get("acceptance_checks") or []
 
     def fuse() -> str:
         reason = str(AgentCircuitOpen())
@@ -285,6 +312,15 @@ async def run_goal_loop(
 
         response = _final_response(result)
         evidence = result.get("messages", []) if isinstance(result, dict) else []
+        if checks:
+            results = await run_checks(checks)
+            gaps = failed_checks(results)
+            if gaps:
+                update_goal(storage, user_id, session_id, status="waiting_user", reason=gaps,
+                            increment=True, check_results=results)
+                return f"Goal 等待重做。\n{gaps}"
+            update_goal(storage, user_id, session_id, status="active", reason="交付验收通过", check_results=results)
+            evidence = [*evidence, SystemMessage(content="服务端验收结果\n" + json.dumps(results, ensure_ascii=False))]
         try:
             verdict = await evaluate_goal(evaluator_model, condition, evidence)
         except Exception as exc:  # noqa: BLE001 - halt continuation if judgement fails

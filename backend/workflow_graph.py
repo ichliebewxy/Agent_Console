@@ -8,6 +8,7 @@ import re
 from collections.abc import Awaitable, Callable
 
 import plan_execute
+from acceptance import check_instructions, failed_checks, run_checks
 from agent_state import merge_rag_traces, set_conversation_history
 from goal_mode import AgentCircuitOpen
 from langgraph.graph import END, START, StateGraph
@@ -74,7 +75,8 @@ def _plan_from_state(state: WorkflowState) -> plan_execute.Plan:
     return plan_execute.Plan(
         objective=state.get("objective") or state.get("request") or "",
         steps=[
-            plan_execute.PlanStep(**steps[step_id])
+            # A checkpoint patch can reuse a public step, including its display-only results.
+            plan_execute.PlanStep(**{key: value for key, value in steps[step_id].items() if key != "check_results"})
             for step_id in state.get("step_order") or []
             if step_id in steps
         ],
@@ -116,12 +118,20 @@ async def _plan(state: WorkflowState) -> dict:
             [], state.get("request") or "", state["user_id"], state["session_id"]
         )
     plan = await plan_execute.generate_plan(
-        state.get("request") or "",
+        (state.get("request") or "") + check_instructions(state.get("acceptance_checks") or []),
         max_steps=PLAN_EXECUTE_MAX_STEPS,
         history=[
             {"type": "system", "content": str(message.content)} for message in resources
         ] + (state.get("history") or []),
     )
+    for check in state.get("acceptance_checks") or []:
+        target = check.get("path") or check["command"]
+        owner = next(
+            (s for s in reversed(plan.steps) if target in s.title or target in s.detail),
+            plan.steps[-1],
+        )
+        if check not in owner.acceptance_checks:
+            owner.acceptance_checks.append(check)
     return {
         **_plan_update(plan),
         "run_status": "running",
@@ -177,7 +187,10 @@ def _build_instruction(state: WorkflowState) -> str:
     step_id = state["current_step_id"]
     index = state.get("step_order", []).index(step_id)
     step = next(item for item in plan.steps if item.id == step_id)
-    return plan_execute.build_step_instruction(plan, step, index + 1, len(plan.steps))
+    instruction = plan_execute.build_step_instruction(plan, step, index + 1, len(plan.steps))
+    previous = (state.get("results") or {}).get(step_id, {}).get("check_results") or []
+    gaps = failed_checks(previous)
+    return instruction + (f"\n\n上次验收需要修复\n{gaps}" if gaps else "")
 
 
 def _make_execute_node(execute_step: StepExecutor):
@@ -242,6 +255,21 @@ async def _validate_step(state: WorkflowState) -> dict:
         or bool(failed_events)
         or contains_error_result(error_text)
     )
+    gaps = ""
+    if not has_error:
+        # Later changes must preserve earlier deliverables before publishing a new version.
+        applicable = [
+            check for step in (state.get("steps") or {}).values()
+            if step["id"] == step_id or step.get("status") == "done"
+            for check in step.get("acceptance_checks") or []
+        ]
+        checks = [check for check in state.get("acceptance_checks") or [] if check in applicable]
+        with bind_runtime_context(state["user_id"], state["session_id"], state["run_id"], step_id):
+            result["check_results"] = await run_checks(checks)
+        gaps = failed_checks(result["check_results"])
+        if gaps:
+            has_error = True
+            error_text = gaps
     if not has_error:
         result["validation"] = "success"
         results = dict(state.get("results") or {})
@@ -253,8 +281,13 @@ async def _validate_step(state: WorkflowState) -> dict:
             "updated_at": utc_now(),
         }
 
-    unknown = "UNKNOWN_EFFECT:" in error_text
-    retryable = _is_transient_error(error_text)
+    unknown = not gaps and "UNKNOWN_EFFECT:" in error_text
+    retryable = not gaps and _is_transient_error(error_text)
+    kind = "transient" if retryable else "step_failed"
+    if gaps:
+        kind = "acceptance_failed"
+    elif unknown:
+        kind = "unknown_effect"
     attempts = int((state.get("attempts") or {}).get(step_id, 0))
     validation = "retry" if retryable and attempts <= WORKFLOW_MAX_RETRIES else "recover"
     result["validation"] = validation
@@ -265,7 +298,7 @@ async def _validate_step(state: WorkflowState) -> dict:
         "results": results,
         "validation_status": validation,
         "last_error": {
-            "kind": "unknown_effect" if unknown else ("transient" if retryable else "step_failed"),
+            "kind": kind,
             "message": error_text[:2000] or "步骤未产生可验证结果。",
             "step_id": step_id,
             "retryable": retryable,
@@ -331,6 +364,11 @@ async def _reflect(state: WorkflowState) -> dict:
     try:
         reflection = await plan_execute.reflect(plan, last)
         notes = plan_execute.apply_reflection(plan, reflection)
+        if reflection.decision == "complete" and any(
+            step.acceptance_checks and step.status == "pending" for step in plan.steps
+        ):
+            reflection.decision = "continue"
+            reflection.reason = "仍有待执行的验收条件。"
         return {
             **_plan_update(plan),
             "reflection_decision": reflection.decision,
@@ -369,7 +407,7 @@ async def _compensate(state: WorkflowState) -> dict:
     steps = dict(state.get("steps") or {})
     step = dict(steps[step_id])
     step["status"] = "failed"
-    step["result"] = str((state.get("results") or {}).get(step_id, {}).get("output") or "")
+    step["result"] = (state.get("last_error") or {}).get("message", "")
     steps[step_id] = step
     receipts = dict(state.get("effect_receipts") or {})
     receipts[receipt["operation_key"]] = receipt
@@ -387,12 +425,12 @@ async def _recovery_gate(state: WorkflowState) -> dict:
             "run_id": state.get("run_id"),
             "step_id": state.get("current_step_id"),
             "error": state.get("last_error"),
-            "actions": ["retry", "modify", "skip", "abort"],
+            "actions": recovery_actions(state),
         }
     )
     payload = choice if isinstance(choice, dict) else {"action": str(choice or "")}
     action = str(payload.get("action") or "retry").lower()
-    if action not in {"retry", "modify", "skip", "abort"}:
+    if action not in recovery_actions(state):
         action = "retry"
     step_id = state.get("current_step_id")
     steps = dict(state.get("steps") or {})
@@ -418,6 +456,13 @@ async def _recovery_gate(state: WorkflowState) -> dict:
     }
 
 
+def recovery_actions(state: WorkflowState) -> list[str]:
+    actions = ["retry", "modify", "abort"]
+    if not _current_step(state).get("acceptance_checks"):
+        actions.insert(2, "skip")
+    return actions
+
+
 def _after_recovery(state: WorkflowState) -> str:
     action = state.get("recovery_action", "retry")
     if action == "abort":
@@ -440,7 +485,7 @@ async def _finalize_success(state: WorkflowState) -> dict:
 
 async def _finalize_failed(state: WorkflowState) -> dict:
     response = state.get("final_response", "").strip()
-    reason = state.get("reflection_reason") or (state.get("last_error") or {}).get("message") or "任务已终止。"
+    reason = (state.get("last_error") or {}).get("message") or state.get("reflection_reason") or "任务已终止。"
     if reason and reason not in response:
         response = f"{response}\n\n任务未完成：{reason}".strip()
     return {

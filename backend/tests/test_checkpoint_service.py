@@ -117,7 +117,10 @@ class CheckpointServiceTests(unittest.IsolatedAsyncioTestCase):
                     storage.save("user", "session", [])
                     app = FastAPI()
                     app.include_router(routes_sessions.router)
-                    with patch.object(routes_sessions, "storage", storage):
+                    with (
+                        patch.object(routes_sessions, "storage", storage),
+                        patch.object(routes_sessions.memory_service, "delete_all") as delete_memory,
+                    ):
                         async with httpx.AsyncClient(
                             transport=httpx.ASGITransport(app=app),
                             base_url="http://test",
@@ -125,6 +128,7 @@ class CheckpointServiceTests(unittest.IsolatedAsyncioTestCase):
                             response = await client.delete("/sessions/user/session")
 
                     self.assertEqual(response.status_code, 200)
+                    delete_memory.assert_called_once()
                     self.assertEqual(response.json()["session_id"], "session")
                     self.assertEqual(storage.list_sessions("user"), [])
                     self.assertFalse(session_files_dir("user", "session", create=False).exists())

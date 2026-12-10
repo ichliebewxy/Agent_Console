@@ -11,11 +11,18 @@ Object.assign(window.NebulaNestApp.methods, {
   },
 
   async handleSend() {
-    const text = this.userInput.trim();
+    try {
+      await this.submitChat(this.userInput.trim(), this.buildAcceptanceChecks(), true);
+    } catch (error) {
+      this.notify(error.message);
+    }
+  },
+
+  async submitChat(text, checks, fromComposer = false) {
     if (!text || this.isLoading || this.isComposing || this.sessionResourcesLoading || this.sessionResourcesSaving) return;
 
     this.messages.push({ id: this.createId(), text, isUser: true });
-    this.userInput = "";
+    if (fromComposer) this.userInput = "";
     this.isLoading = true;
     this.persistState();
     this.$nextTick(() => {
@@ -40,18 +47,28 @@ Object.assign(window.NebulaNestApp.methods, {
     });
     const botMsgIdx = this.messages.length - 1;
     this.abortController = new AbortController();
+    let accepted = false;
 
     try {
       const response = await fetch("/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, user_id: this.userId, session_id: this.sessionId }),
+        body: JSON.stringify({ message: text, user_id: this.userId, session_id: this.sessionId, acceptance_checks: checks }),
         signal: this.abortController.signal,
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(Array.isArray(error.detail) ? error.detail.map(row => row.msg).join(" · ") : error.detail || "HTTP " + response.status);
+      }
+      accepted = true;
+      if (fromComposer) {
+        this.checkDrafts = [];
+        this.checksOpen = false;
+      }
       if (!response.body) throw new Error("浏览器不支持流式响应");
       await this.readSseStream(response.body, botMsgIdx);
     } catch (error) {
+      if (fromComposer && !accepted && !this.userInput) this.userInput = text;
       const botMessage = this.activeAssistantMessage(botMsgIdx);
       botMessage.isThinking = false;
       botMessage.text = error.name === "AbortError"
@@ -112,6 +129,11 @@ Object.assign(window.NebulaNestApp.methods, {
       } else if (data.type === "artifacts") {
         const botMessage = this.activeAssistantMessage(botMsgIdx);
         botMessage.artifacts = data.artifacts || [];
+      } else if (data.type === "acceptance") {
+        const botMessage = this.activeAssistantMessage(botMsgIdx);
+        botMessage.acceptance = data.acceptance;
+        if (data.response !== undefined) botMessage.text = data.response;
+        botMessage.isThinking = false;
       } else if (data.type === "memory_extraction") {
         this.watchMemoryExtraction(data.job_id);
       } else if (data.type === "plan") {
@@ -127,6 +149,9 @@ Object.assign(window.NebulaNestApp.methods, {
           run_id: data.run_id || (botMessage.workflow && botMessage.workflow.run_id),
           run_status: data.status || (botMessage.workflow && botMessage.workflow.run_status),
           resumable: data.resumable,
+          session_id: this.sessionId,
+          checkpoint_id: data.checkpoint_id || botMessage.workflow?.checkpoint_id,
+          last_error: data.last_error || data.interrupts?.[0]?.error,
           interrupts: data.interrupts || (botMessage.workflow && botMessage.workflow.interrupts) || [],
         };
       } else if (data.type === "plan_step") {
@@ -140,6 +165,7 @@ Object.assign(window.NebulaNestApp.methods, {
         if (target) {
           target.status = data.status;
           if (data.result !== undefined) target.result = data.result;
+          if (Array.isArray(data.check_results)) target.check_results = data.check_results;
         }
       } else if (data.type === "reflect") {
         const botMessage = this.activeAssistantMessage(botMsgIdx);
@@ -266,6 +292,10 @@ Object.assign(window.NebulaNestApp.methods, {
     }
     const userId = this.userId;
     const requestId = ++this.historyRequestId;
+    if (this.sessionId !== sessionId) {
+      this.checkDrafts = [];
+      this.checksOpen = false;
+    }
     this.sessionId = sessionId;
     this.activeView = "chat";
     this.showHistorySidebar = false;
@@ -282,6 +312,7 @@ Object.assign(window.NebulaNestApp.methods, {
         isUser: msg.type === "human",
         plan: msg.plan || null,
         workflow: msg.workflow || null,
+        acceptance: msg.acceptance || null,
         ragTrace: msg.rag_trace || null,
         ragSteps: [],
         toolSteps: [],
@@ -297,42 +328,4 @@ Object.assign(window.NebulaNestApp.methods, {
     }
   },
 
-  async handleWorkflowAction(msg, action) {
-    const runId = msg && msg.workflow && msg.workflow.run_id;
-    if (!runId || this.isLoading) return;
-    const payload = { action };
-    if (action === "modify") {
-      const current = (msg.plan && msg.plan.steps || []).find((step) => step.status === "failed");
-      const detail = window.prompt("请输入修改后的步骤说明", current && current.detail || "");
-      if (detail === null) return;
-      payload.detail = detail.trim();
-    }
-    this.isLoading = true;
-    msg.workflow.run_status = "running";
-    try {
-      const response = await fetch(`/runs/${encodeURIComponent(runId)}/resume`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
-      const state = data.state || {};
-      msg.workflow = state;
-      msg.plan = {
-        ...(msg.plan || {}),
-        objective: state.objective || "",
-        steps: state.steps || [],
-      };
-      if (state.final_response) msg.text = state.final_response;
-      msg.ragTrace = state.rag_trace || msg.ragTrace;
-      this.notify(state.run_status === "completed" ? "工作流已完成" : "工作流状态已更新");
-    } catch (error) {
-      msg.workflow.run_status = "waiting_user";
-      this.notify(`恢复失败：${error.message}`);
-    } finally {
-      this.isLoading = false;
-      this.persistState();
-    }
-  },
 });

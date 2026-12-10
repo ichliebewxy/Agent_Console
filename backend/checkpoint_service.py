@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+from contextlib import contextmanager
 from typing import Any
 
 os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
@@ -12,8 +13,8 @@ os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
-from settings import PROJECT_ROOT, WORKFLOW_CHECKPOINT_PATH
-from workflow_graph import build_workflow_graph
+from settings import PLAN_EXECUTE_MAX_STEPS, PROJECT_ROOT, WORKFLOW_CHECKPOINT_PATH, WORKFLOW_MAX_RETRIES
+from workflow_graph import build_workflow_graph, recovery_actions
 from workflow_state import public_workflow_state, utc_now
 from workspace_transaction import restore_step_version
 
@@ -22,6 +23,16 @@ _CHECKPOINTER = None
 _WORKFLOW = None
 _RUN_INDEX_PATH = PROJECT_ROOT / "data" / "workflow_runs.json"
 _RUN_INDEX_LOCK = asyncio.Lock()
+_EXECUTING: set[str] = set()
+
+
+@contextmanager
+def executing_run(run_id: str):
+    _EXECUTING.add(run_id)
+    try:
+        yield
+    finally:
+        _EXECUTING.discard(run_id)
 
 
 def workflow_config(run_id: str, checkpoint_id: str | None = None) -> dict:
@@ -30,7 +41,7 @@ def workflow_config(run_id: str, checkpoint_id: str | None = None) -> dict:
     configurable = {"thread_id": run_id, "checkpoint_ns": ""}
     if checkpoint_id:
         configurable["checkpoint_id"] = checkpoint_id
-    return {"configurable": configurable}
+    return {"configurable": configurable, "recursion_limit": max(100, (PLAN_EXECUTE_MAX_STEPS + 1) * (8 + 3 * WORKFLOW_MAX_RETRIES))}
 
 
 async def initialize_checkpoint_service(execute_step) -> None:
@@ -98,9 +109,11 @@ async def register_run(state: dict) -> None:
             "session_id": state.get("session_id", previous.get("session_id", "")),
             "request": state.get("request", previous.get("request", "")),
             "run_status": state.get("run_status", previous.get("run_status", "planning")),
-            "updated_at": utc_now(),
+            "updated_at": state.get("updated_at") or utc_now(),
             "created_at": previous.get("created_at") or state.get("created_at") or utc_now(),
         }
+        if state.get("checkpoint_id"):
+            index[run_id]["checkpoint_id"] = state["checkpoint_id"]
         await asyncio.to_thread(_write_run_index, index)
 
 
@@ -112,7 +125,18 @@ async def list_runs(user_id: str | None = None, session_id: str | None = None) -
         rows = [row for row in rows if row.get("user_id") == user_id]
     if session_id is not None:
         rows = [row for row in rows if row.get("session_id") == session_id]
-    return sorted(rows, key=lambda row: row.get("updated_at", ""), reverse=True)
+    for row in rows:
+        if row.get("run_status") in {"completed", "failed"} and row["run_id"] not in _EXECUTING:
+            continue
+        try:
+            state = await get_run_state(row["run_id"])
+        except KeyError:  # The first durable checkpoint may still be pending.
+            continue
+        row.update({key: state[key] for key in ("run_status", "updated_at", "resumable", "checkpoint_id")})
+        step = next((s for s in state["steps"] if s["id"] == state["current_step_id"]), {})
+        row["current_step_title"] = step.get("title", "")
+    rows.sort(key=lambda row: row.get("updated_at", ""), reverse=True)
+    return sorted(rows, key=lambda row: not (row.get("resumable") or row.get("run_status") == "waiting_user"))
 
 
 async def delete_session_runs(user_id: str, session_id: str) -> None:
@@ -171,17 +195,23 @@ async def get_run_state(run_id: str) -> dict:
     if not snapshot.values:
         raise KeyError(run_id)
     state = serialize_snapshot(snapshot)
-    await register_run(state)
+    state["resumable"] = bool(snapshot.next) and state["run_status"] not in {"failed", "completed"} and run_id not in _EXECUTING
     return state
 
 
-async def get_run_history(run_id: str, limit: int = 100) -> list[dict]:
+async def get_run_history(run_id: str, limit: int = 100, *, compact: bool = False) -> list[dict]:
     rows = []
     async for snapshot in get_workflow().aget_state_history(
         workflow_config(run_id),
         limit=max(1, min(limit, 500)),
     ):
-        rows.append(serialize_snapshot(snapshot))
+        state = serialize_snapshot(snapshot)
+        if compact:
+            step_id = state["current_step_id"] or state["last_committed_step_id"]
+            step = next((s for s in state["steps"] if s["id"] == step_id), {})
+            state = {**{key: state[key] for key in ("checkpoint_id", "created_at", "next", "run_status")},
+                     "step_title": step.get("title", ""), "sequence": state["metadata"].get("step")}
+        rows.append(state)
     return rows
 
 
@@ -191,26 +221,28 @@ async def resume_run(run_id: str, payload: dict) -> dict:
     if not snapshot.values:
         raise KeyError(run_id)
     has_interrupt = any(getattr(task, "interrupts", None) for task in snapshot.tasks or ())
-    if has_interrupt:
-        result = await workflow.ainvoke(
-            Command(resume=payload),
-            workflow_config(run_id),
-            durability="sync",
-        )
-    else:
-        if snapshot.values.get("run_status") in {"completed", "failed"}:
-            raise ValueError("该工作流已经结束，无法继续恢复。")
-        action = str(payload.get("action") or "retry")
-        config = snapshot.config
-        if action == "abort":
-            config = await workflow.aupdate_state(
-                config,
+    if payload.get("checkpoint_id") and payload["checkpoint_id"] != _checkpoint_id(snapshot.config):
+        raise ValueError("恢复点已更新，请刷新任务后再操作。")
+    if not snapshot.next or snapshot.values.get("run_status") in {"completed", "failed"}:
+        raise ValueError("该工作流已经结束，无法继续恢复。")
+    action = payload.get("action", "retry")
+    if has_interrupt and action not in recovery_actions(snapshot.values):
+        raise ValueError("本步骤包含必需的验收条件，请重做或终止。")
+    with executing_run(run_id):
+        if not has_interrupt and action == "abort":
+            await workflow.aupdate_state(
+                snapshot.config,
                 {"run_status": "failed", "last_error": {"kind": "aborted", "message": "用户终止任务。"}},
+                as_node="finalize_failed",
             )
-        result = await workflow.ainvoke(None, config, durability="sync")
-    state = public_workflow_state(result)
+        else:
+            if not has_interrupt and action != "retry":
+                raise ValueError("该检查点仅支持继续执行或终止。")
+            await workflow.ainvoke(Command(resume=payload) if has_interrupt else None,
+                                   workflow_config(run_id), durability="sync")
+    state = await get_run_state(run_id)
     await register_run(state)
-    return await get_run_state(run_id)
+    return state
 
 
 def _state_patch(values: dict) -> dict:
@@ -277,5 +309,8 @@ async def fork_run(
     source_config["configurable"] = configurable
     fork_config = await workflow.aupdate_state(source_config, update)
     if continue_run and source_has_next:
-        await workflow.ainvoke(None, fork_config, durability="sync")
-    return await get_run_state(run_id)
+        with executing_run(run_id):
+            await workflow.ainvoke(None, fork_config, durability="sync")
+    state = await get_run_state(run_id)
+    await register_run(state)
+    return state

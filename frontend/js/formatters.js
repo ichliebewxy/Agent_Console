@@ -129,6 +129,9 @@ Object.assign(window.NebulaNestApp.methods, {
       rolling_back: "回滚中",
       failed: "已终止",
       completed: "已完成",
+      active: "进行中",
+      fused: "已达轮次上限",
+      impossible: "无法完成",
     };
     return map[status] || status || "";
   },

@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import memory_service
 import plan_execute
+from acceptance import failed_checks, run_checks
 from agent_prompt import SYSTEM_PROMPT
 from agent_state import (
     begin_rag_trace_capture,
@@ -13,9 +14,10 @@ from agent_state import (
     get_last_rag_context,
     reset_tool_call_guards,
 )
-from artifact_service import list_session_artifacts
+from artifact_service import list_run_artifacts, list_session_artifacts
 from chat_models import build_chat_model
 from checkpoint_service import (
+    executing_run,
     get_run_state,
     get_workflow,
     register_run,
@@ -225,7 +227,7 @@ class _ToolStepQueueProxy:
         self._queue.put_nowait({"type": "tool_step", "step": step})
 
 
-def _should_plan_execute(user_text: str) -> bool:
+def _should_plan_execute(user_text: str, *, has_checks: bool = False) -> bool:
     if not PLAN_EXECUTE_ENABLED:
         return False
     try:
@@ -236,7 +238,7 @@ def _should_plan_execute(user_text: str) -> bool:
         # Managed staging/version rollback cannot cover an existing local project.
         # Let the main agent perform multi-step project work directly.
         return False
-    return plan_execute.is_multi_step_task(user_text)
+    return has_checks or plan_execute.is_multi_step_task(user_text)
 
 
 async def execute_workflow_step(instruction: str) -> dict:
@@ -270,6 +272,7 @@ def _persist_response(
     artifacts: list,
     plan: dict | None = None,
     workflow: dict | None = None,
+    acceptance: dict | None = None,
 ):
     messages.append(AIMessage(content=response))
     metadata = {"rag_trace": rag_trace, "artifacts": artifacts}
@@ -277,25 +280,57 @@ def _persist_response(
         metadata["plan"] = plan
     if workflow is not None:
         metadata["workflow"] = workflow
+    if acceptance is not None:
+        metadata["acceptance"] = acceptance
     extra = [None] * (len(messages) - 1) + [metadata]
     storage.save(user_id, session_id, messages, extra_message_data=extra)
+
+
+def _goal_acceptance(directive, user_id: str, session_id: str):
+    if not directive.checks:
+        return None
+    goal = storage.load_goal_state(user_id, session_id) or {}
+    return {"kind": "goal", "goal_id": goal.get("goal_id"), "status": goal.get("status"),
+            "check_results": goal.get("check_results") or []}
+
+
+async def _checked_direct_turn(user_text, directive, messages):
+    try:
+        result = await agent.ainvoke({"messages": messages}, config={"recursion_limit": _AGENT_RECURSION_LIMIT})
+    except AgentCircuitOpen as exc:
+        return str(exc), {"kind": "turn", "status": "fused", "check_results": [], "request": user_text,
+                          "acceptance_checks": directive.checks}
+    results = await run_checks(directive.checks)
+    gaps = failed_checks(results)
+    response = "交付等待重做。\n" + gaps if gaps else _extract_response(result)
+    return response, {"kind": "turn", "status": "waiting_user" if gaps else "completed",
+                      "check_results": results, "request": user_text, "acceptance_checks": directive.checks}
+
+
+async def _response_artifacts(workflow, user_id, session_id):
+    if workflow is None:
+        return await asyncio.to_thread(list_session_artifacts, user_id, session_id)
+    artifacts = await asyncio.to_thread(list_run_artifacts, workflow)
+    workflow["artifacts"] = artifacts
+    return artifacts
 
 
 async def chat_with_agent(
     user_text: str,
     user_id: str = "default_user",
     session_id: str = "default_session",
+    acceptance_checks: list[dict] | None = None,
 ):
     async with session_async_lock(user_id, session_id):
         with agent_cycle_budget():
-            return await _chat_with_agent_locked(user_text, user_id, session_id)
+            return await _chat_with_agent_locked(user_text, user_id, session_id, acceptance_checks)
 
 
-async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str):
+async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str, acceptance_checks=None):
     if agent is None:
         raise RuntimeError("主 Agent 尚未初始化，请先等待 init_agent_async() 完成。")
     with bind_runtime_context(user_id, session_id):
-        directive = prepare_goal_request(user_text, storage, user_id, session_id)
+        directive = prepare_goal_request(user_text, storage, user_id, session_id, acceptance_checks)
         if directive.response:
             return _command_response(user_text, user_id, session_id, directive.response)
         messages, raw_history = _prepare_messages(directive.prompt, user_id, session_id)
@@ -304,7 +339,8 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str)
 
         workflow_data = None
         plan_data = None
-        if _should_plan_execute(user_text) and not directive.condition:
+        acceptance = None
+        if not directive.condition and _should_plan_execute(user_text, has_checks=bool(directive.checks)):
             run_id = str(uuid4())
             initial = initial_workflow_state(
                 run_id,
@@ -312,27 +348,26 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str)
                 session_id,
                 user_text,
                 history=_serialize_history(messages[:-1]),
+                acceptance_checks=directive.checks,
             )
             # The turn lock covers history loading, workflow mutations and
             # response persistence for this session.
             await register_run(initial)
             try:
-                await get_workflow().ainvoke(
-                    initial,
-                    workflow_config(run_id),
-                    durability="sync",
-                )
+                with executing_run(run_id):
+                    await get_workflow().ainvoke(initial, workflow_config(run_id), durability="sync")
             except AgentCircuitOpen as exc:
                 response = str(exc)
                 rag_trace = None
             else:
                 workflow_data = await get_run_state(run_id)
+                await register_run(workflow_data)
                 plan_data = {
                     "objective": workflow_data.get("objective", ""),
                     "steps": workflow_data.get("steps", []),
                     "reflections": [],
                 }
-                response = workflow_data.get("final_response", "")
+                response = workflow_data.get("final_response", "") or (workflow_data.get("last_error") or {}).get("message", "")
                 rag_trace = workflow_data.get("rag_trace")
         else:
             output_queue = asyncio.Queue()
@@ -345,6 +380,9 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str)
                         storage, user_id, session_id,
                         recursion_limit=_AGENT_RECURSION_LIMIT,
                     )
+                    acceptance = _goal_acceptance(directive, user_id, session_id)
+                elif directive.checks:
+                    response, acceptance = await _checked_direct_turn(user_text, directive, invoke_messages)
                 else:
                     try:
                         result = await agent.ainvoke(
@@ -359,11 +397,7 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str)
                 set_tool_step_queue(None)
             rag_context = get_last_rag_context(clear=True)
             rag_trace = rag_context.get("rag_trace") if rag_context else None
-        artifacts = await asyncio.to_thread(
-            list_session_artifacts,
-            user_id,
-            session_id,
-        )
+        artifacts = await _response_artifacts(workflow_data, user_id, session_id)
         _persist_response(
             user_id,
             session_id,
@@ -373,6 +407,7 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str)
             artifacts,
             plan=plan_data,
             workflow=workflow_data,
+            acceptance=acceptance,
         )
         _schedule_remember(user_id, user_text, session_id)
         return {
@@ -381,6 +416,7 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str)
             "artifacts": artifacts,
             "plan": plan_data,
             "workflow": workflow_data,
+            "acceptance": acceptance,
         }
 
 
@@ -413,10 +449,11 @@ async def _chat_with_agent_stream_bound(
     user_text: str,
     user_id: str = "default_user",
     session_id: str = "default_session",
+    acceptance_checks: list[dict] | None = None,
 ):
     if agent is None:
         raise RuntimeError("主 Agent 尚未初始化，请先等待 init_agent_async() 完成。")
-    directive = prepare_goal_request(user_text, storage, user_id, session_id)
+    directive = prepare_goal_request(user_text, storage, user_id, session_id, acceptance_checks)
     if directive.response:
         _command_response(user_text, user_id, session_id, directive.response)
         yield _sse_event({"type": "content", "content": directive.response})
@@ -426,9 +463,10 @@ async def _chat_with_agent_stream_bound(
     # 记忆只注入本轮调用，不随 messages 一起持久化。
     invoke_messages = await build_resource_context(messages, directive.prompt, user_id, session_id)
 
-    use_workflow = _should_plan_execute(user_text) and not directive.condition
+    use_workflow = not directive.condition and _should_plan_execute(user_text, has_checks=bool(directive.checks))
     workflow_data = None
     plan_data = None
+    acceptance = None
     workflow_run_id = str(uuid4()) if use_workflow else None
 
     output_queue = asyncio.Queue()
@@ -443,7 +481,7 @@ async def _chat_with_agent_stream_bound(
             output_queue.put_nowait({"type": "tool_step", "step": step})
 
     async def _agent_worker():
-        nonlocal full_response
+        nonlocal full_response, acceptance
         active_message_id = None
         try:
             if directive.condition:
@@ -464,6 +502,11 @@ async def _chat_with_agent_stream_bound(
                     recursion_limit=_AGENT_RECURSION_LIMIT,
                     on_progress=report_goal_progress,
                 )
+                acceptance = _goal_acceptance(directive, user_id, session_id)
+                await output_queue.put({"type": "content", "content": full_response})
+                return
+            if directive.checks:
+                full_response, acceptance = await _checked_direct_turn(user_text, directive, invoke_messages)
                 await output_queue.put({"type": "content", "content": full_response})
                 return
             async for msg, metadata in agent.astream(
@@ -515,22 +558,30 @@ async def _chat_with_agent_stream_bound(
                 session_id,
                 user_text,
                 history=_serialize_history(messages[:-1]),
+                acceptance_checks=directive.checks,
             )
             try:
-                async for event in stream_workflow_events(initial):
-                    if event.get("type") == "content":
-                        full_response += event.get("content", "")
-                    yield _sse_event(event)
+                with executing_run(workflow_run_id):
+                    async for event in stream_workflow_events(initial):
+                        if event.get("type") == "content":
+                            full_response += event.get("content", "")
+                        yield _sse_event(event)
             except AgentCircuitOpen as exc:
                 full_response = str(exc)
                 yield _sse_event({"type": "content", "content": full_response})
             else:
                 workflow_data = await get_run_state(workflow_run_id)
+                yield _sse_event({"type": "workflow", "run_id": workflow_run_id, "status": workflow_data.get("run_status"),
+                                  "checkpoint_id": workflow_data.get("checkpoint_id"), "last_error": workflow_data.get("last_error"),
+                                  "interrupts": workflow_data.get("interrupts", []), "resumable": workflow_data.get("resumable", False)})
                 plan_data = {
                     "objective": workflow_data.get("objective", ""),
                     "steps": workflow_data.get("steps", []),
                     "reflections": [],
                 }
+                if not full_response and workflow_data.get("last_error"):
+                    full_response = workflow_data["last_error"]["message"]
+                    yield _sse_event({"type": "content", "content": full_response})
                 full_response = workflow_data.get("final_response", "") or full_response
         else:
             agent_task = asyncio.create_task(_agent_worker())
@@ -562,14 +613,12 @@ async def _chat_with_agent_stream_bound(
     else:
         rag_context = get_last_rag_context(clear=True)
         rag_trace = rag_context.get("rag_trace") if rag_context else None
+        if acceptance:
+            yield _sse_event({"type": "acceptance", "acceptance": acceptance})
     if rag_trace:
         payload = json.dumps({"type": "trace", "rag_trace": rag_trace}, ensure_ascii=False)
         yield f"data: {payload}\n\n"
-    artifacts = await asyncio.to_thread(
-        list_session_artifacts,
-        user_id,
-        session_id,
-    )
+    artifacts = await _response_artifacts(workflow_data, user_id, session_id)
     _persist_response(
         user_id,
         session_id,
@@ -579,6 +628,7 @@ async def _chat_with_agent_stream_bound(
         artifacts,
         plan=plan_data,
         workflow=workflow_data,
+        acceptance=acceptance,
     )
     _schedule_remember(user_id, user_text, session_id)
     artifact_payload = json.dumps(
@@ -593,9 +643,10 @@ async def chat_with_agent_stream(
     user_text: str,
     user_id: str = "default_user",
     session_id: str = "default_session",
+    acceptance_checks: list[dict] | None = None,
 ):
     async with session_async_lock(user_id, session_id):
         with bind_runtime_context(user_id, session_id):
             with agent_cycle_budget():
-                async for event in _chat_with_agent_stream_bound(user_text, user_id, session_id):
+                async for event in _chat_with_agent_stream_bound(user_text, user_id, session_id, acceptance_checks):
                     yield event

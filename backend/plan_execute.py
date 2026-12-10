@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from uuid import uuid4
 
+from acceptance import check_instructions
 from chat_models import build_chat_model
 from settings import PLAN_EXECUTE_MAX_STEPS, PLAN_EXECUTE_RESULT_MAX_CHARS
 
@@ -89,6 +90,7 @@ class PlanStep:
     detail: str = ""
     status: str = "pending"  # pending | in_progress | done | failed | skipped
     result: str = ""
+    acceptance_checks: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -97,6 +99,7 @@ class PlanStep:
             "detail": self.detail,
             "status": self.status,
             "result": self.result,
+            "acceptance_checks": self.acceptance_checks,
         }
 
 
@@ -407,7 +410,7 @@ def apply_reflection(plan: Plan, reflection: Reflection) -> list:
             if detail:
                 step.detail = detail
             notes.append("调整子任务：" + step.title)
-        elif action in {"remove", "delete", "drop"}:
+        elif action in {"remove", "delete", "drop"} and not step.acceptance_checks:
             plan.steps.pop(idx)
             notes.append("移除子任务：" + step.title)
     return notes
@@ -427,7 +430,7 @@ def build_step_instruction(plan: Plan, step: PlanStep, index: int, total: int) -
 
 【当前子任务】(第 {index}/{total} 步)
 标题：{step.title}
-要求：{step.detail or "（无额外说明）"}
+要求：{step.detail or "（无额外说明）"}{check_instructions(step.acceptance_checks)}
 
 【已完成步骤的结果】(仅供参考，不要重复执行)
 {prior_results_text(plan)}

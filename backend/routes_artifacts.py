@@ -63,6 +63,10 @@ async def download_artifact(
     except (FileNotFoundError, OSError, ValueError):
         raise HTTPException(status_code=404, detail="Artifact not found")
 
+    return artifact_response(handle, path, stat)
+
+
+def artifact_response(handle, path, stat):
     def chunks():
         try:
             while block := handle.read(64 * 1024):

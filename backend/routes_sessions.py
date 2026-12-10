@@ -71,6 +71,7 @@ async def get_session_messages(user_id: str, session_id: str):
                 artifacts=item.get("artifacts") or [],
                 plan=item.get("plan"),
                 workflow=item.get("workflow"),
+                acceptance=item.get("acceptance"),
             )
             for item in session_data.get("messages", [])
         ]
