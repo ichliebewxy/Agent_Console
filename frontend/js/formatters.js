@@ -19,6 +19,16 @@ const messageFormatters = {
 
   sourceChunks(msg) {
     const trace = msg.ragTrace || {};
+    if (trace.answer_status != null || trace.answer_reason != null || trace.citation_ids != null) {
+      const chunks = trace.retrieved_chunks;
+      if (trace.answer_status !== "answered" || trace.retrieval_mode === "failed" ||
+          !Array.isArray(chunks) || !Array.isArray(trace.citation_ids)) return [];
+      // Citation numbers refer to the final ranking, including after query expansion.
+      return [...new Set(trace.citation_ids)]
+        .filter(id => Number.isInteger(id) && id > 0 && id <= chunks.length && chunks[id - 1]?.filename)
+        .map(id => ({ ...chunks[id - 1], citationId: id }));
+    }
+    // Older saved sessions have no answer decision or explicit citation list.
     if (trace.retrieval_stage === "expanded" || trace.retrieval_mode === "failed") {
       return trace.retrieved_chunks || trace.expanded_retrieved_chunks || [];
     }
@@ -26,6 +36,22 @@ const messageFormatters = {
       if (Array.isArray(trace[key]) && trace[key].length) return trace[key];
     }
     return [];
+  },
+
+  sourceName(source, fallback) {
+    const name = source.filename || fallback;
+    return source.citationId ? `[${source.citationId}] ${name}` : name;
+  },
+
+  answerNotice(trace) {
+    if (trace.answer_reason === "invalid_output") return "无法核实模型返回的答案，请稍后重试。";
+    if (trace.answer_reason === "invalid_citation") return "无法核实模型引用的片段，请稍后重试。";
+    if (trace.answer_status === "abstained") {
+      if (trace.answer_reason === "no_candidates") return "知识库未找到相关片段。";
+      return "知识库证据不足，无法确认答案。";
+    }
+    if (trace.answer_reason === "model_unavailable") return "回答服务暂不可用，请稍后重试。";
+    return "知识库暂不可用，本轮无法核实引用。";
   },
 
   formatSourceMeta(source) {

@@ -8,6 +8,7 @@ from chat_turn import RECURSION_LIMIT, ChatTurn, invoke_turn
 from checkpoint_service import executing_run, get_run_state
 from event_stream import set_rag_step_queue, set_tool_step_queue
 from goal_mode import AgentCircuitOpen
+from kb_turn import single_tool_reply
 from langchain_core.messages import AIMessageChunk
 from workflow_stream import stream_workflow_events
 
@@ -66,6 +67,9 @@ async def _stream_model(turn: ChatTurn, worker, queue):
             msg, AIMessageChunk
         ):
             continue
+        # After knowledge lookup, only emit the checked answer once the tool path is final.
+        if single_tool_reply():
+            continue
         content = chunk_text(msg)
         if not content:
             continue
@@ -78,6 +82,13 @@ async def _stream_model(turn: ChatTurn, worker, queue):
         await queue.put(
             {"type": "content", "content": content, "message_id": message_id}
         )
+
+    if (checked := single_tool_reply()) is not None:
+        if turn.response:
+            await queue.put({"type": "content_boundary"})
+            turn.response += "\n\n"
+        turn.response += checked
+        await queue.put({"type": "content", "content": checked})
 
 
 async def _produce(turn, worker, model, storage, queue):
@@ -97,7 +108,11 @@ async def _produce(turn, worker, model, storage, queue):
     set_rag_step_queue(StepQueue(queue, "rag_step"))
     set_tool_step_queue(StepQueue(queue, "tool_step"))
     try:
-        if turn.directive.condition or turn.directive.checks:
+        if (
+            turn.knowledge_question is not None
+            or turn.directive.condition
+            or turn.directive.checks
+        ):
             await invoke_turn(turn, worker, model, storage, on_progress=goal_progress)
             await queue.put({"type": "content", "content": turn.response})
         else:

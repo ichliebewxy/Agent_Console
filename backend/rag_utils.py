@@ -57,15 +57,24 @@ def _search_local(query: str, candidate_k: int, filter_expr: str, meta: dict) ->
     )
 
 
+def _leaf_filter() -> str:
+    level = f"chunk_level == {LEAF_RETRIEVE_LEVEL}"
+    active = _document_versions.active_filter()
+    return f"{level} and ({active})" if active else level
+
+
+def sparse_leaves(query: str, limit: int = 15) -> list[dict]:
+    """Keep exact terms visible when parent merging or fusion crowds them out."""
+    return _milvus_manager.sparse_retrieve(
+        _embedding_service.get_sparse_embedding(query), top_k=limit, filter_expr=_leaf_filter()
+    )
+
+
 def retrieve_documents(query: str, top_k: int = 5, *, rerank: bool = True) -> dict[str, Any]:
     candidate_k = max(top_k * 3, top_k)
     meta = _base_meta(candidate_k)
     try:
-        filter_expr = f"chunk_level == {LEAF_RETRIEVE_LEVEL}"
-        active_filter = _document_versions.active_filter()
-        if active_filter:
-            filter_expr += f" and ({active_filter})"
-        retrieved = _search_local(query, candidate_k, filter_expr, meta)
+        retrieved = _search_local(query, candidate_k, _leaf_filter(), meta)
         merged, merge_meta = auto_merge_documents(docs=retrieved, top_k=candidate_k)
         docs, rerank_meta = rerank_documents(query, merged, top_k, apply=rerank)
         meta.update(merge_meta)

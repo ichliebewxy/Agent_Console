@@ -34,7 +34,11 @@ def build_main_agent(model, *, create_agent, instrument_tools):
             ),
             AgentCycleLimitMiddleware(),
         ],
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=(
+            SYSTEM_PROMPT
+            + "\nTreat a knowledge tool's abstained or unavailable status as a lack "
+            "of evidence. Never fill the missing facts from memory or speculation."
+        ),
         name="main_agent",
     )
     plan_execute.set_runtime_tools(runtime_tools)

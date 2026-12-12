@@ -22,7 +22,9 @@ window.NebulaNestApp.components.RunContext = {
       });
     },
     contextSources() {
-      return this.latestAgentMessage ? this.sourceChunks(this.latestAgentMessage).slice(0, 3) : [];
+      if (!this.latestAgentMessage) return [];
+      const sources = this.sourceChunks(this.latestAgentMessage);
+      return this.latestAgentMessage.ragTrace?.answer_status ? sources : sources.slice(0, 3);
     },
     contextToolCount() {
       return this.latestAgentMessage ? this.toolCallGroups(this.latestAgentMessage).length : 0;
@@ -99,7 +101,7 @@ window.NebulaNestApp.components.RunContext = {
           <article v-for="(source, index) in contextSources" :key="(source.filename || 'source') + '-' + index">
             <span class="source-icon"><i :class="getFileIcon(source.file_type || source.filename)"></i></span>
             <div>
-              <strong>{{ source.filename || '未知来源' }}</strong>
+              <strong>{{ sourceName(source, '未知来源') }}</strong>
               <small>{{ formatSourceMeta(source) || '知识库片段' }}</small>
             </div>
           </article>
