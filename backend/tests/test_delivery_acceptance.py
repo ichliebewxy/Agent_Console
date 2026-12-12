@@ -74,6 +74,80 @@ class DeliveryAcceptanceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(e["type"] == "error" for e in events), events)
         return events
 
+    async def test_cycle_limit_waits_for_human_and_keeps_usage_before_retry(self):
+        from run_metrics import track_tool_event
+
+        plan = plan_execute.Plan(
+            "report", [plan_execute.PlanStep("write", "生成 report.md")]
+        )
+        self.enterContext(
+            patch("plan_execute.generate_plan", AsyncMock(return_value=plan))
+        )
+        self.enterContext(
+            patch(
+                "plan_execute.reflect",
+                AsyncMock(return_value=plan_execute.Reflection("complete")),
+            )
+        )
+        self.enterContext(patch("goal_mode.MAX_AGENT_CYCLES", 1))
+        middleware = goal_mode.AgentCycleLimitMiddleware()
+        seen = set()
+
+        async def execute(_):
+            session = current_runtime_context().session_id
+            middleware.wrap_model_call(None, lambda _: None)
+            folder = active_workspace_dir() / "deliverables"
+            folder.mkdir(exist_ok=True)
+            (folder / "report.md").write_text("# Report", encoding="utf-8")
+            if session not in seen:
+                seen.add(session)
+                track_tool_event(
+                    {"phase": "start", "call_id": "w", "tool_name": "write_file"}
+                )
+                track_tool_event({"phase": "result", "call_id": "w"})
+                middleware.wrap_model_call(
+                    None, lambda _: self.fail("Must stop before the next model")
+                )
+            return {"response": "done"}
+
+        await checkpoint_service.initialize_checkpoint_service(execute)
+        self.addAsyncCleanup(checkpoint_service.close_checkpoint_service)
+        for session in ("cycle-sync", "cycle-stream"):
+            if session == "cycle-sync":
+                reply = await self.client.post(
+                    "/chat",
+                    json={
+                        "user_id": "u",
+                        "session_id": session,
+                        "message": "生成 report.md",
+                    },
+                )
+                initial = reply.raise_for_status().json()
+                run = initial["workflow"]
+                usage = initial["metrics"]
+            else:
+                events = await self.stream("生成 report.md", session=session)
+                run = [e for e in events if e["type"] == "workflow"][-1]
+                usage = next(e["metrics"] for e in events if e["type"] == "metrics")
+            url = "/runs/" + run["run_id"]
+            state = (await self.client.get(url)).raise_for_status().json()["state"]
+            self.assertEqual(state["run_status"], "waiting_user")
+            self.assertEqual(state["last_error"]["kind"], "cycle_limit")
+            self.assertFalse(state["last_error"]["retryable"])
+            self.assertEqual(state["attempts"], {"write": 1})
+            self.assertEqual(state["artifacts"], [])
+            self.assertEqual(usage["tool_calls"], 1)
+            self.assertEqual(usage, state["metrics"])
+            self.assertIn("cycle_limit", [n.get("error_kind") for n in usage["nodes"]])
+            retry = await self.client.post(
+                url + "/resume",
+                json={"action": "retry", "checkpoint_id": state["checkpoint_id"]},
+            )
+            after = retry.raise_for_status().json()["state"]
+            self.assertEqual(after["run_status"], "completed")
+            self.assertEqual(after["attempts"], {"write": 2})
+            self.assertEqual(len(after["artifacts"]), 1)
+
     async def test_missing_report_recovery_through_stream_and_task_center_routes(self):
         calls = []
 
@@ -257,6 +331,42 @@ class DeliveryAcceptanceTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(request_checks("如何生成 report.md？", None), [])
         self.assertEqual(request_checks("生成 report.md", []), [])
+
+    async def test_stronger_checks_are_optional_and_validate_content(self):
+        with bind_runtime_context("u", "strict"):
+            output = active_workspace_dir() / "deliverables"
+            output.mkdir()
+            (output / "empty.txt").write_bytes(b"")
+            (output / "data.csv").write_text("id,value\n", encoding="utf-8-sig")
+            strong = {"kind": "table_data", "path": "data.csv", "columns": ["value"],
+                      "unique_by": "id", "min_rows": 2}
+            results = await run_checks([
+                {"kind": "file_exists", "path": "empty.txt"},
+                {"kind": "file_nonempty", "path": "empty.txt"},
+                {"kind": "table_columns", "path": "data.csv", "columns": ["value"]},
+                strong,
+            ])
+            self.assertEqual([r["passed"] for r in results], [True, False, True, False])
+            for rows, passed in [
+                ("id,value\n1,0\n2,3", True),
+                ("id,value\n1,0\n,\n", False),
+                ("id,value\n1,0\n 1 ,3", False),
+                ("id,value\n1,0\n2, ", False),
+                ("id,value,value\n1,0,1\n2,3,4", False),
+                ("id,value\n1,0\n2", False),
+            ]:
+                (output / "data.csv").write_text(rows, encoding="utf-8")
+                self.assertEqual((await run_checks([strong]))[0]["passed"], passed, rows)
+            book = Workbook()
+            for row in (["id","value"],[1,0],[2,False]):
+                book.active.append(row)
+            book.save(output / "data.xlsx")
+            self.assertTrue((await run_checks([{**strong, "path": "data.xlsx"}]))[0]["passed"])
+        for minimum in (0, True, 1.2, 100001):
+            response = await self.client.post("/chat", json={
+                "message": "check", "acceptance_checks": [{**strong, "min_rows": minimum}]
+            })
+            self.assertEqual(response.status_code, 422)
 
     async def test_running_then_disconnected_stream_resumes_from_its_durable_step(self):
         entered = asyncio.Event()

@@ -43,6 +43,7 @@ from langchain_core.messages import (
 )
 from memory_scope import resolve_memory_access
 from resource_context import build_resource_context
+from run_metrics import accumulate, current_metrics, measure
 from runtime_context import (
     active_workspace_dir,
     bind_runtime_context,
@@ -99,6 +100,7 @@ async def init_agent_async():
             system_prompt=SYSTEM_PROMPT,
             name="main_agent",
         )
+        plan_execute.set_runtime_tools(runtime_tools)
         print(
             "LangChain 主 Agent 初始化完成；固定工具：知识库、"
             "bash/read_file/write_file/edit_file/glob、review、Skills/Subagent；"
@@ -273,9 +275,12 @@ def _persist_response(
     plan: dict | None = None,
     workflow: dict | None = None,
     acceptance: dict | None = None,
+    metrics: dict | None = None,
 ):
     messages.append(AIMessage(content=response))
     metadata = {"rag_trace": rag_trace, "artifacts": artifacts}
+    if metrics is not None and workflow is None:
+        metadata["metrics"] = metrics
     if plan is not None:
         metadata["plan"] = plan
     if workflow is not None:
@@ -315,6 +320,22 @@ async def _response_artifacts(workflow, user_id, session_id):
     return artifacts
 
 
+def _new_workflow(run_id, user_id, session_id, request, messages, checks):
+    state = initial_workflow_state(
+        run_id, user_id, session_id, request,
+        history=_serialize_history(messages[:-1]),
+        acceptance_checks=checks,
+    )
+    # History compaction may call a model before the first graph node. Only
+    # newly created workflows inherit this usage, never a resume or fork.
+    usage = current_metrics()
+    if usage:
+        state["metrics"] = accumulate(
+            {}, {**usage, "node": "prepare_context", "step_id": None, "attempt": 0}
+        )
+    return state
+
+
 async def chat_with_agent(
     user_text: str,
     user_id: str = "default_user",
@@ -322,7 +343,7 @@ async def chat_with_agent(
     acceptance_checks: list[dict] | None = None,
 ):
     async with session_async_lock(user_id, session_id):
-        with agent_cycle_budget():
+        with agent_cycle_budget(), measure():
             return await _chat_with_agent_locked(user_text, user_id, session_id, acceptance_checks)
 
 
@@ -334,22 +355,13 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str,
         if directive.response:
             return _command_response(user_text, user_id, session_id, directive.response)
         messages, raw_history = _prepare_messages(directive.prompt, user_id, session_id)
-        # 记忆只注入本轮调用，不随 messages 一起持久化，避免逐轮累积脏上下文。
-        invoke_messages = await build_resource_context(messages, directive.prompt, user_id, session_id)
 
         workflow_data = None
         plan_data = None
         acceptance = None
         if not directive.condition and _should_plan_execute(user_text, has_checks=bool(directive.checks)):
             run_id = str(uuid4())
-            initial = initial_workflow_state(
-                run_id,
-                user_id,
-                session_id,
-                user_text,
-                history=_serialize_history(messages[:-1]),
-                acceptance_checks=directive.checks,
-            )
+            initial = _new_workflow(run_id, user_id, session_id, user_text, messages, directive.checks)
             # The turn lock covers history loading, workflow mutations and
             # response persistence for this session.
             await register_run(initial)
@@ -370,6 +382,8 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str,
                 response = workflow_data.get("final_response", "") or (workflow_data.get("last_error") or {}).get("message", "")
                 rag_trace = workflow_data.get("rag_trace")
         else:
+            # Workflow steps build their own resource context inside execute_workflow_step.
+            invoke_messages = await build_resource_context(messages, directive.prompt, user_id, session_id)
             output_queue = asyncio.Queue()
             set_rag_step_queue(_RagStepQueueProxy(output_queue))
             set_tool_step_queue(_ToolStepQueueProxy(output_queue))
@@ -398,6 +412,7 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str,
             rag_context = get_last_rag_context(clear=True)
             rag_trace = rag_context.get("rag_trace") if rag_context else None
         artifacts = await _response_artifacts(workflow_data, user_id, session_id)
+        metrics = workflow_data.get("metrics") if workflow_data else current_metrics()
         _persist_response(
             user_id,
             session_id,
@@ -408,6 +423,7 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str,
             plan=plan_data,
             workflow=workflow_data,
             acceptance=acceptance,
+            metrics=metrics,
         )
         _schedule_remember(user_id, user_text, session_id)
         return {
@@ -417,6 +433,7 @@ async def _chat_with_agent_locked(user_text: str, user_id: str, session_id: str,
             "plan": plan_data,
             "workflow": workflow_data,
             "acceptance": acceptance,
+            "metrics": metrics,
         }
 
 
@@ -460,10 +477,9 @@ async def _chat_with_agent_stream_bound(
         yield "data: [DONE]\n\n"
         return
     messages, raw_history = _prepare_messages(directive.prompt, user_id, session_id)
-    # 记忆只注入本轮调用，不随 messages 一起持久化。
-    invoke_messages = await build_resource_context(messages, directive.prompt, user_id, session_id)
-
     use_workflow = not directive.condition and _should_plan_execute(user_text, has_checks=bool(directive.checks))
+    if not use_workflow:
+        invoke_messages = await build_resource_context(messages, directive.prompt, user_id, session_id)
     workflow_data = None
     plan_data = None
     acceptance = None
@@ -552,14 +568,7 @@ async def _chat_with_agent_stream_bound(
     agent_task = None
     try:
         if use_workflow:
-            initial = initial_workflow_state(
-                workflow_run_id,
-                user_id,
-                session_id,
-                user_text,
-                history=_serialize_history(messages[:-1]),
-                acceptance_checks=directive.checks,
-            )
+            initial = _new_workflow(workflow_run_id, user_id, session_id, user_text, messages, directive.checks)
             try:
                 with executing_run(workflow_run_id):
                     async for event in stream_workflow_events(initial):
@@ -619,6 +628,7 @@ async def _chat_with_agent_stream_bound(
         payload = json.dumps({"type": "trace", "rag_trace": rag_trace}, ensure_ascii=False)
         yield f"data: {payload}\n\n"
     artifacts = await _response_artifacts(workflow_data, user_id, session_id)
+    metrics = workflow_data.get("metrics") if workflow_data else current_metrics()
     _persist_response(
         user_id,
         session_id,
@@ -629,8 +639,11 @@ async def _chat_with_agent_stream_bound(
         plan=plan_data,
         workflow=workflow_data,
         acceptance=acceptance,
+        metrics=metrics,
     )
     _schedule_remember(user_id, user_text, session_id)
+    if metrics:
+        yield _sse_event({"type": "metrics", "metrics": metrics})
     artifact_payload = json.dumps(
         {"type": "artifacts", "artifacts": artifacts},
         ensure_ascii=False,
@@ -647,6 +660,6 @@ async def chat_with_agent_stream(
 ):
     async with session_async_lock(user_id, session_id):
         with bind_runtime_context(user_id, session_id):
-            with agent_cycle_budget():
+            with agent_cycle_budget(), measure():
                 async for event in _chat_with_agent_stream_bound(user_text, user_id, session_id, acceptance_checks):
                     yield event

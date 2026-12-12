@@ -29,6 +29,7 @@ window.NebulaNestApp = {
       sessionResources: { project_id: null, skills: null, memory_read_scopes: ["user", "session"], memory_write_scope: "session", workspace_dir: null, permission_mode: "relaxed" },
       sessionSkillSelection: false,
       sessionResourcesLoading: false,
+      pendingApprovals: [],
       sessionResourcesSaving: false,
       activeWorkspaceDir: null,
       activePermissionMode: "relaxed",

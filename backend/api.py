@@ -8,9 +8,11 @@ from routes_documents import router as documents_router
 from routes_memory import router as memory_router
 from routes_sessions import router as sessions_router
 from routes_runs import router as runs_router
+from tool_approvals import router as approvals_router
 
 router = APIRouter()
 router.include_router(artifacts_router)
+router.include_router(approvals_router)
 router.include_router(config_router)
 router.include_router(sessions_router)
 router.include_router(runs_router)

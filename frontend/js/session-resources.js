@@ -1,4 +1,65 @@
 Object.assign(window.NebulaNestApp.methods, {
+  startApprovalWatch(userId, sessionId) {
+    if (!window.crypto?.getRandomValues) return { headers: {}, stop() {} };
+    const bytes = window.crypto.getRandomValues(new Uint8Array(32));
+    const key = Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
+    const headers = { "X-Approval-Key": key };
+    const url = `/sessions/${encodeURIComponent(userId)}/${encodeURIComponent(sessionId)}/approvals`;
+    // Keep the random key inside this request's closures, never in persisted UI state.
+    const owner = Symbol();
+    const controller = new AbortController();
+    const signal = controller.signal;
+    let timer, warned = false;
+    const answered = new Set();
+    const decide = async (id, approve) => {
+      const item = this.pendingApprovals.find(p => p.owner === owner && p.id === id);
+      if (!item || item.busy || signal.aborted) return;
+      item.busy = true;
+      try {
+        const res = await fetch(url + "/" + encodeURIComponent(id), {
+          method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ approve }), signal,
+        });
+        if (!res.ok && res.status !== 409) throw new Error("HTTP " + res.status);
+        answered.add(id);
+        this.pendingApprovals = this.pendingApprovals.filter(p => p.id !== id || p.owner !== owner);
+        if (res.status === 409) this.notify("审批已失效，未重复执行。");
+      } catch (error) {
+        item.busy = false;
+        if (!signal.aborted) this.notify("无法确认审批结果，请检查连接。");
+      }
+    };
+    const poll = async () => {
+      try {
+        const response = await fetch(url, { headers, cache: "no-store", signal });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const { pending } = await response.json();
+        if (signal.aborted) return;
+        const ids = new Set(pending.map(p => p.id));
+        this.pendingApprovals = this.pendingApprovals.filter(p => p.owner !== owner || ids.has(p.id));
+        for (const action of pending) {
+          if (answered.has(action.id)) continue; // A poll may have begun before the POST.
+          const prior = this.pendingApprovals.find(p => p.owner === owner && p.id === action.id);
+          if (prior) prior.remaining_seconds = action.remaining_seconds;
+          else this.pendingApprovals.push({ ...action, owner, sessionId, busy: false, decide: allow => decide(action.id, allow) });
+        }
+      } catch (error) {
+        if (!signal.aborted && !warned) {
+          warned = true;
+          this.notify("审批连接暂时不可用，未确认的请求将自动过期。");
+        }
+      } finally {
+        if (!signal.aborted) timer = setTimeout(poll, 900);
+      }
+    };
+    timer = setTimeout(poll, 750);
+    return { headers, stop: () => {
+      controller.abort();
+      clearTimeout(timer);
+      this.pendingApprovals = this.pendingApprovals.filter(p => p.owner !== owner);
+    } };
+  },
+
   sessionResourcesUrl(userId = this.userId, sessionId = this.sessionId) {
     return `/sessions/${encodeURIComponent(userId)}/${encodeURIComponent(sessionId)}/resources`;
   },
@@ -38,8 +99,9 @@ Object.assign(window.NebulaNestApp.methods, {
       skills: this.sessionSkillSelection ? (resources.skills || []) : null,
       memory_read_scopes: resources.memory_read_scopes,
       memory_write_scope: resources.memory_write_scope,
-      workspace_dir: (resources.workspace_dir || "").trim() || null,
+      workspace_dir: resources.permission_mode === "sandbox" ? null : (resources.workspace_dir || "").trim() || null,
       permission_mode: resources.permission_mode || "relaxed",
+      ...(resources.approve_local_tools ? { approve_local_tools: true } : {}),
     };
     return this.persistSessionResources(body, userId, sessionId);
   },
@@ -73,6 +135,7 @@ Object.assign(window.NebulaNestApp.methods, {
   },
 
   async openFolderPicker() {
+    if (this.activePermissionMode === "sandbox") return;
     if (this.isLoading || this.sessionResourcesLoading || this.sessionResourcesSaving) return;
     this.showFolderPicker = true;
     this.folderListing = null;

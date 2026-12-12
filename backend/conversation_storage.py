@@ -39,12 +39,12 @@ class ConversationStorage:
                 ),
             }
             if same_message:
-                for key in ("rag_trace", "artifacts", "plan", "workflow", "acceptance"):
+                for key in ("rag_trace", "artifacts", "plan", "workflow", "acceptance", "metrics"):
                     if key in previous:
                         record[key] = previous[key]
             if extra_message_data and idx < len(extra_message_data):
                 extra = extra_message_data[idx] or {}
-                for key in ("rag_trace", "artifacts", "plan", "workflow", "acceptance"):
+                for key in ("rag_trace", "artifacts", "plan", "workflow", "acceptance", "metrics"):
                     if key in extra:
                         record[key] = extra[key]
             serialized.append(record)

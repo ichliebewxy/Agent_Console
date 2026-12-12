@@ -1,6 +1,9 @@
 Object.assign(window.NebulaNestApp.methods, {
   sourceChunks(msg) {
     const trace = msg.ragTrace || {};
+    if (trace.retrieval_stage === "expanded" || trace.retrieval_mode === "failed") {
+      return trace.retrieved_chunks || trace.expanded_retrieved_chunks || [];
+    }
     for (const key of ["expanded_retrieved_chunks", "initial_retrieved_chunks", "retrieved_chunks"]) {
       if (Array.isArray(trace[key]) && trace[key].length) return trace[key];
     }

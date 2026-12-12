@@ -25,7 +25,10 @@ def build_workspace_context(user_id: str, session_id: str) -> SystemMessage:
         f"文件与命令权限：{resources.permission_mode}。"
         "relaxed 允许访问绝对路径和父目录、执行常规本地命令及 shell 组合命令；"
         "restricted 限制在工作目录内且使用命令白名单。"
+        "sandbox 仅可在托管目录内操作文件，禁用 MCP。命令在隔离容器的 /work 临时副本中执行，"
+        "不保留命令生成的文件。使用 write_file 交付结果。"
         "系统破坏类命令仍受限制，外部写操作仍须符合用户请求。\n"
+        f"本地命令和写文件逐次审批{'已开启' if resources.approve_local_tools else '未开启'}。\n"
         f"需要交付下载的文件保存到：{workspace / 'deliverables'}。"
     ))
 

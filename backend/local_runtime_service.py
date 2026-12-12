@@ -9,10 +9,11 @@ from pathlib import Path
 from ops_store import record_tool_failure
 from runtime_context import (
     active_workspace_dir,
+    current_permission_mode,
     current_runtime_context,
     session_file_lock,
-    current_permission_mode,
 )
+from sandbox_runtime import SandboxError, run_sandbox_command
 from settings import (
     LOCAL_RUN_COMMAND_MAX_CHARS,
     LOCAL_RUN_OUTPUT_MAX_CHARS,
@@ -119,7 +120,7 @@ async def _terminate_process_tree(process) -> None:
                 stderr=asyncio.subprocess.DEVNULL,
             )
             await asyncio.wait_for(killer.wait(), timeout=5)
-        except (OSError, asyncio.TimeoutError):
+        except (TimeoutError, OSError):
             pass
     else:
         try:
@@ -133,7 +134,7 @@ async def _terminate_process_tree(process) -> None:
             pass
     try:
         await asyncio.wait_for(process.wait(), timeout=5)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         pass
 
 
@@ -157,6 +158,21 @@ async def run_local_command(command: str) -> str:
 
     context = current_runtime_context()
     async with session_file_lock(context.user_id, context.session_id):
+        mode = current_permission_mode()
+        if mode == "sandbox":
+            try:
+                code, output = await run_sandbox_command(
+                    command, timeout=LOCAL_RUN_TIMEOUT, limit=LOCAL_RUN_OUTPUT_MAX_CHARS
+                )
+            except TimeoutError:
+                return _runtime_error("Docker sandbox timed out.", command, "Sandbox timeout.")
+            except SandboxError as exc:
+                return _runtime_error(str(exc), command, "Sandbox input or configuration rejected.")
+            except (OSError, ValueError, RuntimeError):
+                return _runtime_error("Docker sandbox unavailable.", command, "Sandbox failure.")
+            if code:
+                return _runtime_error(output, command, f"Sandbox exited with code {code}.")
+            return output
         workspace = active_workspace_dir(create=True)
         before = await asyncio.to_thread(_snapshot, workspace)
         process = None
@@ -165,7 +181,7 @@ async def run_local_command(command: str) -> str:
         try:
             kwargs = {
                 "cwd": str(workspace),
-                "env": _local_environment(workspace, relaxed=current_permission_mode() == "relaxed"),
+                "env": _local_environment(workspace, relaxed=mode == "relaxed"),
                 "stdout": asyncio.subprocess.PIPE,
                 "stderr": asyncio.subprocess.PIPE,
             }
@@ -185,7 +201,7 @@ async def run_local_command(command: str) -> str:
                     process.wait(),
                     timeout=max(1, LOCAL_RUN_TIMEOUT),
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 await _terminate_process_tree(process)
                 await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
                 return _runtime_error(
@@ -197,7 +213,7 @@ async def run_local_command(command: str) -> str:
         except asyncio.CancelledError:
             await _terminate_process_tree(process)
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - always reap a failed local command tree
             await _terminate_process_tree(process)
             return _runtime_error(
                 f"Failed to run command: {exc}",

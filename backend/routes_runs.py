@@ -2,12 +2,8 @@
 
 import asyncio
 
-from fastapi import APIRouter, HTTPException, Query
-
 from agent import storage
-from goal_mode import agent_cycle_budget
 from artifact_service import list_run_artifacts, open_run_artifact
-from routes_artifacts import artifact_response
 from checkpoint_service import (
     fork_run,
     get_run_history,
@@ -15,6 +11,10 @@ from checkpoint_service import (
     list_runs,
     resume_run,
 )
+from fastapi import APIRouter, Depends, HTTPException, Query
+from goal_mode import agent_cycle_budget
+from routes_artifacts import artifact_response
+from runtime_context import session_async_lock
 from schemas import (
     WorkflowActionRequest,
     WorkflowForkRequest,
@@ -22,10 +22,10 @@ from schemas import (
     WorkflowRunListResponse,
     WorkflowStateResponse,
 )
-from runtime_context import session_async_lock
 from session_resources import SESSION_RESOURCES
+from tool_approvals import approval_scope
 
-router = APIRouter(prefix="/runs", tags=["workflow-runs"])
+router = APIRouter(prefix="/runs", tags=["workflow-runs"], dependencies=[Depends(approval_scope)])
 
 
 def _require_managed_workspace(state: dict) -> None:
@@ -81,8 +81,9 @@ async def resume(run_id: str, request: WorkflowActionRequest):
         current = await get_run_state(run_id)
         async with session_async_lock(current["user_id"], current["session_id"]):
             _require_managed_workspace(current)
-            payload = request.model_dump(exclude_none=True)
-            payload.setdefault("checkpoint_id", current.get("checkpoint_id"))
+            payload = request.model_dump(exclude_none=True, exclude_unset=True)
+            if not (current.get("last_error") or {}).get("unknown_effect"):
+                payload.setdefault("checkpoint_id", current.get("checkpoint_id"))
             with agent_cycle_budget():
                 state = await resume_run(run_id, payload)
             state["artifacts"] = await asyncio.to_thread(list_run_artifacts, state)
@@ -109,6 +110,8 @@ async def fork(run_id: str, request: WorkflowForkRequest):
         return WorkflowStateResponse(state=state)
     except KeyError:
         raise HTTPException(status_code=404, detail="运行或检查点不存在")
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
 
 
 @router.post("/{run_id}/rollback", response_model=WorkflowStateResponse)

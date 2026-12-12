@@ -23,6 +23,7 @@ from runtime_context import (
     resolve_workspace_path,
 )
 from settings import WORKSPACE_FILE_MAX_CHARS
+from tool_approvals import request_approval
 
 
 def _safe_path(relative_path: str, root: Path | None = None) -> Path:
@@ -80,6 +81,8 @@ def _write(path: str, content: str, workspace: Path) -> str:
 async def write_file(path: str, content: str) -> str:
     """Write UTF-8 content relative to the working folder; relaxed mode also accepts absolute paths."""
     context = current_runtime_context()
+    if denied := await request_approval("write_file", {"path": path, "content": content}):
+        return denied
     async with session_file_lock(context.user_id, context.session_id):
         return await asyncio.to_thread(_write, path, content, _workspace())
 
@@ -100,12 +103,15 @@ def _edit(path: str, old_text: str, new_text: str, workspace: Path) -> str:
 async def edit_file(path: str, old_text: str, new_text: str) -> str:
     """Replace the first exact occurrence of old_text in a session file."""
     context = current_runtime_context()
+    if denied := await request_approval("edit_file", {"path": path, "old_text": old_text, "new_text": new_text}):
+        return denied
     async with session_file_lock(context.user_id, context.session_id):
         return await asyncio.to_thread(_edit, path, old_text, new_text, _workspace())
 
 
 def _glob(pattern: str, workspace: Path) -> str:
     try:
+        _safe_path(pattern, workspace)
         matches = []
         for value in glob_module.glob(pattern, root_dir=workspace, recursive=True):
             target = _safe_path(value, workspace)

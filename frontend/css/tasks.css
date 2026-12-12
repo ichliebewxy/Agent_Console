@@ -16,6 +16,23 @@
   border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);
 }
 .check-editor-row input { flex: 1 1 150px; }
+.min-rows { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.min-rows input { width: 6.2em; }
+.run-metrics {
+  min-width: 0; max-width: 100%; margin: 6px 0; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 10px 14px; background: var(--surface); font-size: .81rem; font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.run-metrics summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+.run-metrics summary span { display: inline-block; margin-left: 8px; color: var(--muted); font-weight: 400; }
+.run-metrics .usage-grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(85px,100%), 1fr)); margin: 12px 0; }
+.usage-grid div { background: var(--success-bg); padding: 9px; color: var(--green-dark); border-radius: var(--radius-sm); }
+.usage-grid strong { display: block; font-size: 1.06rem; margin-top: 3px; }
+.run-metrics p { color: var(--muted); margin: 6px 0; font-size: .78rem; }
+.run-metrics table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.run-metrics th, .run-metrics td { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+.run-metrics th:first-child, .run-metrics td:first-child { text-align: left; width: 48%; }
+.run-metrics td:not(:first-child) { white-space: nowrap; }
 .check-editor > button { justify-self: start; }
 .check-results { display: grid; gap: 5px; margin: 6px 0; padding: 0; list-style: none; }
 .check-results li { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: .83rem; }
@@ -61,3 +78,12 @@
   .task-center:not(.selected) .task-detail, .task-center.selected .task-index { display: none; }
   .task-back { display: inline-flex; justify-self: start; padding-inline: 12px; }
 }
+.approval-dialog.config-card {
+  position: fixed; inset: 0; margin: auto; width: min(600px, calc(100vw - 32px));
+  max-height: 88vh; overflow: auto; overflow-wrap: anywhere; color: var(--ink); box-shadow: var(--shadow-lg);
+}
+.approval-dialog::backdrop { background: #10231f80; }
+.approval-dialog header, .approval-dialog footer { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.approval-dialog pre { white-space: pre-wrap; overflow: auto; max-height: 36vh; padding: 12px; background: #f3f6f5; border-radius: 8px; }
+.approval-dialog details, .approval-dialog p { font-size: .85rem; color: var(--muted); }
+.approval-dialog footer { margin-top: 16px; }

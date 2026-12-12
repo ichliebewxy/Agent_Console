@@ -48,11 +48,12 @@ Object.assign(window.NebulaNestApp.methods, {
     const botMsgIdx = this.messages.length - 1;
     this.abortController = new AbortController();
     let accepted = false;
+    const watch = this.startApprovalWatch?.(this.userId, this.sessionId);
 
     try {
       const response = await fetch("/chat/stream", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...watch?.headers },
         body: JSON.stringify({ message: text, user_id: this.userId, session_id: this.sessionId, acceptance_checks: checks }),
         signal: this.abortController.signal,
       });
@@ -75,6 +76,7 @@ Object.assign(window.NebulaNestApp.methods, {
         ? (botMessage.text || "已终止本次回答。")
         : `请求失败：${error.message}\n\n已保留当前状态，你可以稍后重试。`;
     } finally {
+      watch?.stop();
       this.isLoading = false;
       this.abortController = null;
       this.persistState();
@@ -114,6 +116,8 @@ Object.assign(window.NebulaNestApp.methods, {
         botMessage.text += data.content;
       } else if (data.type === "trace") {
         this.mergeStreamTrace(botMsgIdx, data.rag_trace);
+      } else if (data.type === "metrics") {
+        this.activeAssistantMessage(botMsgIdx).metrics = data.metrics;
       } else if (data.type === "rag_step") {
         const botMessage = this.activeAssistantMessage(botMsgIdx);
         botMessage.ragSteps.push(data.step);
@@ -313,6 +317,7 @@ Object.assign(window.NebulaNestApp.methods, {
         plan: msg.plan || null,
         workflow: msg.workflow || null,
         acceptance: msg.acceptance || null,
+        metrics: msg.metrics || msg.workflow?.metrics || null,
         ragTrace: msg.rag_trace || null,
         ragSteps: [],
         toolSteps: [],

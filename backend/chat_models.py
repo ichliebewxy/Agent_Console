@@ -7,7 +7,7 @@ router, and the query-expansion helpers.
 """
 
 from langchain.chat_models import init_chat_model
-
+from run_metrics import UsageCallback
 from settings import CHAT_API_KEY, CHAT_BASE_URL, CHAT_MODEL
 
 
@@ -25,4 +25,5 @@ def build_chat_model(
         base_url=CHAT_BASE_URL,
         temperature=temperature,
         stream_usage=stream_usage,
+        callbacks=[UsageCallback(model_name)],
     )

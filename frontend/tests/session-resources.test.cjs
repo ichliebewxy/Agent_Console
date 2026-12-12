@@ -183,3 +183,56 @@ test("memory panel can request the next hundred entries", async () => {
   assert.equal(calls[3], "/memory/session/user/session/session?limit=200");
   assert.equal(instance.memoriesHasMore, false);
 });
+
+test("sandbox saves no local folder and keeps the approval preference", async () => {
+  let saved;
+  const instance = app(async (_, options) => json(saved = JSON.parse(options.body)));
+  instance.notify = () => {};
+  instance.sessionResources.permission_mode = "sandbox";
+  instance.sessionResources.approve_local_tools = true;
+  instance.sessionResources.workspace_dir = "D:/old";
+  await instance.saveSessionResources();
+  assert.equal(saved.approve_local_tools, true);
+  assert.equal(saved.workspace_dir, null);
+  assert.equal(instance.activePermissionMode, "sandbox");
+  await instance.openFolderPicker();
+  assert.ok(!instance.showFolderPicker);
+});
+
+test("each active request has a private approval key and stop cancels polling", async () => {
+  const queue = [], calls = [];
+  context.setTimeout = f => (queue.push(f), f);
+  context.clearTimeout = f => { const i = queue.indexOf(f); if (i >= 0) queue.splice(i, 1); };
+  context.AbortController = AbortController;
+  context.window.crypto = require("node:crypto").webcrypto;
+  const instance = app(async (url, opts) => {
+    calls.push({url, opts});
+    const id = url.includes("/one/") ? "a" : "b";
+    return json({pending:[{id, tool:"write_file", remaining_seconds:89}]});
+  });
+  instance.pendingApprovals = [];
+  const first = instance.startApprovalWatch("u", "one");
+  const second = instance.startApprovalWatch("u", "two");
+  const key = first.headers["X-Approval-Key"];
+  assert.match(key, /^[a-f0-9]{64}$/);
+  assert.notEqual(key, second.headers["X-Approval-Key"]);
+  await queue.shift()();
+  await queue.shift()();
+  assert.equal(instance.pendingApprovals.length, 2);
+  assert.ok(!JSON.stringify(instance.pendingApprovals).includes(key));
+  const pending = instance.pendingApprovals[0];
+  await Promise.all([pending.decide(false), pending.decide(true)]);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].url, "/sessions/u/one/approvals/a");
+  assert.equal(calls[2].opts.headers["X-Approval-Key"], key);
+  assert.deepEqual(JSON.parse(calls[2].opts.body), {approve:false});
+  await queue.shift()(); // Simulate a stale poll carrying the already decided action.
+  assert.equal(instance.pendingApprovals.length, 1);
+  first.stop();
+  assert.equal(instance.pendingApprovals[0].id, "b");
+  second.stop();
+  assert.equal(queue.length, 0);
+  assert.equal(instance.pendingApprovals.length, 0);
+  assert.ok(calls[0].opts.signal.aborted);
+  delete context.window.crypto;
+});

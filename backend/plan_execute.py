@@ -128,6 +128,25 @@ class Reflection:
 
 _PLANNER = None
 _REFLECTOR = None
+_RUNTIME_TOOLS: tuple[str, ...] = ()
+
+
+def set_runtime_tools(tools) -> None:
+    """Expose the registered names, never untrusted server instructions or secrets."""
+    global _RUNTIME_TOOLS
+    _RUNTIME_TOOLS = tuple(sorted({tool.name for tool in tools if re.fullmatch(r"[\w.-]+", tool.name)}))
+
+
+def capability_hint() -> str:
+    names = _RUNTIME_TOOLS
+    if not names:
+        return ""
+    shown = ", ".join(names[:80])
+    tail = "（仅列前 80 个）" if len(names) > 80 else ""
+    return (
+        f"执行器已注册的工具{tail}：{shown}。工具注册不代表用户授权或服务可用。"
+        "按会话权限与可见技能规划，不假设未列出的服务可用。缺少依赖时说明替代方案或需确认的信息。"
+    )
 
 
 def _get_planner():
@@ -280,6 +299,8 @@ async def generate_plan(
         max_steps=limit,
         history=_format_history(history),
     )
+    if hint := capability_hint():
+        prompt = hint + "\n\n" + prompt
     raw = await asyncio.to_thread(_call_model, planner, prompt)
     data = _extract_json_object(raw)
 

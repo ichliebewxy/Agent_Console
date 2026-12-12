@@ -9,7 +9,12 @@ from collections.abc import Awaitable, Callable
 
 import plan_execute
 from acceptance import check_instructions, failed_checks, run_checks
-from agent_state import merge_rag_traces, set_conversation_history
+from agent_state import (
+    consume_tool_events,
+    merge_rag_traces,
+    reset_tool_call_guards,
+    set_conversation_history,
+)
 from goal_mode import AgentCircuitOpen
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
@@ -18,9 +23,12 @@ from settings import PLAN_EXECUTE_MAX_STEPS, WORKFLOW_MAX_RETRIES
 from tool_result import contains_error_result
 from workflow_state import FLOW_VERSION, WorkflowState, utc_now
 from workspace_transaction import (
+    WorkspaceChanged,
+    allow_reconciled_retry,
     begin_step_transaction,
     commit_step_transaction,
     rollback_step_transaction,
+    staged_artifact_hashes,
 )
 
 StepExecutor = Callable[[str], Awaitable[dict]]
@@ -169,6 +177,7 @@ async def _begin_step(state: WorkflowState) -> dict:
         state["session_id"],
         state["run_id"],
         step_id,
+        previous_step_id=state.get("last_committed_step_id"),
     )
     step["status"] = "in_progress"
     steps = dict(state.get("steps") or {})
@@ -193,6 +202,22 @@ def _build_instruction(state: WorkflowState) -> str:
     return instruction + (f"\n\n上次验收需要修复\n{gaps}" if gaps else "")
 
 
+def _checkpoint_cycle_limit(execute_step: StepExecutor) -> StepExecutor:
+    """End the whole agent call before recording the budget stop in the graph."""
+    async def execute(instruction: str) -> dict:
+        try:
+            return await execute_step(instruction)
+        except AgentCircuitOpen as exc:
+            # Let the recovery gate handle the stop. A propagated exception alone
+            # leaves the task listed as running and drops this attempt's usage.
+            return {
+                "cycle_limit": str(exc),
+                "tool_events": consume_tool_events(),
+            }
+
+    return execute
+
+
 def _make_execute_node(execute_step: StepExecutor):
     async def _execute(state: WorkflowState) -> dict:
         step_id = state["current_step_id"]
@@ -207,6 +232,7 @@ def _make_execute_node(execute_step: StepExecutor):
             # 把本轮之前积累的会话历史注入到步骤执行器里，否则每一步都以
             # 空白上下文执行，跨轮次的地点/选择等信息会全部丢失。
             set_conversation_history(state.get("history") or [])
+            reset_tool_call_guards()
             try:
                 execution = await execute_step(_build_instruction(state))
             except AgentCircuitOpen:
@@ -218,7 +244,10 @@ def _make_execute_node(execute_step: StepExecutor):
                 message = str(exc) or type(exc).__name__
                 execution = {
                     "response": f"TOOL_ERROR: {message}",
-                    "tool_events": [{"phase": "error", "result": message}],
+                    "tool_events": [
+                        *consume_tool_events(),
+                        {"phase": "error", "result": message},
+                    ],
                     "rag_trace": None,
                 }
         results = dict(state.get("results") or {})
@@ -229,6 +258,8 @@ def _make_execute_node(execute_step: StepExecutor):
             "tool_events": list(execution.get("tool_events") or []),
             "rag_trace": execution.get("rag_trace"),
         }
+        if execution.get("cycle_limit"):
+            results[step_id]["cycle_limit"] = execution["cycle_limit"]
         return {
             "attempts": attempts,
             "results": results,
@@ -247,8 +278,9 @@ async def _validate_step(state: WorkflowState) -> dict:
     failed_events = [
         event for event in tool_events if event.get("phase") in {"error", "limit"}
     ]
+    limit = result.get("cycle_limit")
     error_text = " ".join(
-        [output, *[str(event.get("result") or "") for event in failed_events]]
+        [limit or output, *[str(event.get("result") or "") for event in failed_events]]
     )
     has_error = (
         not output
@@ -267,6 +299,13 @@ async def _validate_step(state: WorkflowState) -> dict:
         with bind_runtime_context(state["user_id"], state["session_id"], state["run_id"], step_id):
             result["check_results"] = await run_checks(checks)
         gaps = failed_checks(result["check_results"])
+        if not gaps:
+            try:
+                result["artifact_sha256"] = await asyncio.to_thread(
+                    staged_artifact_hashes, state["user_id"], state["session_id"], state["run_id"], step_id
+                )
+            except (WorkspaceChanged, OSError) as exc:
+                gaps = f"无法确认交付文件版本：{exc}"
         if gaps:
             has_error = True
             error_text = gaps
@@ -282,12 +321,15 @@ async def _validate_step(state: WorkflowState) -> dict:
         }
 
     unknown = not gaps and "UNKNOWN_EFFECT:" in error_text
-    retryable = not gaps and _is_transient_error(error_text)
+    retryable = not limit and not gaps and not unknown and _is_transient_error(error_text)
     kind = "transient" if retryable else "step_failed"
     if gaps:
         kind = "acceptance_failed"
     elif unknown:
         kind = "unknown_effect"
+        error_text = f"外部操作结果未知。请先核对外部状态，确认尚未执行后再重试。\n{error_text}"
+    elif limit:
+        kind = "cycle_limit"
     attempts = int((state.get("attempts") or {}).get(step_id, 0))
     validation = "retry" if retryable and attempts <= WORKFLOW_MAX_RETRIES else "recover"
     result["validation"] = validation
@@ -328,16 +370,34 @@ async def _retry_step(state: WorkflowState) -> dict:
 
 async def _commit_step(state: WorkflowState) -> dict:
     step_id = state["current_step_id"]
-    receipt = await asyncio.to_thread(
-        commit_step_transaction,
-        state["user_id"],
-        state["session_id"],
-        state["run_id"],
-        step_id,
-    )
+    result = dict((state.get("results") or {}).get(step_id) or {})
+    try:
+        receipt = await asyncio.to_thread(
+            commit_step_transaction,
+            state["user_id"],
+            state["session_id"],
+            state["run_id"],
+            step_id,
+            expected=result.get("artifact_sha256"),
+        )
+    except WorkspaceChanged as exc:
+        result.update(status="failed", validation="recover")
+        result["check_results"] = [
+            *result.get("check_results", []),
+            {"kind": "artifact_integrity", "label": "发布文件与验收版本一致",
+             "passed": False, "detail": str(exc)},
+        ]
+        return {
+            "results": {**state["results"], step_id: result},
+            "validation_status": "recover",
+            "last_error": {
+                "kind": "artifact_mismatch", "message": str(exc),
+                "step_id": step_id, "retryable": False,
+            },
+            "updated_at": utc_now(),
+        }
     steps = dict(state.get("steps") or {})
     step = dict(steps[step_id])
-    result = dict((state.get("results") or {}).get(step_id) or {})
     step["status"] = "done"
     step["result"] = str(result.get("output") or "")
     steps[step_id] = step
@@ -431,8 +491,15 @@ async def _recovery_gate(state: WorkflowState) -> dict:
     payload = choice if isinstance(choice, dict) else {"action": str(choice or "")}
     action = str(payload.get("action") or "retry").lower()
     if action not in recovery_actions(state):
-        action = "retry"
+        raise ValueError("当前恢复操作不可用。")
     step_id = state.get("current_step_id")
+    if action == "retry" and (state.get("last_error") or {}).get("unknown_effect"):
+        if not payload.get("checkpoint_id"):
+            raise ValueError("请在核对外部状态后使用当前检查点确认重试。")
+        await asyncio.to_thread(
+            allow_reconciled_retry,
+            state["user_id"], state["session_id"], state["run_id"], step_id, payload["checkpoint_id"],
+        )
     steps = dict(state.get("steps") or {})
     if step_id and step_id in steps:
         step = dict(steps[step_id])
@@ -457,6 +524,8 @@ async def _recovery_gate(state: WorkflowState) -> dict:
 
 
 def recovery_actions(state: WorkflowState) -> list[str]:
+    if (state.get("last_error") or {}).get("unknown_effect"):
+        return ["retry", "abort"]
     actions = ["retry", "modify", "abort"]
     if not _current_step(state).get("acceptance_checks"):
         actions.insert(2, "skip")
@@ -497,20 +566,19 @@ async def _finalize_failed(state: WorkflowState) -> dict:
 
 
 def build_workflow_graph(checkpointer, execute_step: StepExecutor):
+    from run_metrics import measured_node
+
     builder = StateGraph(WorkflowState)
-    builder.add_node("init_run", _init_run)
-    builder.add_node("plan", _plan)
-    builder.add_node("select_step", _select_step)
-    builder.add_node("begin_step_transaction", _begin_step)
-    builder.add_node("execute_agent", _make_execute_node(execute_step))
-    builder.add_node("validate_step", _validate_step)
-    builder.add_node("retry_step", _retry_step)
-    builder.add_node("commit_step", _commit_step)
-    builder.add_node("reflect", _reflect)
-    builder.add_node("compensate", _compensate)
-    builder.add_node("recovery_gate", _recovery_gate)
-    builder.add_node("finalize_success", _finalize_success)
-    builder.add_node("finalize_failed", _finalize_failed)
+    for name, node in (
+        ("init_run", _init_run), ("plan", _plan), ("select_step", _select_step),
+        ("begin_step_transaction", _begin_step),
+        ("execute_agent", _make_execute_node(_checkpoint_cycle_limit(execute_step))),
+        ("validate_step", _validate_step), ("retry_step", _retry_step),
+        ("commit_step", _commit_step), ("reflect", _reflect), ("compensate", _compensate),
+        ("recovery_gate", _recovery_gate), ("finalize_success", _finalize_success),
+        ("finalize_failed", _finalize_failed),
+    ):
+        builder.add_node(name, measured_node(name, node))
 
     builder.add_edge(START, "init_run")
     builder.add_edge("init_run", "plan")
@@ -520,7 +588,10 @@ def build_workflow_graph(checkpointer, execute_step: StepExecutor):
     builder.add_edge("execute_agent", "validate_step")
     builder.add_conditional_edges("validate_step", _after_validate)
     builder.add_edge("retry_step", "execute_agent")
-    builder.add_edge("commit_step", "reflect")
+    builder.add_conditional_edges(
+        "commit_step",
+        lambda state: "compensate" if state["validation_status"] == "recover" else "reflect",
+    )
     builder.add_conditional_edges("reflect", _after_reflect)
     builder.add_edge("compensate", "recovery_gate")
     builder.add_conditional_edges("recovery_gate", _after_recovery)
