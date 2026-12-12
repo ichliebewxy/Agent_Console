@@ -15,6 +15,35 @@ from langchain_core.messages import AIMessage, AIMessageChunk
 
 
 class ConcurrentChatHistoryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_closing_stream_joins_worker_before_unlocking_session(self):
+        from runtime_context import session_async_lock
+
+        stopped = asyncio.Event()
+        lock = session_async_lock("user", "closed")
+
+        class Worker:
+            async def astream(self, *_args, **_kwargs):
+                try:
+                    yield AIMessageChunk(content="part"), {"langgraph_node": "model"}
+                    await asyncio.Future()
+                finally:
+                    if lock.locked():
+                        stopped.set()
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(agent_module, "storage", ConversationStorage(str(Path(directory) / "history.json"))),
+            patch.object(agent_module, "agent", Worker()),
+            patch.object(agent_module, "_should_plan_execute", return_value=False),
+        ):
+            stream = agent_module.chat_with_agent_stream("cancel", "user", "closed")
+            async with asyncio.timeout(5):
+                self.assertIn("part", await anext(stream))
+                await stream.aclose()
+            self.assertTrue(stopped.is_set())
+            self.assertFalse(lock.locked())
+            self.assertEqual(agent_module.storage.load("user", "closed"), [])
+
     async def test_two_normal_turns_keep_both_questions_and_answers(self):
         seen_contexts = []
 
