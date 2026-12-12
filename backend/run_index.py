@@ -2,10 +2,10 @@
 
 import asyncio
 import json
-import os
 from pathlib import Path
 
 from workflow_state import utc_now
+from workspace_versions import write_json
 
 _INDEX_LOCK = asyncio.Lock()
 
@@ -17,18 +17,28 @@ class RunIndex:
     def _read(self) -> dict:
         try:
             value = json.loads(self.path.read_text(encoding="utf-8"))
-            return value if isinstance(value, dict) else {}
-        except (OSError, ValueError):
+        except FileNotFoundError:
             return {}
+        except ValueError as exc:
+            raise RuntimeError("Cannot decode the workflow run index.") from exc
+        # Never replace an unreadable index with just the newest run.
+        if not isinstance(value, dict):
+            raise TypeError("Expected a JSON object in the workflow run index.")
+        return value
 
-    def _write(self, value: dict) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(
-            json.dumps(value, ensure_ascii=False, indent=2, default=str),
-            encoding="utf-8",
-        )
-        os.replace(temporary, self.path)
+    async def _publish(self, value: dict) -> None:
+        # Cancelling to_thread cannot stop a pending file replacement. Keep
+        # the index lock until it finishes, even on a repeated cancellation.
+        writer = asyncio.create_task(asyncio.to_thread(write_json, self.path, value))
+        cancelled = None
+        while not writer.done():
+            try:
+                await asyncio.shield(writer)
+            except asyncio.CancelledError as exc:
+                cancelled = exc
+        writer.result()
+        if cancelled is not None:
+            raise cancelled
 
     async def register(self, state: dict) -> None:
         run_id = state.get("run_id")
@@ -56,7 +66,7 @@ class RunIndex:
                 index[run_id]["fork_checkpoint_id"] = state["fork_checkpoint_id"]
             if state.get("checkpoint_id"):
                 index[run_id]["checkpoint_id"] = state["checkpoint_id"]
-            await asyncio.to_thread(self._write, index)
+            await self._publish(index)
 
     async def list_rows(
         self, user_id: str | None, session_id: str | None
@@ -76,7 +86,7 @@ class RunIndex:
             index = await asyncio.to_thread(self._read)
             if run_id in index:
                 del index[run_id]
-                await asyncio.to_thread(self._write, index)
+                await self._publish(index)
 
     async def delete_session(
         self, user_id: str, session_id: str, get_checkpointer
@@ -97,4 +107,4 @@ class RunIndex:
             for run_id in run_ids:
                 await checkpointer.adelete_thread(run_id)
                 index.pop(run_id)
-            await asyncio.to_thread(self._write, index)
+            await self._publish(index)
