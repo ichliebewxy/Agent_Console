@@ -24,6 +24,7 @@ dependencies = [
     "langchain-mcp-adapters>=0.2.0",
     "langgraph>=1.0.0",
     "langgraph-checkpoint-sqlite>=3.0.0",
+    "langsmith>=0.7.22,<0.8",
 
     # --- 向量检索 / 嵌入 ---
     "pymilvus>=2.5.0",

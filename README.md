@@ -13,7 +13,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 | 同一批任务是否值得拆步骤？ | 24 组短任务配对，直接执行正确交付 22 次，工作流 20 次。两条路径 P50 分别为 1.51 秒和 10.70 秒。 | [模型评测](evals/README.md#真实模型配对试验) |
 | 早期约束和跨会话记忆仍然可见吗？ | 有损摘要下的原文可见数从 1/7 提高到 6/7，本地记忆注入符合预期 11/11。 | [记忆实验](evals/MEMORY.md) |
 | 模型能否自行批准一次外部操作？ | 需要审批的工具在没有有效通道时拒绝执行，Docker 模式禁用 MCP 并对命令使用临时副本。 | [审批测试](backend/tests/test_tool_approvals.py) · [容器实验](evals/ISOLATION.md) |
-| 前五名能找齐回答需要的全部证据吗？ | 将 5 份项目技术文档通过上传接口切成 91 个叶块。24 道有答案题中，纯向量找齐 21 道，混合检索 22 道，混合加父块 23 道。另列 8 道无答案题。 | [原文与实验设置](evals/manuals/README.md) · [32 题逐题对照](evals/manuals/RANKS.md) |
+| 前五名能找齐回答需要的全部证据吗？ | 将 5 份项目技术文档通过上传接口切成 91 个叶块。24 道有答案题中，纯向量找齐 21 道，混合检索 22 道，混合加父块 23 道。另列 8 道无答案题。 | [LangSmith 实测](#langsmith-检索评测) · [32 题逐题对照](evals/manuals/RANKS.md) |
 | 稀疏编码升级带来多大变化？ | 本地 BGE-M3 和 Milvus，45 道有答案的合成题中，Hit@5 稀疏单路 23 → 36，混合 42 → 44，dense 单路 45。 | [60 道原题、入库原文与排名](evals/retrieval/README.md) · [问题 CSV](evals/retrieval/questions.csv) · [语料 TXT](evals/retrieval/synthetic.txt) |
 
 交付实验使用固定候选衡量规则的拦截能力。检索实验分别报告前五名中至少命中一段和找齐全部标注证据的题数。实验没有评价最终回答的正确性。
@@ -39,6 +39,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 - [安全边界](#安全边界)
 - [常见问题与排障](#常见问题与排障)
 - [开发与测试](#开发与测试)
+  - [LangSmith 检索评测](#langsmith-检索评测)
 
 ## 核心亮点
 
@@ -1018,6 +1019,29 @@ uv run uvicorn backend.app:app --host 127.0.0.1 --port 8080
 FastAPI 默认 8080，Milvus 19530/9091，Attu 8083，MinIO 9008/9081。可以修改宿主端口映射，但 `.env` 中的 `MILVUS_PORT` 必须与实际暴露的 gRPC 端口一致。
 
 ## 开发与测试
+
+### LangSmith 检索评测
+
+用 LangSmith Python SDK 0.7.22 的 `Client.evaluate` 运行同一组 [32 道题](evals/manuals/cases.json)。本次通过 FastAPI 上传 [5 份技术文档](evals/manuals/README.md#五份原文)，在本地 BGE-M3 与 Milvus 上检索 91 个叶块。三种策略共 **96 次检索、432 项评分**。三组实验已从 LangSmith 回读并逐项校验，结果与两轮本地实测一致。可查看 [汇总 JSON](evals/langsmith_results.json)，或用 [评分器](evals/ls_metrics.py) 和归档排名离线复算。
+
+| 方法 | Hit@5 | 全部证据找齐 | 逐题证据召回率均值 | 平均返回字符数 | 缺证据的题号 |
+|---|---:|---:|---:|---:|---|
+| 纯向量 | 24/24 | 21/24 | 93.75% | 968.0 | M02、M04、M06 |
+| 混合检索 | 24/24 | 22/24 | 95.83% | 1079.9 | M04、M07 |
+| 混合检索加父块 | 24/24 | 23/24 | 97.92% | 1831.2 | M04 |
+
+**同样是 100% 命中，为什么仍有漏检？** [M04](evals/manuals/RANKS.md#双证据) 同时问版本何时切换、排障时检查哪个文件。三种策略都找到了版本指针，却都漏掉了 [`data/parent_chunks.json`](evals/manuals/troubleshooting.txt#L37)。这道题的 Hit@5 为 1，完整覆盖为 0，证据召回率为 50%。
+
+父块合并让 [M07](evals/manuals/RANKS.md#双证据) 多找到一条内存限制，代价是平均返回字符数比混合检索增加约 70%。前三项指标按 24 道可答题统计，字符数按全部 32 题统计。另 8 道无答案题在三种策略下都返回了候选。实验未生成回答，不能据此推断回答准确率或拒答率。
+
+```powershell
+# 使用已安装项目依赖的 Python，无需密钥、向量库或模型
+python -B evals/bench_langsmith.py
+# 重建本地临时索引并重新检索，需要缓存的 BGE-M3 和 Milvus
+python -B evals/bench_langsmith.py --live
+```
+
+[查看逐题证据和排名](evals/manuals/RANKS.md) · [复现实验、导出 JSONL 与可选的云端回读验证](evals/LANGSMITH.md)
 
 ### 可复现回归
 

@@ -15,6 +15,8 @@
 | 记忆实验和独立计分 | [bench_memory.py](bench_memory.py) · [memory_scoring.py](memory_scoring.py) |
 | 短句检索消融 | [bench_retrieval.py](bench_retrieval.py) |
 | 技术文档上传、检索和证据覆盖 | [bench_manuals.py](bench_manuals.py) · [manual_scoring.py](manual_scoring.py) · [manual_report.py](manual_report.py) |
+| LangSmith 数据集、检索目标与运行入口 | [ls_dataset.py](ls_dataset.py) · [ls_client.py](ls_client.py) · [bench_langsmith.py](bench_langsmith.py) |
+| 逐项判分、聚合与云端回读 | [ls_metrics.py](ls_metrics.py) · [ls_results.py](ls_results.py) |
 | 快照复算、按变更选择测试 | [verify_snapshots.py](verify_snapshots.py) · [check.py](check.py) |
 
 ## 真实模型配对试验
@@ -96,7 +98,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 技术文档检索与证据完整性
 
-[五份技术文档与复现步骤](manuals/README.md) · [32 道题的逐段证据和排名](manuals/RANKS.md)
+[五份技术文档与复现步骤](manuals/README.md) · [32 道题的逐段证据和排名](manuals/RANKS.md) · [LangSmith 评测协议](LANGSMITH.md) · [实测结果](langsmith_results.json)
 
 通过实际上传接口建库，比较纯向量、混合检索和混合加父块。三种方法的 Hit@5 均为 24/24，但跨段问题找齐两条证据的题数分别为 5/8、6/8、7/8。按文件、页码和完整正文去重后，混合检索前五名中出现重复区间的题数从 2 降到 0。
 
