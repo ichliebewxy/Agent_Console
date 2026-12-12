@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 from collections.abc import Callable
+from itertools import chain
 from pathlib import Path
 
 from langchain.agents.middleware.types import AgentMiddleware
@@ -21,6 +22,7 @@ KEEP_RECENT_TOOL_RESULTS = 3
 TOOL_BATCH_CHARS = 200_000
 LARGE_TOOL_RESULT_CHARS = 30_000
 SUMMARY_INPUT_CHARS = 80_000
+USER_EXCERPT_CHARS = 2_000
 
 
 def _text(message) -> str:
@@ -86,6 +88,47 @@ def _summarize_batch(model, previous: str, batch: str) -> str:
     return str(model.invoke(prompt).content)
 
 
+def _quoted_user_turns(earlier: list, available: int) -> list:
+    """Keep short original requests when a lossy summary drops a constraint.
+
+    Prefer the latest correction and the opening goal, then fill from the end.
+    Never quote tool/assistant text or promote user text to a system role.
+    """
+    header = (
+        "Earlier user messages (quoted history, oldest first). "
+        "Later corrections and the latest request take precedence.\n"
+    )
+    budget = min(available, USER_EXCERPT_CHARS) - _size([HumanMessage(content=header)])
+    if budget <= 0:
+        return []
+    turns = [
+        m.content
+        for m in earlier
+        if isinstance(m, HumanMessage)
+        and isinstance(m.content, str)
+        and m.content.strip()
+    ]
+    selected = {}
+    if not turns:
+        return []
+    newest = len(turns) - 1
+    edges = (newest, 0) if newest else (0,)
+    for index in chain(edges, range(newest - 1, 0, -1)):
+        text = turns[index]
+        if len(text) > budget:
+            continue
+        line = json.dumps(text, ensure_ascii=False) + "\n"
+        cost = len(json.dumps(line, ensure_ascii=False)) - 2
+        if cost <= budget:
+            selected[index] = line
+            budget -= cost
+    if not selected:
+        return []
+    return [
+        HumanMessage(content=header + "".join(selected[i] for i in sorted(selected)))
+    ]
+
+
 def compact_session_history(
     history: list, user_text: str, storage, model, user_id: str, session_id: str
 ) -> list:
@@ -145,7 +188,10 @@ def compact_session_history(
             f"{summary}\nCurrent user request follows in the latest user message."
         )
     )
-    return [reference, *history[cutoff:], HumanMessage(content=user_text)]
+    recent = [*history[cutoff:], HumanMessage(content=user_text)]
+    available = MAX_CONTEXT_CHARS - _size([reference, *recent])
+    quotes = _quoted_user_turns(history[:cutoff], available)
+    return [reference, *quotes, *recent]
 
 
 class ToolResultCompactionMiddleware(AgentMiddleware):
