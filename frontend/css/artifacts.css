@@ -1,104 +1,51 @@
-/* ── 产物文件面板 ───────────────────────────────────── */
 .artifact-panel {
-  width: 100%;
-  max-width: 640px;
-  padding: 14px 15px;
-  border: 1px solid color-mix(in oklch, var(--green) 30%, var(--line));
-  border-radius: var(--radius-lg);
-  background: linear-gradient(180deg,
-      color-mix(in oklch, var(--success-bg) 55%, var(--surface-raised)),
-      var(--surface-raised));
-  box-shadow: var(--shadow-sm);
   display: grid;
-  gap: 11px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .artifact-title {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--green-dark);
-  font-size: 0.84rem;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
 }
 
-.artifact-title i {
-  width: 26px;
-  height: 26px;
-  border-radius: 9px;
-  display: inline-grid;
-  place-items: center;
-  background: var(--success-bg);
-  font-size: 0.74rem;
+.artifact-title small,
+.artifact-link small {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .artifact-list {
-  display: grid;
-  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .artifact-link {
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 26px;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 12px 16px;
   color: var(--ink);
   text-decoration: none;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 160ms var(--ease);
 }
 
-.artifact-link:hover {
-  transform: translateY(-1px);
-  border-color: color-mix(in oklch, var(--green) 50%, var(--line));
-  box-shadow: var(--shadow-sm);
-}
-
-.artifact-link > i {
-  color: var(--green-dark);
-  text-align: center;
-  font-size: 0.95rem;
-}
-
-.artifact-link > i:last-child {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  display: inline-grid;
-  place-items: center;
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-size: 0.72rem;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-
-.artifact-link:hover > i:last-child {
-  background: var(--accent-gradient);
-  color: oklch(99% 0.005 160);
-}
-
-.artifact-link span {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.artifact-link b,
+.artifact-link:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.artifact-link:last-child { border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); }
+.artifact-link + .artifact-link { border-top: 1px solid var(--line); }
+.artifact-link:hover { background: var(--surface-soft); }
+.artifact-link i { color: var(--muted); }
+.artifact-link i:last-child { color: var(--green); }
+.artifact-link > span { display: grid; min-width: 0; gap: 4px; }
+.artifact-link b { font-size: 14px; line-height: 20px; }
 .artifact-link small {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  min-width: 0;
+  gap: 12px;
   white-space: nowrap;
 }
-
-.artifact-link b {
-  font-size: 0.87rem;
-  font-weight: 600;
-}
-
-.artifact-link small {
-  color: var(--muted);
-  font-size: 0.74rem;
-}
+.artifact-link small span { overflow: hidden; text-overflow: ellipsis; }

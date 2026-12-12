@@ -601,6 +601,8 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `frontend/index.html` | 页面骨架、导航、输入栏、验收表单、审批对话框和脚本顺序。 |
 | `frontend/script.js` | 将 `window.NebulaNestApp` 挂载到 `#app`。 |
 | `frontend/js/app-core.js` | Vue 状态、视图切换、localStorage、会话初始化、基础 UI 方法。 |
+| `frontend/js/workspace.js` | 管理导航折叠、任务详情栏、窄屏抽屉和弹窗焦点。 |
+| `frontend/js/components/task-examples.js` | 展示新会话示例，点击后填入输入框，供用户修改和发送。 |
 | `frontend/js/chat.js` | 提交聊天请求、管理输入状态与取消操作。 |
 | `frontend/js/chat-stream.js` | 读取 SSE，合并消息分段和进度事件。 |
 | `frontend/js/session-history.js` | 加载、切换和删除历史会话。 |
@@ -615,6 +617,8 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `frontend/js/formatters.js` | 整理来源、工具调用分组、文件图标和大小。 |
 | `frontend/style.css` | 样式入口，通过 `@import` 引入拆分后的 CSS。 |
 | `frontend/css/base.css` | 全局变量、字体、基础控件和通用样式。 |
+| `frontend/css/controls.css`、`icons.css` | 共享的按钮、表单和本地图标样式。 |
+| `frontend/css/composer.css`、`run-details.css` | 输入区与运行详情、验收结果的布局和状态样式。 |
 | `frontend/css/workspace.css` | 页面外壳、侧栏、顶部栏和工作区布局。 |
 | `frontend/css/chat.css`、`messages.css`、`thinking.css` | 聊天排版、消息气泡和思考进度。 |
 | `frontend/css/execution-plan.css`、`tool-calls.css`、`artifacts.css` | 计划状态、工具结果和交付物展示。 |
@@ -912,7 +916,7 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 
 ### 对话
 
-聊天页顶部点击“选择文件夹”，浏览本机磁盘或输入绝对路径，再点击“使用此文件夹”。主 Agent 和 Skills 小 Agent 的文件工具与命令会使用同一个选中目录；选择后可点击“不选文件夹运行”切回独立会话目录。每个会话分别保存文件夹和权限设置，刷新页面或切回历史会话会恢复它们。
+在对话输入框下方的工具栏点击“选择文件夹”，浏览本机磁盘或输入绝对路径，再点击“使用此文件夹”。主 Agent 和 Skills 小 Agent 的文件工具与命令会使用同一个选中目录；选择后可点击路径旁的 ×，或在文件夹选择框内点击“不选文件夹运行”，切回独立会话目录。每个会话分别保存文件夹和权限设置，刷新页面或切回历史会话会恢复它们。
 
 配置中心的“当前会话资源”也支持直接填写文件夹路径和切换[三种权限与逐次审批](#运行模式和一次性审批)，点击“保存会话配置”后生效。任务运行期间不能修改这项配置。
 

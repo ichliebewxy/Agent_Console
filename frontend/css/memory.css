@@ -1,127 +1,91 @@
-/* ── 长期记忆面板 ───────────────────────────────────── */
-.memory-composer {
-  display: grid;
+.memory-scope-selector {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sm);
+  justify-self: start;
+  font-size: 13px;
+  color: var(--muted);
 }
 
+.memory-scope-selector select {
+  padding: 0 12px;
+  min-width: 128px;
+  min-height: 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.memory-composer {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 4px;
+  transition: border-color 140ms var(--ease);
+}
+
+.memory-composer:focus-within { border-color: var(--green); }
 .memory-composer textarea {
   width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 11px 12px;
-  background: var(--surface-soft);
+  display: block;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--ink);
-  font-size: 0.9rem;
-  line-height: 1.55;
+  line-height: 24px;
   resize: vertical;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.memory-composer textarea:focus {
-  outline: 0;
-  border-color: color-mix(in oklch, var(--green) 55%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--green) 15%, transparent);
-}
-
-.memory-composer-actions {
+.memory-composer textarea:focus-visible { outline-offset: -2px; }
+.memory-composer-actions, .memory-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
   flex-wrap: wrap;
+  gap: 12px;
 }
 
-.memory-list {
-  display: grid;
-  gap: 10px;
-}
+.memory-composer-actions { padding: 12px; background: var(--surface-soft); border-radius: var(--radius-sm); }
+.memory-composer-actions button { margin-left: auto; }
 
+.memory-list { border-block: 1px solid var(--line); }
 .memory-row {
   display: flex;
   align-items: flex-start;
+  gap: 16px;
   justify-content: space-between;
-  gap: 14px;
-  padding: 15px 16px;
-  border: 1px solid var(--line);
-  border-left-width: 3px;
-  border-left-color: color-mix(in oklch, var(--green) 55%, var(--line));
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  padding: 16px 12px;
+  transition: background-color 140ms var(--ease);
 }
 
-.memory-row:hover {
-  border-left-color: var(--green);
-  background: var(--surface-soft);
-  transform: translateY(-1px);
-}
-
-.memory-row-main {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.memory-row-main p {
-  margin: 0;
-  color: var(--ink);
-  font-size: 0.94rem;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
+.memory-row + .memory-row { border-top: 1px solid var(--line); }
+.memory-row:is(:hover, :focus-within) { background: var(--surface-soft); }
+.memory-row-main { min-width: 0; overflow-wrap: anywhere; }
+.memory-row-main p { margin: 0; line-height: 24px; white-space: pre-wrap; }
 .memory-row-main small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.memory-row-actions {
   display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.icon-edit {
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-raised);
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--muted);
-  cursor: pointer;
-  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease,
-    transform 0.16s ease;
 }
 
-.icon-edit:hover {
-  color: var(--blue);
-  border-color: color-mix(in oklch, var(--blue) 40%, var(--line));
-  background: var(--info-bg);
-  transform: translateY(-1px);
-}
-
-.memory-footer {
-  display: flex;
-  justify-content: flex-end;
-}
-
+.memory-row-actions { display: flex; gap: 4px; flex: none; }
 .memory-footer .danger-action {
-  width: auto;
-  min-height: 40px;
-  padding: 0 15px;
-  border-color: color-mix(in oklch, var(--coral) 28%, var(--line));
-  background: var(--danger-bg);
+  margin-left: auto;
+  padding: 0 12px;
+  border-color: var(--line);
   color: var(--coral);
 }
 
-.memory-footer .danger-action:hover {
-  border-color: color-mix(in oklch, var(--coral) 48%, var(--line));
-  background: color-mix(in oklch, var(--danger-bg) 76%, var(--surface-raised));
+@media (max-width: 600px) {
+  .memory-row { padding-inline: 0; gap: 8px; }
+  .memory-composer-actions { padding: 8px; }
+  .memory-composer textarea, .memory-scope-selector select { font-size: 16px; }
+  .memory-row-actions button { width: 40px; height: 40px; }
 }

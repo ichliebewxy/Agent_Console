@@ -1,0 +1,84 @@
+.composer-area {
+  width: min(var(--content-w), 100% - 2 * var(--gutter));
+  margin: 0 auto 24px;
+  min-width: 0;
+}
+.welcome .composer-area { margin: 0 auto; }
+.composer {
+  padding: 16px 12px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 3%), 0 8px 24px rgb(0 0 0 / 5%);
+  transition: border-color 160ms var(--ease);
+}
+.composer:focus-within { border-color: var(--green); }
+.composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  max-height: min(180px, 24dvh);
+  padding: 4px 8px;
+  resize: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  line-height: 24px;
+}
+.welcome textarea { min-height: 76px; }
+.composer textarea::placeholder { color: var(--subtle); }
+.workspace-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.tool-button { padding: 0 8px; height: 36px; font-size: 14px; color: var(--muted); }
+.tool-button:hover:enabled { color: var(--ink); background: var(--surface-soft); }
+.workspace-path { min-width: 0; max-width: 40%; }
+.workspace-path > span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.workspace-permission, .checks-toggle { flex: none; }
+.compact-permission { display: none; }
+.knowledge-link { width: 36px; flex: none; }
+.detach { width: 28px; flex: none; margin-left: -8px; }
+.checks-toggle b { color: var(--green); font-family: var(--font-mono); }
+.send {
+  margin-left: auto;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: white;
+  background: var(--green);
+}
+.send .fas { width: 20px; height: 20px; }
+.send:hover:enabled { background: var(--green-dark); }
+.send:disabled { background: var(--surface-soft); color: var(--subtle); opacity: 1; }
+.send.stop { background: var(--coral); }
+.send.stop:hover { background: #982d2b; }
+.composer-area .check-editor { margin-top: 12px; }
+@container (max-width: 600px) {
+  .tool-button { min-height: 40px; gap: 4px; padding-inline: 4px; font-size: 13px; }
+  .full-permission { display: none; }
+  .compact-permission { display: inline; }
+  .workspace-path { max-width: 36%; }
+  .composer { padding: 12px 8px 8px; }
+  .composer textarea { padding: 4px 8px; }
+  .welcome textarea { min-height: 64px; }
+  .workspace-path:has(+ .detach) { max-width: 28%; }
+  .send { width: 40px; height: 40px; }
+}
+@container (max-width: 420px) {
+  .checks-toggle span { display: none; }
+  .checks-toggle { min-width: 36px; }
+  .workspace-path { max-width: 40%; }
+}
+@container (max-width: 360px) {
+  .workspace-controls { gap: 2px; }
+  .folder-verb { display: none; }
+}
+@media (max-height: 640px) {
+  .composer-area .check-editor { max-height: 24dvh; }
+  .composer textarea { min-height: 36px; max-height: 18dvh; }
+}

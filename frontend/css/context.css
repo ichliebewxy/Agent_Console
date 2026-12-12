@@ -1,220 +1,75 @@
 .context-panel {
-  width: var(--context-w);
-  max-width: var(--context-w);
-  height: 100vh;
-  height: 100dvh;
   min-width: 0;
-  min-height: 0;
-  max-height: 100dvh;
-  padding: 18px 16px 22px;
-  border-left: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.76);
-  overflow-x: hidden;
+  height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: 0 20px 24px;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
 }
-
+.context-head, .progress-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .context-head {
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  min-height: var(--topbar-h);
+  border-bottom: 1px solid var(--line);
 }
-
-.context-head h2,
-.context-head span {
-  margin: 0;
-}
-
-.context-head h2 {
-  margin-top: 4px;
-  font-size: 0.86rem;
-  letter-spacing: -0.01em;
-}
-
-.context-kicker {
-  display: block;
-  color: var(--subtle);
-  font-size: 0.62rem;
-  font-weight: 750;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.context-state {
-  min-height: 27px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-soft);
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.66rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.context-state i {
-  color: var(--green);
-  font-size: 0.42rem;
-}
-
-.context-state.running {
-  border-color: #cde6dc;
-  background: var(--success-bg);
-  color: var(--green-dark);
-}
-
-.context-state.running i {
-  animation: pulse-dot 1.9s ease-out infinite;
-}
-
-.context-card {
-  margin-top: 12px;
-  padding: 15px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sm);
-}
-
-.progress-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.progress-top div > span,
-.progress-top div > strong {
-  display: block;
-}
-
-.progress-top div > span {
-  color: var(--subtle);
-  font-size: 0.66rem;
-}
-
-.progress-top div > strong {
-  margin-top: 5px;
-  font-size: 0.83rem;
-}
-
-.progress-top > b {
-  color: var(--green);
-  font-size: 0.75rem;
-}
-
-.progress-track {
-  height: 6px;
-  margin-top: 12px;
-  border-radius: 999px;
-  background: #e8efeb;
-  overflow: hidden;
-}
-
-.progress-track > span {
+.context-head h2 { margin: 0 auto 0 0; font-size: 15px; font-weight: 500; }
+.context-head button { margin-right: -8px; }
+.context-state:not(.live-state) { font-size: 13px; color: var(--muted); }
+.context-empty { padding-top: 48px; color: var(--muted); text-align: center; }
+.context-empty h3 { font-size: 15px; font-weight: 500; color: var(--ink); margin: 12px 0 4px; }
+.context-empty p { font-size: 13px; line-height: 1.7; margin: 0 auto; max-width: 15em; }
+.context-section { padding: 24px 0; }
+.context-section + .context-section { border-top: 1px solid var(--line); }
+.context-section h3 { font-size: 13px; margin: 0; font-weight: 500; }
+.progress-top { justify-content: space-between; }
+.progress-top b { color: var(--green); font: 500 13px var(--font-mono); }
+.progress-track { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 12px; }
+.progress-track span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--green), var(--blue));
-  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--green);
+  transform-origin: left;
+  transition: transform 220ms var(--ease);
 }
-
-.context-timeline {
-  position: relative;
-  min-width: 0;
-  margin-top: 15px;
-  display: grid;
-}
-
-.context-timeline::before {
-  content: "";
-  position: absolute;
-  top: 18px;
-  bottom: 18px;
-  left: 12px;
-  width: 1px;
-  background: var(--line);
-}
-
+.context-timeline { margin: 20px 0 0; padding: 0; list-style: none; }
 .context-step {
   position: relative;
-  min-width: 0;
-  min-height: 50px;
-  padding: 7px 2px 7px 39px;
   display: grid;
-  align-items: center;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
 }
-
-.context-marker {
+.context-step:not(:last-child) { padding-bottom: 20px; }
+.context-step:not(:last-child)::before {
+  content: "";
   position: absolute;
-  z-index: 1;
-  left: 1px;
-  top: 12px;
-  width: 23px;
-  height: 23px;
-  border: 3px solid var(--surface-raised);
-  border-radius: 50%;
-  background: #dff3eb;
-  color: var(--green);
+  inset: 24px auto 4px 10px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.context-marker {
   display: grid;
   place-items: center;
-  box-shadow: 0 0 0 1px #cce4da;
-  font-size: 0.58rem;
+  height: 20px;
+  color: var(--subtle);
+  border-radius: 50%;
 }
-
-.context-step.in_progress .context-marker {
-  background: var(--blue);
-  color: #fff;
-  box-shadow: 0 0 0 1px #b9c8f3;
-}
-
-.context-step.failed .context-marker {
-  background: var(--danger-bg);
-  color: var(--coral);
-  box-shadow: 0 0 0 1px #efc7c2;
-}
-
-.context-step strong,
-.context-step small {
-  display: block;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.context-step strong {
-  font-size: 0.74rem;
-  line-height: 1.35;
-}
-
+.context-marker .fas { width: 16px; height: 16px; }
+.done .context-marker, .in_progress .context-marker { background: var(--success-bg); color: var(--green); }
+.failed .context-marker { background: var(--danger-bg); color: var(--coral); }
+.context-step strong { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .context-step small {
   display: -webkit-box;
   margin-top: 4px;
   overflow: hidden;
   color: var(--subtle);
-  font-size: 0.66rem;
-  line-height: 1.45;
-  -webkit-line-clamp: 2;
+  font-size: 12px;
+  line-height: 1.6;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
-}
-
-.context-empty {
-  padding: 25px 8px 12px;
-  color: var(--subtle);
-  text-align: center;
-}
-
-.context-empty i {
-  color: var(--green);
-  font-size: 1rem;
-}
-
-.context-empty p {
-  margin: 9px 0 0;
-  font-size: 0.7rem;
-  line-height: 1.55;
+  overflow-wrap: anywhere;
 }

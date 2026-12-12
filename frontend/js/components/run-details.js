@@ -35,9 +35,11 @@ const runDetails = {
       <p v-for="(n, model) in stats.models" :key="model">{{ model }} × {{ n }}</p>
       <p v-if="stats.approvals_granted || stats.approvals_denied">人工审批 · 通过 {{ stats.approvals_granted }} · 未通过 {{ stats.approvals_denied }} · 等待 {{ time(stats.approval_ms) }}</p>
       <p v-if="Object.keys(stats.tools || {}).length">工具累计 {{ time(stats.tool_ms) }}<template v-if="stats.approval_ms">（含审批等待）</template> · {{ Object.entries(stats.tools).map(([k,n]) => k + ' × ' + n).join('、') }}</p>
-      <table v-if="rows.length"><thead><tr><th>阶段</th><th>耗时</th><th>Token</th><th>工具</th></tr></thead>
-        <tbody><tr v-for="(r, i) in rows" :key="i"><td>{{ name(r) }}<small v-if="r.error_kind" class="task-error"> {{ r.error_kind }}</small></td>
-          <td>{{ time(r.elapsed_ms) }}</td><td>{{ usage(r) }}</td><td>{{ r.tool_calls }}</td></tr></tbody></table>
+      <div v-if="rows.length" class="usage-table" tabindex="0" role="region" aria-label="分阶段用量">
+        <table><thead><tr><th>阶段</th><th>耗时</th><th>Token</th><th>工具</th></tr></thead>
+          <tbody><tr v-for="(r, i) in rows" :key="i"><td>{{ name(r) }}<small v-if="r.error_kind" class="task-error"> {{ r.error_kind }}</small></td>
+            <td>{{ time(r.elapsed_ms) }}</td><td>{{ usage(r) }}</td><td>{{ r.tool_calls }}</td></tr></tbody></table>
+      </div>
       <p v-if="stats.nodes">耗时按已记录节点累加，不含等待人工处理的时间。<span v-if="stats.node_count > stats.nodes.length">仅列最近 {{ stats.nodes.length }} 个节点中的关键阶段。</span></p>
     </details>`,
   },

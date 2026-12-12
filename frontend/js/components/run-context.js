@@ -1,5 +1,6 @@
 window.NebulaNestApp.components.RunContext = {
   props: { latestAgentMessage: Object, isLoading: Boolean },
+  emits: ["close"],
   methods: messageFormatters,
   computed: {
     contextPlanSteps() {
@@ -14,7 +15,7 @@ window.NebulaNestApp.components.RunContext = {
         if (step.phase === "error" || step.status === "failed") status = "failed";
         else if (this.isLoading && index === steps.length - 1) status = "in_progress";
         return {
-          id: step.call_id || `activity-${index}`,
+          id: `activity-${index}`,
           title: step.label || step.tool_name || "执行步骤",
           detail: step.result || step.detail || "",
           status,
@@ -31,24 +32,26 @@ window.NebulaNestApp.components.RunContext = {
     },
     contextProgressPercent() {
       const steps = this.contextPlanSteps;
-      if (!this.latestAgentMessage) return 0;
+      if (!this.latestAgentMessage) return null;
       const checks = this.latestAgentMessage.acceptance?.check_results;
       if (checks?.length) return Math.round(100 * checks.filter(c => c.passed).length / checks.length);
-      if (!steps.length) return this.isLoading ? 28 : 100;
-      const complete = steps.filter((step) => ["done", "skipped"].includes(step.status)).length;
-      const active = steps.some((step) => step.status === "in_progress") ? 0.45 : 0;
-      return Math.min(100, Math.round(((complete + active) / steps.length) * 100));
+      if (!steps.length) return null;
+      const done = steps.filter(step => ["done", "skipped"].includes(step.status)).length;
+      return Math.round(done / steps.length * 100);
     },
     contextProgressText() {
       if (!this.latestAgentMessage) return "等待任务";
       const checks = this.latestAgentMessage.acceptance?.check_results;
       if (checks?.length) return checks.filter(c => c.passed).length + " / " + checks.length + " 项验收";
-      if (!this.contextPlanSteps.length) return this.isLoading ? "正在分析" : "已完成";
+      if (!this.contextPlanSteps.length) return "";
       const complete = this.contextPlanSteps.filter((step) => ["done", "skipped"].includes(step.status)).length;
-      return `${complete} / ${this.contextPlanSteps.length}`;
+      return `${complete} / ${this.contextPlanSteps.length} 步`;
     },
     contextStatusText() {
       if (this.isLoading) return "执行中";
+      const answer = this.latestAgentMessage?.ragTrace?.answer_status;
+      if (answer === "abstained") return "证据不足";
+      if (answer === "unavailable") return "服务异常";
       const workflowStatus = this.latestAgentMessage && this.latestAgentMessage.workflow
         ? this.latestAgentMessage.workflow.run_status
         : "";
@@ -62,61 +65,56 @@ window.NebulaNestApp.components.RunContext = {
   template: `
     <aside class="context-panel" aria-label="当前任务详情">
       <header class="context-head">
-        <div>
-          <span class="context-kicker">运行上下文</span>
-          <h2>当前任务</h2>
-        </div>
-        <span :class="['context-state', { running: isLoading }]">
-          <i class="fas fa-circle"></i>{{ contextStatusText }}
-        </span>
+        <h2>当前任务</h2>
+        <span :class="['context-state', { 'live-state': isLoading }]">{{ contextStatusText }}</span>
+        <button class="topbar-icon" type="button" aria-label="关闭任务详情" @click="$emit('close')"><i class="fas fa-xmark"></i></button>
       </header>
+      <div v-if="!latestAgentMessage" class="context-empty">
+        <i class="fas fa-list-check"></i>
+        <h3>等待任务</h3>
+        <p>开始对话后，可在这里查看执行步骤、工具调用和引用来源</p>
+      </div>
+      <template v-else>
+        <section class="context-section" v-if="contextProgressPercent !== null">
+          <div class="progress-top">
+            <h3>{{ contextProgressText }}</h3>
+            <b>{{ contextProgressPercent }}%</b>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="任务进度" :aria-valuenow="contextProgressPercent" aria-valuemin="0" aria-valuemax="100">
+            <span :style="{ transform: 'scaleX(' + contextProgressPercent / 100 + ')' }"></span>
+          </div>
+          <ol class="context-timeline" v-if="contextPlanSteps.length">
+            <li v-for="(step, index) in contextPlanSteps" :key="step.id || index" :class="['context-step', step.status]">
+              <span class="context-marker" role="img" :aria-label="planStatusLabel(step.status)"><i :class="planStatusIcon(step.status)"></i></span>
+              <div>
+                <strong>{{ step.title }}</strong>
+                <small v-if="step.detail || step.result">{{ step.result || step.detail }}</small>
+              </div>
+            </li>
+          </ol>
+        </section>
 
-      <section class="context-card progress-card">
-        <div class="progress-top">
-          <div><span>任务进度</span><strong>{{ contextProgressText }}</strong></div>
-          <b>{{ contextProgressPercent }}%</b>
-        </div>
-        <div class="progress-track" role="progressbar" :aria-valuenow="contextProgressPercent" aria-valuemin="0" aria-valuemax="100">
-          <span :style="{ width: contextProgressPercent + '%' }"></span>
-        </div>
+        <section v-if="contextSources.length" class="context-section">
+          <h3>引用来源</h3>
+          <div class="context-sources">
+            <article v-for="(source, index) in contextSources" :key="(source.filename || 'source') + '-' + index">
+              <i :class="getFileIcon(source.file_type || source.filename)"></i>
+              <div>
+                <strong :title="source.filename">{{ sourceName(source, '未知来源') }}</strong>
+                <small>{{ formatSourceMeta(source) || '知识库片段' }}</small>
+              </div>
+            </article>
+          </div>
+        </section>
 
-        <div v-if="contextPlanSteps.length" class="context-timeline">
-          <article v-for="(step, index) in contextPlanSteps" :key="step.id || index" :class="['context-step', step.status]">
-            <span class="context-marker"><i :class="planStatusIcon(step.status)"></i></span>
-            <div>
-              <strong>{{ step.title }}</strong>
-              <small v-if="step.detail || step.result">{{ step.result || step.detail }}</small>
-            </div>
-          </article>
-        </div>
-        <div v-else class="context-empty">
-          <i class="fas fa-sparkles"></i>
-          <p>发送消息后，这里会汇总计划、来源和工具调用。</p>
-        </div>
-      </section>
-
-      <section v-if="contextSources.length" class="context-section">
-        <h3>引用来源</h3>
-        <div class="context-sources">
-          <article v-for="(source, index) in contextSources" :key="(source.filename || 'source') + '-' + index">
-            <span class="source-icon"><i :class="getFileIcon(source.file_type || source.filename)"></i></span>
-            <div>
-              <strong>{{ sourceName(source, '未知来源') }}</strong>
-              <small>{{ formatSourceMeta(source) || '知识库片段' }}</small>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="context-section">
-        <h3>本次运行</h3>
-        <div class="context-metrics">
-          <article><span>计划步骤</span><strong>{{ contextPlanSteps.length }}</strong></article>
-          <article><span>工具调用</span><strong>{{ contextToolCount }}</strong></article>
-          <article><span>引用来源</span><strong>{{ contextSources.length }}</strong></article>
-          <article><span>运行模式</span><strong>{{ isLoading ? '实时' : '就绪' }}</strong></article>
-        </div>
-      </section>
-    </aside>
-  `,
+        <section class="context-section">
+          <h3>本次运行</h3>
+          <dl class="context-metrics">
+            <div><dt>计划步骤</dt><dd>{{ planSteps(latestAgentMessage).length }}</dd></div>
+            <div><dt>工具调用</dt><dd>{{ contextToolCount }}</dd></div>
+            <div><dt>引用来源</dt><dd>{{ contextSources.length }}</dd></div>
+          </dl>
+        </section>
+      </template>
+    </aside>`,
 };

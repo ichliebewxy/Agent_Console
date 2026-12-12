@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 176" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>文档输入、终端执行与交付验收</title>
+  <defs>
+    <g id="sheet" stroke="#396957" stroke-width="1.5">
+      <path fill="#e5f2ea" d="m0 28 53-28 29 15v13L31 55 0 39Z"/>
+      <path fill="#fff" d="M0 28 53 0l29 15v8L31 50 0 34Z"/>
+      <path fill="#f5faf6" d="M0 28 53 0l29 15v3L31 45 0 29Z"/>
+    </g>
+    <path id="board" d="M-68-4 -7-36Q0-40 7-36L68-4Q76 0 68 4L7 36Q0 40-7 36L-68 4Q-76 0-68-4Z"/>
+    <pattern id="grooves" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M2 0v4" stroke="#93c6af" stroke-width="1.1"/>
+    </pattern>
+  </defs>
+  <g stroke="#82ad98" stroke-width="1.6">
+    <path d="m53 89 12 6q7 4 15 0l82-43 108 57" stroke="#42876d"/>
+    <path d="m88 122 27 14q7 4 15 0l22-12m52 14 25-13" stroke-dasharray="3 6"/>
+    <path d="M94 56 138 33m63 1 44 23" stroke-dasharray="3 6"/>
+    <g fill="#fff">
+      <circle cx="92" cy="88.5" r="3.5"/><circle cx="239" cy="92.5" r="3.5"/>
+    </g>
+  </g>
+  <!-- The base and the terminal key share the same isometric projection. -->
+  <g transform="translate(165 88)" stroke="#214f41" stroke-width="1.6">
+    <use href="#board" y="27" fill="#dbede3" stroke="none"/>
+    <path d="M-72 10v6q0 2 4 4l61 32q7 4 14 0l61-32q4-2 4-4v-6Z" fill="#c8e2d5"/>
+    <use href="#board" y="10" fill="#f5faf6"/>
+    <path d="M-57-14V1q0 4 5 6L-6 31q6 3 12 0L52 7q5-2 5-6v-15Z" fill="#154b3d"/>
+    <path d="M-57-14V1q0 4 5 6l46 24 6 2V9Z" fill="#236e55" stroke="none"/>
+    <path d="M8 19 49-2v7L8 26Z" fill="url(#grooves)" stroke="none"/>
+    <use href="#board" transform="translate(0 -14) scale(.795)" fill="#157253"/>
+    <use href="#board" transform="translate(0 -14) scale(.721)" stroke="#72ad93" stroke-width="1.2"/>
+    <path d="m-13-25 18 2-4 10m1 7 16-8" stroke="#fbfffd" stroke-width="4.5"/>
+    <path d="m-46 2 10 5" stroke="#9de4bb" stroke-width="3"/>
+    <circle cx="-29" cy="10.5" r="1.5" stroke="none" fill="#f5faf6"/>
+  </g>
+  <g transform="translate(8 80)" stroke="#315f50" stroke-width="1.5">
+    <path fill="#e0eee7" stroke="none" d="m0 37 47-25 41 21-46 25Z"/>
+    <use href="#sheet"/>
+    <path fill="#fff" d="M0 28 53 0l18 9v12L32 44Z"/>
+    <path fill="#d2ebdc" d="m71 9-12 6 12 6Z"/>
+    <path stroke="#71a68d" stroke-width="2.2" d="m19 27 24-13m-18 16 23-12m-17 15 13-7"/>
+  </g>
+  <g transform="translate(283 112)" stroke="#35634f" stroke-width="1.6">
+    <use href="#board" y="12" transform="scale(.65)" fill="#e0eee7" stroke="none"/>
+    <path d="M-45-1v7l41 22q4 2 8 0L45 6v-7Z" fill="#b7d6c6"/>
+    <use href="#board" transform="scale(.635)" fill="#f5faf6"/>
+    <path d="M-22-7V1a22 12 0 0 0 44 0V-7Z" fill="#298161"/>
+    <ellipse rx="22" ry="12" cy="-7" fill="#4fa680"/>
+    <path d="m-10-7 4 6L10-10" stroke="#fff" stroke-width="3.4"/>
+  </g>
+</svg>
