@@ -4,6 +4,18 @@
 
 这里把[真实模型配对试验](#真实模型配对试验)、[固定候选回放](#验收策略对照)、[本地检索](#本地-milvus-检索消融)、[上下文与记忆](MEMORY.md)、[命令隔离](ISOLATION.md)和[工具审批](../backend/tests/test_tool_approvals.py)分开报告。常规检查复算已保存记录，不会发起付费请求。
 
+## 修改评测代码时从哪里开始
+
+| 要改的内容 | 对应文件 |
+|---|---|
+| 选择路径、循环运行、命令行参数 | [bench_agent.py](bench_agent.py) |
+| 隔离环境、模型预算和写入观测 | [delivery_runtime.py](delivery_runtime.py) |
+| 请求、下载、计时和异常脱敏 | [delivery_http.py](delivery_http.py) |
+| 任务去重、判分、统计与报告 | [delivery_scoring.py](delivery_scoring.py) |
+| 记忆实验和独立计分 | [bench_memory.py](bench_memory.py) · [memory_scoring.py](memory_scoring.py) |
+| 检索消融 | [bench_retrieval.py](bench_retrieval.py) |
+| 快照复算、按变更选择测试 | [verify_snapshots.py](verify_snapshots.py) · [check.py](check.py) |
+
 ## 真实模型配对试验
 
 [完整的 48 次记录](live_results.json) · [合成任务](agent_cases.json) · [执行与评分](bench_agent.py)
