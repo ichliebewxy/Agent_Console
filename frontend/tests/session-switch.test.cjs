@@ -10,7 +10,7 @@ const context = {
   console,
 };
 vm.createContext(context);
-for (const filename of ["app-core.js", "chat.js"]) {
+for (const filename of ["app-core.js", "session-history.js"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", filename), "utf8"), context);
 }
 

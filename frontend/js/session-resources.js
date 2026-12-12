@@ -173,7 +173,8 @@ Object.assign(window.NebulaNestApp.methods, {
     if (saved) this.showFolderPicker = false;
   },
 
-  onSessionSkillModeChange() {
+  onSessionSkillModeChange(enabled) {
+    this.sessionSkillSelection = enabled;
     if (this.sessionSkillSelection && !Array.isArray(this.sessionResources.skills)) {
       this.sessionResources.skills = [];
     }

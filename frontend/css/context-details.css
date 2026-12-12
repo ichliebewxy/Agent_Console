@@ -1,0 +1,97 @@
+.context-section {
+  margin-top: 25px;
+}
+
+.context-section > h3 {
+  margin: 0 4px 9px;
+  color: var(--subtle);
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.context-sources {
+  display: grid;
+  gap: 7px;
+}
+
+.context-sources article {
+  min-width: 0;
+  min-height: 58px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.context-sources article:hover {
+  border-color: var(--line);
+  background: var(--surface-raised);
+  transform: translateX(-2px);
+}
+
+.source-icon {
+  width: 31px;
+  height: 35px;
+  border-radius: 8px;
+  background: var(--info-bg);
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+}
+
+.context-sources article div {
+  min-width: 0;
+}
+
+.context-sources strong,
+.context-sources small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.context-sources strong {
+  font-size: 0.72rem;
+}
+
+.context-sources small {
+  margin-top: 5px;
+  color: var(--subtle);
+  font-size: 0.64rem;
+}
+
+.context-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.context-metrics article {
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+
+.context-metrics span,
+.context-metrics strong {
+  display: block;
+}
+
+.context-metrics span {
+  color: var(--subtle);
+  font-size: 0.62rem;
+}
+
+.context-metrics strong {
+  margin-top: 7px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}

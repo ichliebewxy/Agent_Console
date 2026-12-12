@@ -7,7 +7,7 @@ const vm = require("node:vm");
 function makeApp(fetch) {
   const context = {window: {clearTimeout() {}, setTimeout() {}}, Vue: {}, fetch, console};
   vm.createContext(context);
-  for (const file of ["app-core.js", "chat.js", "formatters.js", "tasks.js"]) {
+  for (const file of ["app-core.js", "chat.js", "chat-stream.js", "formatters.js", "tasks.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", file), "utf8"), context);
   }
   const app = context.window.NebulaNestApp;

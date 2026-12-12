@@ -1,4 +1,22 @@
-Object.assign(window.NebulaNestApp.methods, {
+// Presentation helpers shared by the chat, task center and context sidebar.
+const messageFormatters = {
+  activeThinkingLabel(msg) {
+    const steps = this.agentFlowSteps(msg);
+    if (steps.length) {
+      return steps[steps.length - 1].label;
+    }
+    return msg.thinkingText || "正在规划与检索...";
+  },
+
+  agentFlowSteps(msg) {
+    if (!msg) return [];
+    if (Array.isArray(msg.flowSteps) && msg.flowSteps.length) return msg.flowSteps;
+    return [
+      ...(Array.isArray(msg.ragSteps) ? msg.ragSteps : []),
+      ...(Array.isArray(msg.toolSteps) ? msg.toolSteps : []),
+    ];
+  },
+
   sourceChunks(msg) {
     const trace = msg.ragTrace || {};
     if (trace.retrieval_stage === "expanded" || trace.retrieval_mode === "failed") {
@@ -138,4 +156,5 @@ Object.assign(window.NebulaNestApp.methods, {
     };
     return map[status] || status || "";
   },
-});
+};
+Object.assign(window.NebulaNestApp.methods, messageFormatters);

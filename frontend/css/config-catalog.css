@@ -1,0 +1,133 @@
+/* ── 已配置项列表 ───────────────────────────────────── */
+.config-items {
+  display: grid;
+  gap: 9px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.config-item {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  display: grid;
+  gap: 9px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.config-item:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-raised);
+}
+
+.config-item header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.config-item header div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.config-item header strong {
+  font-size: 0.92rem;
+}
+
+.config-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.config-error {
+  color: var(--coral) !important;
+}
+
+.tool-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tool-chips span {
+  border: 1px solid color-mix(in oklch, var(--blue) 22%, transparent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--info-bg);
+  color: var(--blue);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: transform 0.14s ease;
+}
+
+.tool-chips span:hover {
+  transform: translateY(-1px);
+}
+
+.tool-chips em {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ── Bash 权限卡 ────────────────────────────────────── */
+.permission-card {
+  grid-column: 1 / -1;
+}
+
+.permission-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.permission-columns > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.permission-columns > div > strong {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.permission-columns span {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.permission-columns > div:nth-child(1) span {
+  border-left-color: var(--coral);
+}
+
+.permission-columns > div:nth-child(2) span {
+  border-left-color: var(--amber);
+}
+
+.permission-columns > div:nth-child(3) span {
+  border-left-color: var(--green);
+}
+
+.permission-columns span b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}

@@ -1,10 +1,4 @@
 Object.assign(window.NebulaNestApp.methods, {
-  formatMcpEndpoint(server) {
-    if (!server) return "";
-    if (server.url) return server.url;
-    return [server.command, ...(server.args || [])].filter(Boolean).join(" ");
-  },
-
   async loadRuntimeConfig() {
     this.configLoading = true;
     try {
