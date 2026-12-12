@@ -76,7 +76,13 @@ class SummaryHistoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.messages[0].artifacts[0].model_dump(), artifact)
             self.assertEqual(response.messages[-2].content, "new question")
             self.assertEqual(response.messages[-1].content, "new answer")
-            self.assertEqual(len(agent.contexts[0]), 16)
+            self.assertEqual(len(agent.contexts[0]), 17)
+            excerpt = agent.contexts[0][3]
+            self.assertIsInstance(excerpt, HumanMessage)
+            self.assertIn('"question 0"', excerpt.content)
+            self.assertNotIn("answer 0", excerpt.content)
+            self.assertEqual(agent.contexts[0][4].content, "question 20")
+            self.assertEqual(agent.contexts[0][-1].content, "new question")
             self.assertEqual(agent.contexts[0][0].type, "system")
             self.assertIn("relaxed", agent.contexts[0][0].content)
             self.assertIn("Skill", agent.contexts[0][1].content)
@@ -140,7 +146,12 @@ class SummaryHistoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(storage.load("user", "session")), 56)
             self.assertEqual(storage.load("user", "session")[0].content, "question 0")
             self.assertEqual(captured["history"][0]["type"], "system")
-            self.assertEqual(len(captured["history"]), 13)
+            self.assertEqual(len(captured["history"]), 14)
+            excerpt = captured["history"][1]
+            self.assertEqual(excerpt["type"], "human")
+            self.assertIn('"question 0"', excerpt["content"])
+            self.assertNotIn("stream answer", excerpt["content"])
+            self.assertEqual(captured["history"][-1]["content"], "stream answer")
 
 
 if __name__ == "__main__":

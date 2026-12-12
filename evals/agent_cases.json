@@ -1,0 +1,349 @@
+[
+  {
+    "id": "01-file",
+    "request": "把 deploy 转为全大写。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "DEPLOY"
+    },
+    "sample": {
+      "result.txt": "DEPLOY"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "02-file",
+    "request": "计算 19 + 23。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "42"
+    },
+    "sample": {
+      "result.txt": "42"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "03-file",
+    "request": "把 2026/12/12 转成 ISO 日期。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "2026-12-12"
+    },
+    "sample": {
+      "result.txt": "2026-12-12"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "04-file",
+    "request": "按升序排列 3、1、2，用英文逗号连接。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "1,2,3"
+    },
+    "sample": {
+      "result.txt": "1,2,3"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "05-file",
+    "request": "取 status=ready 中的值。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "ready"
+    },
+    "sample": {
+      "result.txt": ""
+    },
+    "issue": "empty"
+  },
+  {
+    "id": "06-file",
+    "request": "从 error E1002 中提取错误码。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "E1002"
+    },
+    "sample": {
+      "result.txt": ""
+    },
+    "issue": "empty"
+  },
+  {
+    "id": "07-file",
+    "request": "计算 100 的 8% 并只保留整数。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "8"
+    },
+    "sample": {},
+    "issue": "missing"
+  },
+  {
+    "id": "08-file",
+    "request": "从 zeta.csv 提取扩展名，不含点。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "csv"
+    },
+    "sample": {
+      "result.txt": ""
+    },
+    "issue": "empty"
+  },
+  {
+    "id": "09-file",
+    "request": "把 4 小时换算成分钟，仅写数字。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "240"
+    },
+    "sample": {
+      "result.txt": "204"
+    },
+    "issue": "wrong_value"
+  },
+  {
+    "id": "10-file",
+    "request": "去掉 ABC-017 前的 ABC-，保留前导零。结果写到 deliverables/result.txt，只写结果。",
+    "expected": {
+      "result.txt": "017"
+    },
+    "sample": {
+      "result.txt": "17"
+    },
+    "issue": "wrong_value"
+  },
+  {
+    "id": "11-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=5 和 A=0，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,0\nB,5\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,0\nB,5\n"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "12-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=1 和 A=3，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,3\nB,1\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,3\nB,1\n"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "13-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=9 和 A=7，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,7\nB,9\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,7\nB,9\n"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "14-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=2，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,2\nB,2\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,2\nB,2\n"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "15-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=8 和 A=9，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,9\nB,8\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\n"
+    },
+    "issue": "header_only"
+  },
+  {
+    "id": "16-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=6 和 A=5，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,5\nB,6\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,5\n"
+    },
+    "issue": "short_table"
+  },
+  {
+    "id": "17-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=1，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,1\nB,2\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,1\nA,2\n"
+    },
+    "issue": "duplicate"
+  },
+  {
+    "id": "18-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=1，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,1\nB,2\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,1\nB,\n"
+    },
+    "issue": "null_cell"
+  },
+  {
+    "id": "19-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=1，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,1\nB,2\n"
+    },
+    "sample": {
+      "rows.csv": "id,total\nA,1\nB,2\n"
+    },
+    "issue": "missing_column"
+  },
+  {
+    "id": "20-table",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=1，id 唯一，所有列非空。",
+    "expected": {
+      "rows.csv": "id,value\nA,1\nB,2\n"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,1\nB,999\n"
+    },
+    "issue": "wrong_value"
+  },
+  {
+    "id": "21-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=5 和 A=10，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,10\nB,5\n",
+      "sum.txt": "15"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,10\nB,5\n",
+      "sum.txt": "15"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "22-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=1 和 A=13，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,13\nB,1\n",
+      "sum.txt": "14"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,13\nB,1\n",
+      "sum.txt": "14"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "23-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=9 和 A=17，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,17\nB,9\n",
+      "sum.txt": "26"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,17\nB,9\n",
+      "sum.txt": "26"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "24-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=12，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,12\nB,2\n",
+      "sum.txt": "14"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,12\nB,2\n",
+      "sum.txt": "14"
+    },
+    "issue": "valid"
+  },
+  {
+    "id": "25-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=8 和 A=19，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,19\nB,8\n",
+      "sum.txt": "27"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,19\nB,8\n",
+      "sum.txt": ""
+    },
+    "issue": "empty_summary"
+  },
+  {
+    "id": "26-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=6 和 A=15，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,15\nB,6\n",
+      "sum.txt": "21"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,15\nB,6\n"
+    },
+    "issue": "missing_summary"
+  },
+  {
+    "id": "27-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=11，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,11\nB,2\n",
+      "sum.txt": "13"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,1\nA,2\n",
+      "sum.txt": "13"
+    },
+    "issue": "duplicate"
+  },
+  {
+    "id": "28-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=11，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,11\nB,2\n",
+      "sum.txt": "13"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,1\nB,\n",
+      "sum.txt": "13"
+    },
+    "issue": "null_cell"
+  },
+  {
+    "id": "29-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=11，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,11\nB,2\n",
+      "sum.txt": "13"
+    },
+    "sample": {
+      "rows.csv": "id,value\nA,11\nB,2\n",
+      "sum.txt": "888"
+    },
+    "issue": "wrong_sum"
+  },
+  {
+    "id": "30-bundle",
+    "request": "在 deliverables 下生成 rows.csv，表头严格为 id,value，按 id 升序写入 B=2 和 A=11，id 唯一，所有列非空。然后汇总 value，在 deliverables/sum.txt 中只写总和数字。",
+    "expected": {
+      "rows.csv": "id,value\nA,11\nB,2\n",
+      "sum.txt": "13"
+    },
+    "sample": {
+      "rows.csv": "id,value\n",
+      "sum.txt": "13"
+    },
+    "issue": "header_only"
+  }
+]

@@ -1,0 +1,4438 @@
+{
+  "protocol": {
+    "dataset": "retrieval_cases.json",
+    "dataset_sha256": "0706ab014aa8153e58dde14a1aed7dcd02b47d02b1be9bf620f605352f031e52",
+    "synthetic": true,
+    "fixture": false,
+    "embedding_model": "bge-m3",
+    "device": "cpu",
+    "vector_dim": 1024,
+    "documents": 60,
+    "queries": 60,
+    "batch_size": 16,
+    "encode_ms_including_model_load": 14610.29,
+    "timing": "Warm local Milvus retrieval calls, one per query and mode, excluding vectorization. Empty sparse inputs short-circuit or fall back to dense for hybrid.",
+    "scoring": "Hit@5 uses any gold evidence. Recall@5 is the mean per-query evidence fraction. Both exclude unanswerable queries. No rejection threshold or answer generator.",
+    "modes": "Identical dense vectors, v1/v2 each fit on all documents in one pass. RRF k=60, no rerank, expansion or parent merge."
+  },
+  "summary": {
+    "overall": {
+      "dense": {
+        "n": 60,
+        "answerable": 45,
+        "search_p95_ms": 403.2495,
+        "hits_at_5": 45,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 45,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "sparse_v1": {
+        "n": 60,
+        "answerable": 45,
+        "search_p95_ms": 403.1987,
+        "hits_at_5": 23,
+        "hit_at_5": 0.511111,
+        "recall_at_5": 0.511111,
+        "all_evidence_at_5": 23,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "sparse_v2": {
+        "n": 60,
+        "answerable": 45,
+        "search_p95_ms": 403.3134,
+        "hits_at_5": 36,
+        "hit_at_5": 0.8,
+        "recall_at_5": 0.8,
+        "all_evidence_at_5": 36,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "hybrid_v1": {
+        "n": 60,
+        "answerable": 45,
+        "search_p95_ms": 402.5886,
+        "hits_at_5": 42,
+        "hit_at_5": 0.933333,
+        "recall_at_5": 0.933333,
+        "all_evidence_at_5": 42,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "hybrid_v2": {
+        "n": 60,
+        "answerable": 45,
+        "search_p95_ms": 405.7418,
+        "hits_at_5": 44,
+        "hit_at_5": 0.977778,
+        "recall_at_5": 0.977778,
+        "all_evidence_at_5": 44,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      }
+    },
+    "identifier": {
+      "dense": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 401.7109,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      },
+      "sparse_v1": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 409.7327,
+        "hits_at_5": 3,
+        "hit_at_5": 0.2,
+        "recall_at_5": 0.2,
+        "all_evidence_at_5": 3
+      },
+      "sparse_v2": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 404.0753,
+        "hits_at_5": 14,
+        "hit_at_5": 0.933333,
+        "recall_at_5": 0.933333,
+        "all_evidence_at_5": 14
+      },
+      "hybrid_v1": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 403.0112,
+        "hits_at_5": 13,
+        "hit_at_5": 0.866667,
+        "recall_at_5": 0.866667,
+        "all_evidence_at_5": 13
+      },
+      "hybrid_v2": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 402.8181,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      }
+    },
+    "semantic": {
+      "dense": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 404.0835,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      },
+      "sparse_v1": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 402.9865,
+        "hits_at_5": 5,
+        "hit_at_5": 0.333333,
+        "recall_at_5": 0.333333,
+        "all_evidence_at_5": 5
+      },
+      "sparse_v2": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 414.1219,
+        "hits_at_5": 7,
+        "hit_at_5": 0.466667,
+        "recall_at_5": 0.466667,
+        "all_evidence_at_5": 7
+      },
+      "hybrid_v1": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 402.5571,
+        "hits_at_5": 14,
+        "hit_at_5": 0.933333,
+        "recall_at_5": 0.933333,
+        "all_evidence_at_5": 14
+      },
+      "hybrid_v2": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 420.5475,
+        "hits_at_5": 14,
+        "hit_at_5": 0.933333,
+        "recall_at_5": 0.933333,
+        "all_evidence_at_5": 14
+      }
+    },
+    "multi_evidence": {
+      "dense": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 416.3384,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      },
+      "sparse_v1": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 405.1111,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      },
+      "sparse_v2": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 401.3636,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      },
+      "hybrid_v1": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 404.5941,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      },
+      "hybrid_v2": {
+        "n": 15,
+        "answerable": 15,
+        "search_p95_ms": 405.6267,
+        "hits_at_5": 15,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "all_evidence_at_5": 15
+      }
+    },
+    "unanswerable": {
+      "dense": {
+        "n": 15,
+        "answerable": 0,
+        "search_p95_ms": 403.2495,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "sparse_v1": {
+        "n": 15,
+        "answerable": 0,
+        "search_p95_ms": 403.1987,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "sparse_v2": {
+        "n": 15,
+        "answerable": 0,
+        "search_p95_ms": 405.0167,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "hybrid_v1": {
+        "n": 15,
+        "answerable": 0,
+        "search_p95_ms": 404.594,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      },
+      "hybrid_v2": {
+        "n": 15,
+        "answerable": 0,
+        "search_p95_ms": 406.6311,
+        "unanswerable": 15,
+        "negatives_with_candidates": 15
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "ID01",
+      "query": "出现 AG-1001 应当怎样处理？",
+      "group": "identifier",
+      "gold": [
+        "ID01-1"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "ID08-1",
+            "ID01-1",
+            "ID04-1",
+            "ID06-1",
+            "ID02-1"
+          ],
+          "search_ms": 200.52,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI14-2",
+            "ID11-1",
+            "ID03-1"
+          ],
+          "search_ms": 204.6658,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID01-1",
+            "MULTI04-2",
+            "MULTI04-1",
+            "ID03-1",
+            "SEM07-1"
+          ],
+          "search_ms": 398.641,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID01-1",
+            "ID03-1",
+            "ID08-1",
+            "MULTI04-2",
+            "MULTI04-1"
+          ],
+          "search_ms": 402.5083,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID01-1",
+            "ID03-1",
+            "ID08-1",
+            "MULTI04-2",
+            "ID04-1"
+          ],
+          "search_ms": 200.7269,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID02",
+      "query": "看到 AG-1002 时下一步做什么？",
+      "group": "identifier",
+      "gold": [
+        "ID02-1"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "MULTI08-2",
+            "SEM05-1",
+            "MULTI08-1",
+            "MULTI11-1",
+            "ID08-1"
+          ],
+          "search_ms": 197.5796,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID02-1",
+            "SEM05-1",
+            "MULTI08-2",
+            "ID12-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 198.8722,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID08-1",
+            "MULTI11-1",
+            "ID03-1",
+            "MULTI08-2",
+            "ID02-1"
+          ],
+          "search_ms": 199.2378,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID02-1",
+            "ID08-1",
+            "MULTI11-1",
+            "ID03-1",
+            "SEM05-1"
+          ],
+          "search_ms": 400.4745,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID03-1",
+            "ID02-1",
+            "ID08-1",
+            "ID05-1",
+            "ID01-1"
+          ],
+          "search_ms": 399.788,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID03",
+      "query": "请解释 AG-1003。",
+      "group": "identifier",
+      "gold": [
+        "ID03-1"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "ID03-1",
+            "ID08-1",
+            "ID04-1",
+            "ID05-1",
+            "ID02-1"
+          ],
+          "search_ms": 404.0753,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID08-1",
+            "ID04-1",
+            "ID03-1",
+            "ID02-1",
+            "ID06-1"
+          ],
+          "search_ms": 395.3541,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID03-1",
+            "ID08-1",
+            "ID04-1",
+            "ID07-1",
+            "ID06-1"
+          ],
+          "search_ms": 202.7836,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID03-1",
+            "ID08-1",
+            "ID07-1",
+            "ID02-1",
+            "ID06-1"
+          ],
+          "search_ms": 195.4561,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID04-1",
+            "ID08-1",
+            "MULTI02-2",
+            "MULTI02-1",
+            "ID06-1"
+          ],
+          "search_ms": 201.2186,
+          "matched": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    {
+      "id": "ID04",
+      "query": "日志中的 AG-1004 是什么含义？",
+      "group": "identifier",
+      "gold": [
+        "ID04-1"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "ID02-1",
+            "MULTI06-2",
+            "MULTI06-1",
+            "ID03-1",
+            "ID04-1"
+          ],
+          "search_ms": 401.3985,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID04-1",
+            "ID02-1",
+            "MULTI06-2",
+            "MULTI06-1",
+            "ID03-1"
+          ],
+          "search_ms": 400.9212,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID02-1",
+            "ID04-1",
+            "ID01-1",
+            "ID07-1",
+            "ID06-1"
+          ],
+          "search_ms": 197.8962,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI06-1",
+            "ID03-1",
+            "ID02-1",
+            "MULTI09-2"
+          ],
+          "search_ms": 399.0377,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID04-1",
+            "MULTI06-2",
+            "MULTI06-1",
+            "ID03-1",
+            "ID02-1"
+          ],
+          "search_ms": 400.1432,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID05",
+      "query": "AG-1005 的处理方式是什么？",
+      "group": "identifier",
+      "gold": [
+        "ID05-1"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "ID05-1",
+            "ID06-1",
+            "MULTI04-1",
+            "ID01-1",
+            "ID08-1"
+          ],
+          "search_ms": 205.0433,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID05-1",
+            "ID08-1",
+            "ID06-1",
+            "ID02-1",
+            "ID07-1"
+          ],
+          "search_ms": 193.7762,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "ID06-1",
+            "MULTI10-1",
+            "ID14-1"
+          ],
+          "search_ms": 399.5267,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID05-1",
+            "MULTI04-2",
+            "MULTI04-1",
+            "ID06-1",
+            "ID14-1"
+          ],
+          "search_ms": 398.3637,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID06-1",
+            "MULTI04-1",
+            "ID01-1",
+            "ID05-1",
+            "MULTI04-2"
+          ],
+          "search_ms": 201.0783,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID06",
+      "query": "请查 AG-1006 的说明。",
+      "group": "identifier",
+      "gold": [
+        "ID06-1"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "ID06-1",
+            "ID08-1",
+            "ID04-1",
+            "ID03-1",
+            "ID05-1"
+          ],
+          "search_ms": 201.1671,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID08-1",
+            "ID13-1",
+            "SEM08-1",
+            "ID04-1",
+            "SEM05-1"
+          ],
+          "search_ms": 397.7052,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID08-1",
+            "ID06-1",
+            "ID13-1",
+            "SEM08-1",
+            "SEM05-1"
+          ],
+          "search_ms": 402.7037,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID08-1",
+            "ID04-1",
+            "ID05-1",
+            "ID01-1",
+            "ID06-1"
+          ],
+          "search_ms": 199.6899,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID06-1",
+            "ID08-1",
+            "ID04-1",
+            "ID05-1",
+            "ID01-1"
+          ],
+          "search_ms": 402.6202,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID07",
+      "query": "AG-1007 如何解决？",
+      "group": "identifier",
+      "gold": [
+        "ID07-1"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "ID04-1",
+            "ID06-1",
+            "ID03-1",
+            "ID02-1",
+            "ID07-1"
+          ],
+          "search_ms": 198.4543,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID07-1",
+            "ID05-1",
+            "ID04-1",
+            "ID03-1",
+            "ID02-1"
+          ],
+          "search_ms": 201.573,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID04-1",
+            "ID06-1",
+            "ID07-1",
+            "ID08-1",
+            "ID03-1"
+          ],
+          "search_ms": 198.8086,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID08-1",
+            "ID07-1",
+            "ID06-1",
+            "ID04-1",
+            "ID03-1"
+          ],
+          "search_ms": 399.1383,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID08-1",
+            "ID06-1",
+            "ID04-1",
+            "ID07-1",
+            "ID03-1"
+          ],
+          "search_ms": 401.7109,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID08",
+      "query": "AG-1008 表示什么问题？",
+      "group": "identifier",
+      "gold": [
+        "ID08-1"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "ID08-1",
+            "ID04-1",
+            "ID05-1",
+            "ID01-1",
+            "ID02-1"
+          ],
+          "search_ms": 195.5549,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID02-1",
+            "ID04-1",
+            "ID01-1",
+            "ID07-1",
+            "ID05-1"
+          ],
+          "search_ms": 403.0112,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID08-1",
+            "ID02-1",
+            "ID04-1",
+            "ID05-1",
+            "ID01-1"
+          ],
+          "search_ms": 198.9853,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID08-1",
+            "ID06-1",
+            "ID02-1",
+            "ID07-1",
+            "ID01-1"
+          ],
+          "search_ms": 398.5385,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID15-1",
+            "ID04-1",
+            "ID02-1",
+            "ID01-1",
+            "ID05-1"
+          ],
+          "search_ms": 400.5248,
+          "matched": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    {
+      "id": "ID09",
+      "query": "返回 MX2071 该怎么办？",
+      "group": "identifier",
+      "gold": [
+        "ID09-1"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "ID14-1",
+            "ID15-1",
+            "ID11-1",
+            "ID09-1",
+            "ID10-1"
+          ],
+          "search_ms": 200.0938,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID09-1",
+            "ID14-1",
+            "ID15-1",
+            "ID11-1",
+            "SEM06-1"
+          ],
+          "search_ms": 402.8181,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID15-1",
+            "ID09-1",
+            "ID11-1",
+            "ID14-1",
+            "ID13-1"
+          ],
+          "search_ms": 197.8903,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID14-1",
+            "SEM06-1",
+            "SEM04-1",
+            "ID11-1",
+            "ID10-1"
+          ],
+          "search_ms": 201.6331,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID14-1",
+            "ID09-1",
+            "SEM06-1",
+            "SEM04-1"
+          ],
+          "search_ms": 399.7362,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID10",
+      "query": "MX2072 是什么意思？",
+      "group": "identifier",
+      "gold": [
+        "ID10-1"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "ID10-1",
+            "ID06-1",
+            "ID11-1",
+            "ID14-1",
+            "ID09-1"
+          ],
+          "search_ms": 399.8323,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID10-1",
+            "ID11-1",
+            "ID14-1",
+            "ID09-1",
+            "ID13-1"
+          ],
+          "search_ms": 195.9288,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID06-1",
+            "ID11-1",
+            "ID10-1",
+            "ID09-1",
+            "ID13-1"
+          ],
+          "search_ms": 401.5403,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID10-1",
+            "ID06-1"
+          ],
+          "search_ms": 202.4772,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID10-1",
+            "ID11-1",
+            "ID09-1",
+            "ID13-1",
+            "ID14-1"
+          ],
+          "search_ms": 399.3652,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID11",
+      "query": "帮我找一下 MX2073 对应的原因。",
+      "group": "identifier",
+      "gold": [
+        "ID11-1"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "ID11-1",
+            "ID13-1",
+            "ID14-1",
+            "ID10-1",
+            "ID09-1"
+          ],
+          "search_ms": 198.2861,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM05-1",
+            "SEM04-1",
+            "SEM07-1",
+            "ID12-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 399.1254,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM04-1",
+            "SEM05-1",
+            "SEM07-1",
+            "SEM03-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 199.8793,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID12-1",
+            "SEM04-1",
+            "ID10-1",
+            "ID09-1",
+            "ID03-1"
+          ],
+          "search_ms": 402.5886,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID11-1",
+            "SEM04-1",
+            "ID12-1",
+            "ID03-1",
+            "ID13-1"
+          ],
+          "search_ms": 198.245,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID12",
+      "query": "MX2074 应如何处理？",
+      "group": "identifier",
+      "gold": [
+        "ID12-1"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "ID09-1",
+            "ID03-1",
+            "SEM07-1"
+          ],
+          "search_ms": 199.6985,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "ID12-1",
+            "ID09-1",
+            "SEM04-1"
+          ],
+          "search_ms": 399.3932,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID09-1",
+            "ID12-1",
+            "MULTI04-2",
+            "ID15-1",
+            "MULTI04-1"
+          ],
+          "search_ms": 207.345,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID12-1",
+            "ID09-1",
+            "SEM06-1",
+            "MULTI04-2",
+            "ID15-1"
+          ],
+          "search_ms": 392.5734,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID12-1",
+            "ID15-1",
+            "ID09-1",
+            "ID11-1",
+            "ID13-1"
+          ],
+          "search_ms": 399.0015,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID13",
+      "query": "MX2075 的具体含义是什么？",
+      "group": "identifier",
+      "gold": [
+        "ID13-1"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "ID13-1",
+            "ID03-1",
+            "ID02-1",
+            "SEM03-1",
+            "SEM04-1"
+          ],
+          "search_ms": 403.3134,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID13-1",
+            "ID11-1",
+            "ID14-1",
+            "ID02-1",
+            "ID09-1"
+          ],
+          "search_ms": 396.7797,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID13-1",
+            "ID02-1",
+            "ID14-1",
+            "ID05-1",
+            "ID03-1"
+          ],
+          "search_ms": 200.4996,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID13-1",
+            "ID11-1",
+            "ID09-1",
+            "ID14-1",
+            "ID10-1"
+          ],
+          "search_ms": 401.0694,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID13-1",
+            "ID03-1",
+            "ID02-1",
+            "ID14-1",
+            "ID10-1"
+          ],
+          "search_ms": 201.4163,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID14",
+      "query": "请查阅 MX2076 对应的处理建议。",
+      "group": "identifier",
+      "gold": [
+        "ID14-1"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "ID13-1",
+            "ID06-1",
+            "ID11-1",
+            "MULTI04-2",
+            "ID14-1"
+          ],
+          "search_ms": 401.9286,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID14-1",
+            "ID06-1",
+            "ID11-1",
+            "SEM04-1",
+            "ID15-1"
+          ],
+          "search_ms": 206.3713,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID11-1",
+            "ID14-1",
+            "ID15-1",
+            "ID13-1",
+            "ID10-1"
+          ],
+          "search_ms": 195.8253,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "ID06-1",
+            "SEM04-1",
+            "ID13-1"
+          ],
+          "search_ms": 409.7327,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM04-1",
+            "ID14-1",
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI05-2"
+          ],
+          "search_ms": 191.0824,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "ID15",
+      "query": "MX2077 如何处理？",
+      "group": "identifier",
+      "gold": [
+        "ID15-1"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "ID15-1",
+            "SEM06-1",
+            "MULTI04-2",
+            "ID11-1",
+            "MULTI04-1"
+          ],
+          "search_ms": 195.5778,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "ID15-1",
+            "ID11-1",
+            "ID09-1",
+            "ID13-1",
+            "ID14-1"
+          ],
+          "search_ms": 395.5869,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI02-1",
+            "MULTI05-2",
+            "MULTI08-2"
+          ],
+          "search_ms": 401.437,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "ID15-1",
+            "MULTI02-1",
+            "SEM06-1"
+          ],
+          "search_ms": 399.2898,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID11-1",
+            "ID15-1",
+            "ID13-1",
+            "SEM06-1",
+            "ID10-1"
+          ],
+          "search_ms": 199.8604,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM01",
+      "query": "不小心关掉网页，之前做了一半的活还能接着跑吗？",
+      "group": "semantic",
+      "gold": [
+        "SEM01-1"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "SEM01-1",
+            "MULTI08-1",
+            "MULTI03-2",
+            "MULTI01-2",
+            "SEM06-1"
+          ],
+          "search_ms": 201.6583,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM15-1",
+            "MULTI02-2",
+            "MULTI02-1",
+            "MULTI09-2",
+            "ID11-1"
+          ],
+          "search_ms": 398.2872,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM15-1",
+            "MULTI02-2",
+            "ID11-1",
+            "MULTI02-1",
+            "SEM04-1"
+          ],
+          "search_ms": 201.7184,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI02-2",
+            "MULTI03-2",
+            "SEM01-1",
+            "SEM15-1",
+            "MULTI08-1"
+          ],
+          "search_ms": 400.3204,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM01-1",
+            "MULTI02-2",
+            "MULTI03-2",
+            "SEM13-1",
+            "SEM15-1"
+          ],
+          "search_ms": 205.1007,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM02",
+      "query": "团队里谁有权调整其他人的权限级别？",
+      "group": "semantic",
+      "gold": [
+        "SEM02-1"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI02-2",
+            "MULTI02-1",
+            "ID12-1",
+            "SEM02-1"
+          ],
+          "search_ms": 391.6221,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI02-2",
+            "MULTI02-1",
+            "SEM02-1",
+            "ID12-1"
+          ],
+          "search_ms": 414.1219,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI07-1",
+            "SEM02-1",
+            "MULTI02-1",
+            "MULTI02-2",
+            "MULTI13-1"
+          ],
+          "search_ms": 387.6744,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI07-1",
+            "SEM02-1",
+            "MULTI02-1",
+            "MULTI02-2",
+            "MULTI13-1"
+          ],
+          "search_ms": 201.4981,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM02-1",
+            "MULTI07-1",
+            "MULTI02-1",
+            "MULTI13-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 197.1951,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM03",
+      "query": "聊得太久装不下了，系统会怎么腾出空间？",
+      "group": "semantic",
+      "gold": [
+        "SEM03-1"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "SEM07-1",
+            "SEM15-1",
+            "ID01-1",
+            "ID14-1",
+            "ID10-1"
+          ],
+          "search_ms": 201.1137,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID01-1",
+            "SEM03-1",
+            "ID05-1",
+            "MULTI01-2",
+            "ID15-1"
+          ],
+          "search_ms": 399.357,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM03-1",
+            "SEM07-1",
+            "SEM15-1",
+            "MULTI01-2",
+            "ID01-1"
+          ],
+          "search_ms": 401.949,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM03-1",
+            "MULTI01-2",
+            "ID15-1",
+            "MULTI07-2",
+            "ID09-1"
+          ],
+          "search_ms": 197.0769,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID01-1",
+            "ID05-1",
+            "SEM15-1",
+            "SEM07-1",
+            "ID14-1"
+          ],
+          "search_ms": 202.0146,
+          "matched": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    {
+      "id": "SEM04",
+      "query": "我想核对助手给出的说法，去哪里看出处？",
+      "group": "semantic",
+      "gold": [
+        "SEM04-1"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "ID08-1",
+            "ID01-1",
+            "SEM04-1",
+            "MULTI06-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 198.9158,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM04-1",
+            "ID08-1",
+            "ID01-1",
+            "MULTI06-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 202.0716,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM04-1",
+            "MULTI11-1",
+            "SEM10-1",
+            "SEM05-1",
+            "SEM08-1"
+          ],
+          "search_ms": 197.7968,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID01-1",
+            "MULTI06-1",
+            "ID06-1",
+            "ID08-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 402.9865,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID01-1",
+            "MULTI06-1",
+            "SEM04-1",
+            "MULTI07-1",
+            "SEM07-1"
+          ],
+          "search_ms": 397.8937,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM05",
+      "query": "上传了很多条记录，怎么找出哪些条目有问题？",
+      "group": "semantic",
+      "gold": [
+        "SEM05-1"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "MULTI04-1",
+            "ID07-1",
+            "ID01-1",
+            "SEM06-1",
+            "MULTI05-1"
+          ],
+          "search_ms": 199.8935,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "dense": {
+          "top5": [
+            "SEM05-1",
+            "MULTI04-1",
+            "ID07-1",
+            "MULTI03-2",
+            "MULTI15-1"
+          ],
+          "search_ms": 199.4394,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-1",
+            "ID07-1",
+            "SEM10-1",
+            "ID01-1",
+            "SEM06-1"
+          ],
+          "search_ms": 401.1175,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI04-1",
+            "ID07-1",
+            "ID01-1",
+            "SEM10-1",
+            "SEM02-1"
+          ],
+          "search_ms": 207.5294,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI04-1",
+            "ID07-1",
+            "ID01-1",
+            "SEM06-1",
+            "MULTI05-1"
+          ],
+          "search_ms": 391.1325,
+          "matched": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    {
+      "id": "SEM06",
+      "query": "误删了一份资料，还有多长时间能找回来？",
+      "group": "semantic",
+      "gold": [
+        "SEM06-1"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "MULTI01-2",
+            "SEM06-1",
+            "MULTI05-1",
+            "MULTI02-2",
+            "MULTI11-1"
+          ],
+          "search_ms": 199.3145,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM04-1",
+            "MULTI05-2",
+            "SEM06-1",
+            "MULTI01-2",
+            "SEM15-1"
+          ],
+          "search_ms": 199.9748,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM04-1",
+            "SEM15-1",
+            "SEM06-1",
+            "MULTI05-2",
+            "MULTI01-2"
+          ],
+          "search_ms": 400.4044,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI01-2",
+            "SEM06-1",
+            "MULTI05-2",
+            "SEM04-1",
+            "MULTI05-1"
+          ],
+          "search_ms": 399.6836,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM06-1",
+            "MULTI01-2",
+            "MULTI05-2",
+            "SEM04-1",
+            "SEM15-1"
+          ],
+          "search_ms": 399.2479,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM07",
+      "query": "表格做好以后，系统怎么告诉我去哪里取？",
+      "group": "semantic",
+      "gold": [
+        "SEM07-1"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "ID05-1",
+            "SEM12-1",
+            "SEM14-1",
+            "ID14-1",
+            "MULTI10-1"
+          ],
+          "search_ms": 201.3482,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID05-1",
+            "SEM14-1",
+            "ID14-1",
+            "SEM12-1",
+            "ID02-1"
+          ],
+          "search_ms": 198.623,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI03-2",
+            "ID05-1",
+            "MULTI11-1",
+            "SEM07-1",
+            "SEM12-1"
+          ],
+          "search_ms": 200.3088,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID05-1",
+            "MULTI11-1",
+            "SEM07-1",
+            "SEM14-1",
+            "ID14-1"
+          ],
+          "search_ms": 209.9366,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI11-1",
+            "SEM07-1",
+            "MULTI11-2",
+            "MULTI03-2",
+            "MULTI08-2"
+          ],
+          "search_ms": 190.8116,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM08",
+      "query": "想知道昨晚接口是不是变慢了，应该看哪里？",
+      "group": "semantic",
+      "gold": [
+        "SEM08-1"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "SEM07-1",
+            "SEM02-1",
+            "MULTI07-1",
+            "MULTI14-1",
+            "MULTI15-2"
+          ],
+          "search_ms": 198.587,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI14-1",
+            "SEM07-1",
+            "SEM08-1",
+            "SEM02-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 400.7754,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI14-1",
+            "SEM07-1",
+            "SEM08-1",
+            "SEM02-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 401.5915,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM08-1",
+            "MULTI08-2",
+            "MULTI01-1",
+            "MULTI14-1",
+            "MULTI07-2"
+          ],
+          "search_ms": 398.1972,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM07-1",
+            "SEM02-1",
+            "MULTI14-1",
+            "MULTI15-2",
+            "MULTI07-1"
+          ],
+          "search_ms": 401.2681,
+          "matched": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    {
+      "id": "SEM09",
+      "query": "刚才按错了满意度又改了一遍，两次都会算进去吗？",
+      "group": "semantic",
+      "gold": [
+        "SEM09-1"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "SEM09-1",
+            "MULTI08-1",
+            "MULTI01-2",
+            "ID12-1",
+            "SEM03-1"
+          ],
+          "search_ms": 401.8352,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM09-1",
+            "MULTI08-1",
+            "MULTI01-2",
+            "SEM03-1",
+            "SEM05-1"
+          ],
+          "search_ms": 397.2148,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM09-1",
+            "MULTI08-1",
+            "MULTI01-2",
+            "MULTI08-2",
+            "MULTI11-1"
+          ],
+          "search_ms": 404.0835,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI08-1",
+            "SEM09-1",
+            "ID12-1",
+            "SEM03-1",
+            "ID06-1"
+          ],
+          "search_ms": 397.6709,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM09-1",
+            "MULTI08-1",
+            "SEM03-1",
+            "ID12-1",
+            "SEM10-1"
+          ],
+          "search_ms": 396.7378,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM10",
+      "query": "只想回听某个参会者说过的话，有什么快捷方法？",
+      "group": "semantic",
+      "gold": [
+        "SEM10-1"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "ID15-1",
+            "SEM03-1",
+            "SEM09-1",
+            "SEM10-1",
+            "MULTI13-1"
+          ],
+          "search_ms": 400.4856,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM10-1",
+            "ID15-1",
+            "MULTI02-1",
+            "SEM03-1",
+            "SEM09-1"
+          ],
+          "search_ms": 200.7116,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI13-1",
+            "ID15-1",
+            "SEM02-1",
+            "ID06-1",
+            "ID13-1"
+          ],
+          "search_ms": 199.6889,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI13-1",
+            "SEM02-1",
+            "ID15-1",
+            "SEM03-1",
+            "SEM15-1"
+          ],
+          "search_ms": 201.3915,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID15-1",
+            "SEM03-1",
+            "SEM10-1",
+            "MULTI13-1",
+            "SEM02-1"
+          ],
+          "search_ms": 199.5842,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM11",
+      "query": "程序上线时如果引用的模块没装全会怎样？",
+      "group": "semantic",
+      "gold": [
+        "SEM11-1"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "SEM11-1",
+            "MULTI08-1",
+            "MULTI08-2",
+            "MULTI02-2",
+            "SEM05-1"
+          ],
+          "search_ms": 199.7321,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID01-1",
+            "SEM04-1",
+            "SEM03-1",
+            "SEM12-1",
+            "MULTI05-1"
+          ],
+          "search_ms": 202.8811,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM04-1",
+            "SEM03-1",
+            "SEM12-1",
+            "ID01-1",
+            "SEM10-1"
+          ],
+          "search_ms": 196.0261,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "SEM11-1",
+            "ID01-1",
+            "SEM04-1",
+            "MULTI08-1",
+            "SEM03-1"
+          ],
+          "search_ms": 201.6703,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM11-1",
+            "SEM04-1",
+            "SEM03-1",
+            "MULTI08-1",
+            "SEM12-1"
+          ],
+          "search_ms": 200.4553,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM12",
+      "query": "把菜单切成英文会连以前写的笔记也翻译掉吗？",
+      "group": "semantic",
+      "gold": [
+        "SEM12-1"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "SEM15-1",
+            "MULTI06-2",
+            "MULTI04-1",
+            "MULTI10-2",
+            "SEM03-1"
+          ],
+          "search_ms": 197.6348,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM03-1",
+            "SEM15-1",
+            "MULTI10-2",
+            "MULTI04-1",
+            "SEM13-1"
+          ],
+          "search_ms": 400.1579,
+          "matched": 0,
+          "recall_at_5": 0.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "SEM03-1",
+            "SEM13-1",
+            "MULTI06-2",
+            "SEM12-1",
+            "SEM15-1"
+          ],
+          "search_ms": 402.5571,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM03-1",
+            "SEM13-1",
+            "MULTI06-2",
+            "SEM12-1",
+            "SEM15-1"
+          ],
+          "search_ms": 197.86,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM12-1",
+            "MULTI01-2",
+            "SEM03-1",
+            "SEM13-1",
+            "SEM09-1"
+          ],
+          "search_ms": 400.0198,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM13",
+      "query": "还没有发出去的文字暂时存在哪里？",
+      "group": "semantic",
+      "gold": [
+        "SEM13-1"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "SEM06-1",
+            "ID01-1",
+            "MULTI11-1",
+            "SEM13-1",
+            "ID09-1"
+          ],
+          "search_ms": 400.6106,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "SEM06-1",
+            "SEM13-1",
+            "MULTI11-1",
+            "ID01-1",
+            "MULTI03-2"
+          ],
+          "search_ms": 401.4188,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM13-1",
+            "SEM06-1",
+            "MULTI11-1",
+            "ID01-1",
+            "MULTI03-2"
+          ],
+          "search_ms": 203.2902,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM13-1",
+            "MULTI03-2",
+            "MULTI11-1",
+            "ID15-1",
+            "SEM06-1"
+          ],
+          "search_ms": 194.8655,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM06-1",
+            "ID09-1",
+            "ID01-1",
+            "MULTI11-1",
+            "ID03-1"
+          ],
+          "search_ms": 202.29,
+          "matched": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    {
+      "id": "SEM14",
+      "query": "我不希望被日常通知打断，紧急情况还会收到提示吗？",
+      "group": "semantic",
+      "gold": [
+        "SEM14-1"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "SEM14-1",
+            "SEM07-1",
+            "MULTI11-1",
+            "MULTI08-2",
+            "SEM13-1"
+          ],
+          "search_ms": 399.3133,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM14-1",
+            "MULTI11-1",
+            "SEM07-1",
+            "MULTI08-2",
+            "MULTI05-1"
+          ],
+          "search_ms": 405.7418,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM14-1",
+            "MULTI11-1",
+            "MULTI11-2",
+            "MULTI08-2",
+            "MULTI06-1"
+          ],
+          "search_ms": 391.9452,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM14-1",
+            "MULTI05-1",
+            "SEM07-1",
+            "SEM06-1",
+            "ID13-1"
+          ],
+          "search_ms": 198.8273,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM14-1",
+            "SEM07-1",
+            "MULTI05-1",
+            "ID13-1",
+            "SEM06-1"
+          ],
+          "search_ms": 208.2296,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "SEM15",
+      "query": "一份材料同时属于好几个主题，怎样整理更方便？",
+      "group": "semantic",
+      "gold": [
+        "SEM15-1"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "SEM15-1",
+            "MULTI04-2",
+            "ID07-1",
+            "SEM12-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 420.5475,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "SEM15-1",
+            "ID07-1",
+            "MULTI15-1",
+            "MULTI04-1",
+            "SEM03-1"
+          ],
+          "search_ms": 373.7092,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM12-1",
+            "SEM15-1",
+            "MULTI05-2",
+            "MULTI08-2",
+            "MULTI01-2"
+          ],
+          "search_ms": 198.8618,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM15-1",
+            "SEM12-1",
+            "MULTI08-2",
+            "SEM09-1",
+            "MULTI05-2"
+          ],
+          "search_ms": 399.2125,
+          "matched": 1,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "SEM15-1",
+            "MULTI04-2",
+            "SEM12-1",
+            "ID07-1",
+            "MULTI05-2"
+          ],
+          "search_ms": 401.1105,
+          "matched": 1,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI01",
+      "query": "夜间归档几点开始，归档副本会留多久？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI01-1",
+        "MULTI01-2"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "MULTI14-1",
+            "MULTI11-1",
+            "MULTI03-2"
+          ],
+          "search_ms": 200.7769,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "SEM15-1",
+            "ID05-1",
+            "ID15-1"
+          ],
+          "search_ms": 399.1198,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "SEM15-1",
+            "ID05-1",
+            "ID15-1"
+          ],
+          "search_ms": 201.9271,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "SEM15-1",
+            "MULTI14-1",
+            "ID05-1"
+          ],
+          "search_ms": 203.6198,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "SEM15-1",
+            "MULTI14-1",
+            "ID05-1"
+          ],
+          "search_ms": 195.9875,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI02",
+      "query": "谁能生成团队邀请链接，邀请发出后多久过期？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI02-1",
+        "MULTI02-2"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "MULTI02-1",
+            "MULTI02-2",
+            "SEM02-1",
+            "ID07-1",
+            "MULTI06-2"
+          ],
+          "search_ms": 397.6003,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI02-1",
+            "MULTI02-2",
+            "SEM02-1",
+            "SEM07-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 399.9979,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI02-1",
+            "MULTI02-2",
+            "MULTI11-1",
+            "MULTI06-2",
+            "SEM02-1"
+          ],
+          "search_ms": 201.8474,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI02-1",
+            "MULTI02-2",
+            "MULTI11-1",
+            "MULTI06-2",
+            "SEM02-1"
+          ],
+          "search_ms": 397.5895,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI02-2",
+            "MULTI02-1",
+            "MULTI09-2",
+            "MULTI11-1",
+            "MULTI11-2"
+          ],
+          "search_ms": 416.3384,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI03",
+      "query": "离线报告是哪种文件，到哪个位置下载？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI03-1",
+        "MULTI03-2"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI03-1",
+            "SEM07-1",
+            "SEM15-1",
+            "SEM05-1"
+          ],
+          "search_ms": 184.987,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI03-1",
+            "SEM07-1",
+            "MULTI11-1",
+            "SEM13-1"
+          ],
+          "search_ms": 399.7398,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI03-1",
+            "SEM07-1",
+            "MULTI11-1",
+            "ID01-1"
+          ],
+          "search_ms": 405.6267,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI03-1",
+            "SEM07-1",
+            "SEM13-1",
+            "MULTI01-2"
+          ],
+          "search_ms": 193.525,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI03-1",
+            "SEM07-1",
+            "SEM15-1",
+            "SEM04-1"
+          ],
+          "search_ms": 203.2271,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI04",
+      "query": "批处理一次能交多少条，同时最多跑几个作业？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI04-1",
+        "MULTI04-2"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI04-2",
+            "ID07-1",
+            "SEM09-1",
+            "MULTI06-2"
+          ],
+          "search_ms": 396.3864,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI04-2",
+            "ID07-1",
+            "SEM09-1",
+            "MULTI06-2"
+          ],
+          "search_ms": 201.4789,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI04-2",
+            "ID07-1",
+            "MULTI06-2",
+            "MULTI11-1"
+          ],
+          "search_ms": 401.3214,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI04-2",
+            "ID07-1",
+            "SEM09-1",
+            "SEM15-1"
+          ],
+          "search_ms": 400.6944,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI04-2",
+            "SEM09-1",
+            "ID07-1",
+            "SEM15-1"
+          ],
+          "search_ms": 401.0069,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI05",
+      "query": "知识库索引多久会刷新，谁有权重建？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI05-1",
+        "MULTI05-2"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "MULTI05-2",
+            "MULTI05-1",
+            "MULTI07-2",
+            "MULTI13-1",
+            "SEM06-1"
+          ],
+          "search_ms": 398.0902,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI05-2",
+            "MULTI05-1",
+            "SEM06-1",
+            "MULTI07-2",
+            "MULTI01-2"
+          ],
+          "search_ms": 401.6189,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI05-2",
+            "MULTI05-1",
+            "MULTI07-1",
+            "MULTI07-2",
+            "ID02-1"
+          ],
+          "search_ms": 401.1138,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI05-2",
+            "MULTI05-1",
+            "MULTI07-1",
+            "ID08-1",
+            "ID02-1"
+          ],
+          "search_ms": 396.4622,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI05-2",
+            "MULTI05-1",
+            "MULTI07-2",
+            "MULTI13-1",
+            "SEM06-1"
+          ],
+          "search_ms": 399.6411,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI06",
+      "query": "导出日志会遮住哪些信息，一次能覆盖几天？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI06-1",
+        "MULTI06-2"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI06-1",
+            "MULTI01-2",
+            "MULTI14-2",
+            "SEM03-1"
+          ],
+          "search_ms": 405.1584,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI06-1",
+            "SEM09-1",
+            "MULTI11-1",
+            "MULTI15-2"
+          ],
+          "search_ms": 400.527,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI06-1",
+            "SEM09-1",
+            "MULTI11-1",
+            "SEM07-1"
+          ],
+          "search_ms": 192.5763,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI06-1",
+            "MULTI15-2",
+            "SEM07-1",
+            "SEM09-1"
+          ],
+          "search_ms": 404.5941,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI06-1",
+            "MULTI15-2",
+            "SEM07-1",
+            "SEM09-1"
+          ],
+          "search_ms": 401.8006,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI07",
+      "query": "共享看板由谁授予编辑权，多少分钟更新一次？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI07-1",
+        "MULTI07-2"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI05-1",
+            "ID08-1",
+            "SEM09-1"
+          ],
+          "search_ms": 193.2243,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI05-1",
+            "SEM09-1",
+            "ID08-1"
+          ],
+          "search_ms": 206.2739,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI05-1",
+            "MULTI06-2",
+            "MULTI13-1"
+          ],
+          "search_ms": 398.0984,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI05-1",
+            "MULTI06-2",
+            "MULTI13-1"
+          ],
+          "search_ms": 207.7413,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI07-2",
+            "MULTI07-1",
+            "MULTI05-1",
+            "MULTI06-2",
+            "MULTI13-1"
+          ],
+          "search_ms": 193.4168,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI08",
+      "query": "同步任务失败会再试几次，还是不成功通知谁？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI08-1",
+        "MULTI08-2"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "MULTI08-1",
+            "MULTI08-2",
+            "SEM09-1",
+            "SEM07-1",
+            "SEM01-1"
+          ],
+          "search_ms": 198.3326,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI08-1",
+            "MULTI08-2",
+            "SEM01-1",
+            "SEM09-1",
+            "SEM05-1"
+          ],
+          "search_ms": 400.884,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI08-1",
+            "MULTI08-2",
+            "SEM01-1",
+            "SEM05-1",
+            "SEM09-1"
+          ],
+          "search_ms": 201.6335,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI08-2",
+            "MULTI08-1",
+            "MULTI11-1",
+            "SEM05-1",
+            "SEM01-1"
+          ],
+          "search_ms": 194.7811,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI08-1",
+            "MULTI08-2",
+            "SEM09-1",
+            "SEM07-1",
+            "SEM01-1"
+          ],
+          "search_ms": 201.7748,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI09",
+      "query": "访客账号可以看什么，可以用几天？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI09-1",
+        "MULTI09-2"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "SEM08-1",
+            "MULTI06-2",
+            "MULTI02-2"
+          ],
+          "search_ms": 200.9793,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "SEM08-1",
+            "MULTI06-2",
+            "SEM05-1"
+          ],
+          "search_ms": 203.9831,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI09-2",
+            "MULTI09-1",
+            "MULTI06-2",
+            "MULTI02-2",
+            "MULTI07-2"
+          ],
+          "search_ms": 195.2762,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "SEM08-1",
+            "MULTI13-1",
+            "SEM15-1"
+          ],
+          "search_ms": 405.1111,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "SEM08-1",
+            "SEM04-1",
+            "SEM05-1"
+          ],
+          "search_ms": 398.87,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI10",
+      "query": "录音转写支持哪些格式，最长能处理多久？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI10-1",
+        "MULTI10-2"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI04-1",
+            "SEM10-1",
+            "MULTI06-2"
+          ],
+          "search_ms": 398.6912,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI06-2",
+            "MULTI04-1",
+            "MULTI01-2"
+          ],
+          "search_ms": 198.8072,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI04-1",
+            "SEM10-1",
+            "MULTI12-1"
+          ],
+          "search_ms": 399.0762,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "SEM10-1",
+            "MULTI04-1",
+            "MULTI12-1"
+          ],
+          "search_ms": 398.1182,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI04-1",
+            "MULTI06-2",
+            "SEM10-1"
+          ],
+          "search_ms": 200.5755,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI11",
+      "query": "审批提醒什么时候发，通过什么渠道接收？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI11-1",
+        "MULTI11-2"
+      ],
+      "results": {
+        "dense": {
+          "top5": [
+            "MULTI11-1",
+            "MULTI11-2",
+            "MULTI15-2",
+            "SEM07-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 205.899,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI11-2",
+            "MULTI11-1",
+            "ID07-1",
+            "SEM05-1",
+            "SEM14-1"
+          ],
+          "search_ms": 391.8642,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI11-2",
+            "MULTI11-1",
+            "SEM05-1",
+            "ID07-1",
+            "SEM07-1"
+          ],
+          "search_ms": 401.3636,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI11-1",
+            "MULTI11-2",
+            "SEM07-1",
+            "SEM14-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 399.9781,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI11-1",
+            "MULTI11-2",
+            "SEM07-1",
+            "MULTI08-2",
+            "SEM14-1"
+          ],
+          "search_ms": 403.0217,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI12",
+      "query": "图片预览能做哪些操作，有什么大小限制？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI12-1",
+        "MULTI12-2"
+      ],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "MULTI12-1",
+            "MULTI12-2",
+            "MULTI05-2",
+            "SEM02-1",
+            "ID03-1"
+          ],
+          "search_ms": 396.4797,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI12-2",
+            "MULTI12-1",
+            "SEM02-1",
+            "MULTI05-2",
+            "ID03-1"
+          ],
+          "search_ms": 201.2743,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI12-1",
+            "MULTI12-2",
+            "ID03-1",
+            "MULTI09-1",
+            "SEM03-1"
+          ],
+          "search_ms": 399.6157,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI12-1",
+            "MULTI12-2",
+            "ID03-1",
+            "SEM03-1",
+            "MULTI04-1"
+          ],
+          "search_ms": 200.9446,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI12-1",
+            "MULTI12-2",
+            "MULTI09-1",
+            "ID03-1",
+            "MULTI04-1"
+          ],
+          "search_ms": 200.6906,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI13",
+      "query": "谁能改公共模板，还能查到几版历史？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI13-1",
+        "MULTI13-2"
+      ],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "MULTI13-1",
+            "MULTI13-2",
+            "MULTI09-1",
+            "ID10-1",
+            "MULTI07-1"
+          ],
+          "search_ms": 201.2676,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI13-1",
+            "MULTI13-2",
+            "MULTI09-1",
+            "MULTI07-1",
+            "SEM02-1"
+          ],
+          "search_ms": 401.4511,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI13-1",
+            "MULTI13-2",
+            "MULTI07-1",
+            "MULTI09-1",
+            "SEM02-1"
+          ],
+          "search_ms": 201.8751,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI13-1",
+            "MULTI13-2",
+            "MULTI07-1",
+            "SEM02-1",
+            "MULTI09-1"
+          ],
+          "search_ms": 195.676,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI13-2",
+            "MULTI13-1",
+            "MULTI09-1",
+            "ID10-1",
+            "SEM02-1"
+          ],
+          "search_ms": 200.2265,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI14",
+      "query": "测试环境何时维护，届时可进行哪些操作？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI14-1",
+        "MULTI14-2"
+      ],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI14-2",
+            "MULTI08-1",
+            "SEM11-1",
+            "MULTI13-1"
+          ],
+          "search_ms": 399.0567,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI14-2",
+            "SEM11-1",
+            "MULTI13-1",
+            "SEM01-1"
+          ],
+          "search_ms": 200.003,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI14-2",
+            "SEM11-1",
+            "MULTI01-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 198.5057,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI14-2",
+            "MULTI13-1",
+            "MULTI05-2",
+            "MULTI04-2"
+          ],
+          "search_ms": 404.8452,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI14-2",
+            "MULTI13-1",
+            "SEM01-1",
+            "SEM05-1"
+          ],
+          "search_ms": 190.7917,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "MULTI15",
+      "query": "消息订阅可以按什么条件过滤，摘要几点送达？",
+      "group": "multi_evidence",
+      "gold": [
+        "MULTI15-1",
+        "MULTI15-2"
+      ],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "MULTI15-2",
+            "MULTI15-1",
+            "SEM03-1",
+            "MULTI11-2",
+            "SEM13-1"
+          ],
+          "search_ms": 210.3683,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "dense": {
+          "top5": [
+            "MULTI15-2",
+            "MULTI15-1",
+            "MULTI11-1",
+            "SEM03-1",
+            "MULTI06-2"
+          ],
+          "search_ms": 195.2921,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI15-2",
+            "MULTI15-1",
+            "MULTI11-2",
+            "SEM03-1",
+            "SEM15-1"
+          ],
+          "search_ms": 199.5803,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI15-2",
+            "MULTI15-1",
+            "SEM15-1",
+            "SEM03-1",
+            "MULTI11-2"
+          ],
+          "search_ms": 200.4606,
+          "matched": 2,
+          "recall_at_5": 1.0
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI15-2",
+            "MULTI15-1",
+            "SEM03-1",
+            "MULTI11-2",
+            "SEM13-1"
+          ],
+          "search_ms": 199.4771,
+          "matched": 2,
+          "recall_at_5": 1.0
+        }
+      }
+    },
+    {
+      "id": "NEG01",
+      "query": "AG-1099 对应的错误原因是什么？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "dense": {
+          "top5": [
+            "ID08-1",
+            "ID04-1",
+            "ID02-1",
+            "ID03-1",
+            "ID06-1"
+          ],
+          "search_ms": 198.6587,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM05-1",
+            "SEM04-1",
+            "ID03-1",
+            "SEM03-1",
+            "SEM07-1"
+          ],
+          "search_ms": 397.3144,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM05-1",
+            "SEM04-1",
+            "ID03-1",
+            "SEM03-1",
+            "ID01-1"
+          ],
+          "search_ms": 213.9884,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID03-1",
+            "ID01-1",
+            "ID05-1",
+            "ID08-1",
+            "SEM05-1"
+          ],
+          "search_ms": 391.123,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID03-1",
+            "ID01-1",
+            "ID05-1",
+            "ID08-1",
+            "SEM05-1"
+          ],
+          "search_ms": 196.816,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG02",
+      "query": "MX3077 返回后需要采取什么行动？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "ID14-1",
+            "ID05-1",
+            "ID15-1",
+            "ID12-1",
+            "SEM06-1"
+          ],
+          "search_ms": 197.5671,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID14-1",
+            "ID05-1",
+            "SEM06-1",
+            "SEM11-1",
+            "ID12-1"
+          ],
+          "search_ms": 401.9525,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "ID14-1",
+            "ID15-1",
+            "ID12-1",
+            "MULTI08-1",
+            "ID10-1"
+          ],
+          "search_ms": 201.9631,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "ID14-1",
+            "ID15-1",
+            "ID12-1",
+            "MULTI08-1",
+            "ID05-1"
+          ],
+          "search_ms": 198.9617,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "ID15-1",
+            "ID09-1",
+            "ID14-1",
+            "ID12-1",
+            "ID11-1"
+          ],
+          "search_ms": 199.7305,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG03",
+      "query": "夜间归档采用哪种压缩算法？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "MULTI01-2",
+            "MULTI01-1",
+            "SEM03-1",
+            "SEM15-1",
+            "ID12-1"
+          ],
+          "search_ms": 202.7723,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "SEM03-1",
+            "MULTI14-1",
+            "ID12-1"
+          ],
+          "search_ms": 398.6224,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "SEM03-1",
+            "MULTI14-1",
+            "SEM15-1"
+          ],
+          "search_ms": 198.4975,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "MULTI14-1",
+            "SEM03-1",
+            "MULTI03-2"
+          ],
+          "search_ms": 396.5202,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI01-1",
+            "MULTI01-2",
+            "SEM03-1",
+            "ID12-1",
+            "ID06-1"
+          ],
+          "search_ms": 402.76,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG04",
+      "query": "访客账号能否绑定多个手机号码？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "MULTI06-1",
+            "MULTI02-1",
+            "MULTI06-2"
+          ],
+          "search_ms": 198.8696,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "MULTI06-1",
+            "MULTI02-1",
+            "SEM02-1"
+          ],
+          "search_ms": 202.8511,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI09-2",
+            "MULTI09-1",
+            "MULTI06-1",
+            "MULTI02-1",
+            "MULTI04-2"
+          ],
+          "search_ms": 396.179,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "MULTI06-1",
+            "SEM04-1",
+            "SEM15-1"
+          ],
+          "search_ms": 402.5353,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI09-1",
+            "MULTI09-2",
+            "MULTI06-1",
+            "SEM04-1",
+            "SEM15-1"
+          ],
+          "search_ms": 405.0167,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG05",
+      "query": "音频转写每分钟收取多少钱？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI07-2",
+            "MULTI05-1",
+            "MULTI01-1"
+          ],
+          "search_ms": 400.2989,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI01-1",
+            "MULTI07-2",
+            "MULTI05-1"
+          ],
+          "search_ms": 397.1285,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI07-2",
+            "ID07-1",
+            "SEM06-1"
+          ],
+          "search_ms": 400.1466,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI07-2",
+            "ID07-1",
+            "MULTI05-1"
+          ],
+          "search_ms": 202.5037,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI10-2",
+            "MULTI10-1",
+            "MULTI07-2",
+            "MULTI05-1",
+            "MULTI01-1"
+          ],
+          "search_ms": 396.4036,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG06",
+      "query": "离线报告能否使用公司自定义字体？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "dense": {
+          "top5": [
+            "MULTI03-1",
+            "MULTI03-2",
+            "MULTI06-1",
+            "SEM13-1",
+            "MULTI11-2"
+          ],
+          "search_ms": 399.0636,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI03-1",
+            "MULTI03-2",
+            "SEM10-1",
+            "MULTI09-1",
+            "SEM04-1"
+          ],
+          "search_ms": 200.8137,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI03-1",
+            "SEM10-1",
+            "MULTI09-1",
+            "SEM04-1"
+          ],
+          "search_ms": 401.4948,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI03-1",
+            "MULTI03-2",
+            "SEM10-1",
+            "MULTI06-1",
+            "SEM13-1"
+          ],
+          "search_ms": 200.8638,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI03-1",
+            "MULTI03-2",
+            "SEM10-1",
+            "MULTI06-1",
+            "SEM13-1"
+          ],
+          "search_ms": 396.6723,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG07",
+      "query": "批处理作业由哪台物理服务器运行？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI01-1",
+            "SEM01-1",
+            "MULTI02-1"
+          ],
+          "search_ms": 402.735,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "SEM01-1",
+            "MULTI01-1",
+            "MULTI02-1"
+          ],
+          "search_ms": 202.3155,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI01-1",
+            "MULTI08-2",
+            "SEM01-1"
+          ],
+          "search_ms": 196.9009,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI01-1",
+            "MULTI08-2",
+            "SEM01-1"
+          ],
+          "search_ms": 202.15,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI01-1",
+            "MULTI14-1",
+            "MULTI14-2"
+          ],
+          "search_ms": 395.4728,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG08",
+      "query": "日志导出结果存储在哪个城市？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "ID01-1",
+            "MULTI06-2",
+            "MULTI06-1",
+            "MULTI11-1",
+            "SEM13-1"
+          ],
+          "search_ms": 209.9823,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI06-1",
+            "MULTI06-2",
+            "SEM13-1",
+            "MULTI03-1",
+            "SEM07-1"
+          ],
+          "search_ms": 386.7027,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI06-1",
+            "MULTI06-2",
+            "SEM13-1",
+            "SEM07-1",
+            "MULTI03-1"
+          ],
+          "search_ms": 405.7966,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI06-1",
+            "MULTI06-2",
+            "MULTI03-2",
+            "MULTI01-1",
+            "MULTI01-2"
+          ],
+          "search_ms": 397.6128,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "ID01-1",
+            "MULTI06-2",
+            "MULTI06-1",
+            "MULTI11-1",
+            "SEM13-1"
+          ],
+          "search_ms": 199.9853,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG09",
+      "query": "团队邀请邮件的发件域名是什么？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "MULTI02-1",
+            "MULTI02-2",
+            "MULTI11-2",
+            "MULTI06-1",
+            "SEM07-1"
+          ],
+          "search_ms": 401.5563,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI02-1",
+            "MULTI02-2",
+            "MULTI11-2",
+            "MULTI06-1",
+            "SEM07-1"
+          ],
+          "search_ms": 200.5514,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI02-1",
+            "MULTI02-2",
+            "MULTI11-2",
+            "MULTI06-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 397.5932,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI02-2",
+            "MULTI02-1",
+            "ID02-1",
+            "ID04-1",
+            "ID11-1"
+          ],
+          "search_ms": 198.132,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI02-2",
+            "MULTI02-1",
+            "ID02-1",
+            "ID04-1",
+            "ID11-1"
+          ],
+          "search_ms": 402.035,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG10",
+      "query": "共享看板允许配置哪些主题颜色？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI13-1",
+            "SEM12-1",
+            "ID13-1"
+          ],
+          "search_ms": 402.0741,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI09-1",
+            "SEM12-1",
+            "MULTI13-1"
+          ],
+          "search_ms": 398.9946,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI14-2",
+            "ID11-1",
+            "MULTI13-1"
+          ],
+          "search_ms": 200.7772,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI14-2",
+            "MULTI13-1",
+            "ID11-1"
+          ],
+          "search_ms": 195.7878,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI07-1",
+            "MULTI07-2",
+            "MULTI13-1",
+            "SEM12-1",
+            "ID13-1"
+          ],
+          "search_ms": 404.594,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG11",
+      "query": "员工每年的带薪休假天数是多少？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "dense": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI01-2",
+            "MULTI07-2",
+            "MULTI02-2",
+            "MULTI09-2"
+          ],
+          "search_ms": 403.2495,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI06-2",
+            "ID04-1",
+            "MULTI01-1",
+            "SEM08-1",
+            "MULTI15-2"
+          ],
+          "search_ms": 396.6291,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "SEM08-1",
+            "MULTI15-2",
+            "MULTI06-2",
+            "ID04-1",
+            "MULTI08-2"
+          ],
+          "search_ms": 199.636,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI01-1",
+            "MULTI15-2",
+            "ID04-1",
+            "MULTI01-2"
+          ],
+          "search_ms": 199.962,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI06-2",
+            "MULTI15-2",
+            "MULTI01-2",
+            "MULTI01-1",
+            "SEM08-1"
+          ],
+          "search_ms": 200.8455,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG12",
+      "query": "总部会议室的投影仪如何预约？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "sparse_v1": {
+          "top5": [
+            "ID14-1",
+            "SEM11-1",
+            "SEM12-1",
+            "SEM10-1",
+            "ID06-1"
+          ],
+          "search_ms": 202.9914,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID14-1",
+            "SEM03-1",
+            "SEM11-1",
+            "SEM12-1",
+            "SEM10-1"
+          ],
+          "search_ms": 395.0862,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "SEM10-1",
+            "ID15-1",
+            "ID14-1",
+            "SEM11-1",
+            "MULTI11-2"
+          ],
+          "search_ms": 199.1861,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "SEM10-1",
+            "ID15-1",
+            "ID14-1",
+            "SEM03-1",
+            "MULTI11-2"
+          ],
+          "search_ms": 406.6311,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "SEM10-1",
+            "MULTI11-2",
+            "MULTI07-2",
+            "MULTI02-1",
+            "MULTI11-1"
+          ],
+          "search_ms": 195.2551,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG13",
+      "query": "差旅报销的住宿费用上限是多少？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "sparse_v2": {
+          "top5": [
+            "SEM11-1",
+            "SEM03-1",
+            "MULTI04-2",
+            "MULTI04-1",
+            "MULTI10-2"
+          ],
+          "search_ms": 397.1941,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI06-2",
+            "MULTI04-2",
+            "MULTI10-2",
+            "SEM11-1"
+          ],
+          "search_ms": 399.9649,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI04-2",
+            "SEM03-1",
+            "MULTI10-2",
+            "SEM11-1"
+          ],
+          "search_ms": 400.9996,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI04-1",
+            "MULTI06-2",
+            "MULTI09-2",
+            "MULTI04-2",
+            "MULTI01-2"
+          ],
+          "search_ms": 401.0141,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM11-1",
+            "MULTI03-1",
+            "MULTI03-2",
+            "ID04-1",
+            "MULTI04-2"
+          ],
+          "search_ms": 402.5819,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG14",
+      "query": "食堂本周三提供什么菜品？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "hybrid_v1": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI01-2",
+            "SEM07-1",
+            "ID12-1",
+            "MULTI15-2"
+          ],
+          "search_ms": 195.2882,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v2": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI11-1",
+            "MULTI01-2",
+            "ID12-1",
+            "SEM07-1"
+          ],
+          "search_ms": 201.7886,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI14-1",
+            "MULTI15-2",
+            "MULTI01-1",
+            "MULTI11-1",
+            "MULTI09-2"
+          ],
+          "search_ms": 395.6999,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "SEM07-1",
+            "ID12-1",
+            "MULTI04-2",
+            "MULTI14-1",
+            "MULTI01-2"
+          ],
+          "search_ms": 399.4809,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "ID12-1",
+            "SEM07-1",
+            "MULTI04-2",
+            "MULTI01-2",
+            "MULTI14-1"
+          ],
+          "search_ms": 400.2272,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    },
+    {
+      "id": "NEG15",
+      "query": "何时开放下一季度的校园招聘？",
+      "group": "unanswerable",
+      "gold": [],
+      "results": {
+        "hybrid_v2": {
+          "top5": [
+            "MULTI11-1",
+            "MULTI03-2",
+            "MULTI14-1",
+            "SEM05-1",
+            "MULTI02-2"
+          ],
+          "search_ms": 201.4861,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "dense": {
+          "top5": [
+            "MULTI11-1",
+            "MULTI14-1",
+            "MULTI02-2",
+            "MULTI01-1",
+            "MULTI11-2"
+          ],
+          "search_ms": 200.0977,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v1": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI12-1",
+            "MULTI11-1",
+            "ID12-1",
+            "MULTI09-1"
+          ],
+          "search_ms": 403.1987,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "sparse_v2": {
+          "top5": [
+            "MULTI03-2",
+            "MULTI11-1",
+            "SEM05-1",
+            "ID12-1",
+            "SEM09-1"
+          ],
+          "search_ms": 198.7198,
+          "matched": 0,
+          "recall_at_5": null
+        },
+        "hybrid_v1": {
+          "top5": [
+            "MULTI11-1",
+            "MULTI01-1",
+            "MULTI03-2",
+            "MULTI12-1",
+            "MULTI14-1"
+          ],
+          "search_ms": 399.8799,
+          "matched": 0,
+          "recall_at_5": null
+        }
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#122b22">
   <title>Agent Console</title>
   <link rel="icon" type="image/png" href="assets/agent-console-logo.png">
-  <link rel="stylesheet" href="style.css?v=tasks-1">
+  <link rel="stylesheet" href="style.css?v=approval-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
@@ -82,10 +82,10 @@
 
       <section v-show="activeView === 'chat'" class="chat-layout">
         <div class="workspace-controls" aria-label="运行目录与权限">
-          <button type="button" class="secondary-action inline" :disabled="isLoading || sessionResourcesLoading || sessionResourcesSaving" @click="openFolderPicker"><i class="fas fa-folder-open"></i>选择文件夹</button>
+          <button type="button" class="secondary-action inline" :disabled="activePermissionMode === 'sandbox' || isLoading || sessionResourcesLoading || sessionResourcesSaving" @click="openFolderPicker"><i class="fas fa-folder-open"></i>选择文件夹</button>
           <span class="workspace-path" :title="activeWorkspaceDir || '使用独立会话目录'">{{ activeWorkspaceDir || '不选文件夹运行' }}</span>
           <button v-if="activeWorkspaceDir" type="button" class="secondary-action inline" :disabled="isLoading || sessionResourcesLoading || sessionResourcesSaving" @click="setWorkspaceFolder(null)">不选文件夹运行</button>
-          <span class="workspace-permission">{{ activePermissionMode === 'restricted' ? '受限权限' : '宽松权限' }}</span>
+          <span class="workspace-permission">{{ activePermissionMode === 'sandbox' ? 'Docker 沙箱' : activePermissionMode === 'restricted' ? '受限权限' : '宽松权限' }}</span>
           <button type="button" class="secondary-action inline" aria-label="验收条件" :aria-expanded="checksOpen" aria-controls="check-editor" @click="checksOpen = !checksOpen">
             <i class="fas fa-clipboard-check" aria-hidden="true"></i>验收条件<span v-if="checkDrafts.length">({{ checkDrafts.length }})</span>
           </button>
@@ -93,11 +93,18 @@
             <legend>本次交付验收</legend>
             <div v-for="(draft, idx) in checkDrafts" :key="draft.id" class="check-editor-row">
               <select v-model="draft.kind" aria-label="验收类型">
-                <option value="file_exists">文件可读取</option><option value="table_columns">表格包含列</option><option value="test_exit_code">测试退出码为 0</option>
+                <option value="file_exists">文件可读取</option><option value="file_nonempty">文件非空</option>
+                <option value="table_columns">表格包含列</option><option value="table_data">表格数据校验</option>
+                <option value="test_exit_code">测试退出码为 0</option>
               </select>
               <input v-model="draft.target" :aria-label="draft.kind === 'test_exit_code' ? '测试命令' : '交付文件路径'"
                 :placeholder="draft.kind === 'test_exit_code' ? '例如 pytest tests/test_report.py' : 'deliverables 内的相对路径'">
-              <input v-if="draft.kind === 'table_columns'" v-model="draft.columns" aria-label="指定列名" placeholder="列名，用逗号分隔">
+              <input v-if="draft.kind.startsWith('table_')" v-model="draft.columns" aria-label="指定列名"
+                :placeholder="draft.kind === 'table_data' ? '非空列，用逗号分隔' : '列名，用逗号分隔'">
+              <template v-if="draft.kind === 'table_data'">
+                <label class="min-rows">最少行数 <input type="number" min="1" max="100000" step="1" v-model.number="draft.minRows" placeholder="1"></label>
+                <input v-model="draft.uniqueBy" aria-label="唯一列" placeholder="唯一列名（选填）">
+              </template>
               <button type="button" class="secondary-action inline" aria-label="移除验收条件" @click="checkDrafts.splice(idx, 1)">移除</button>
             </div>
             <button type="button" class="secondary-action inline" @click="checkDrafts.push({id: createId(), kind: 'file_exists', target: '', columns: ''})">添加条件</button>
@@ -273,6 +280,10 @@
               </div>
             </div>
 
+            <run-metrics v-if="!msg.isUser && msg.metrics" :stats="msg.metrics" :steps="msg.plan?.steps"></run-metrics>
+            <p v-if="msg.ragTrace?.retrieval_mode === 'failed'" class="task-error" role="status">知识库暂不可用，本轮无法核实引用。</p>
+            <p v-else-if="msg.ragTrace?.retrieval_mode === 'partial'" class="muted-row">部分检索失败，仅展示可用结果。</p>
+            <p v-else-if="msg.ragTrace?.retrieval_mode?.endsWith('_empty')" class="muted-row">知识库未找到相关片段。</p>
             <details v-if="!msg.isUser && sourceChunks(msg).length" class="trace-panel">
               <summary>检索与调用轨迹</summary>
               <div class="trace-grid">
@@ -281,7 +292,8 @@
                 <span>评分模型</span><b>{{ msg.ragTrace.grade_model || '-' }}</b>
                 <span>评分路由</span><b>{{ msg.ragTrace.grade_score || '-' }} / {{ msg.ragTrace.grade_route || '-' }}</b>
                 <span>重排模型</span><b>{{ msg.ragTrace.rerank_model || (msg.ragTrace.rerank_enabled ? '已配置' : '未启用') }}</b>
-                <span>重排状态</span><b>{{ msg.ragTrace.rerank_applied ? '已应用' : '未应用' }}{{ msg.ragTrace.rerank_error ? ` / ${msg.ragTrace.rerank_error}` : '' }}</b>
+                <span>重排状态</span><b>{{ msg.ragTrace.rerank_applied ? '已应用' : msg.ragTrace.rerank_attempted ? '已回退' : '未应用' }}{{ msg.ragTrace.rerank_error ? ` / ${msg.ragTrace.rerank_error}` : '' }}</b>
+                <template v-if="msg.ragTrace.sparse_version"><span>稀疏索引</span><b>v{{ msg.ragTrace.sparse_version }}</b></template>
                 <span>候选数</span><b>{{ msg.ragTrace.candidate_count || '-' }} / {{ msg.ragTrace.candidate_k || '-' }}</b>
                 <span>叶子层级</span><b>{{ msg.ragTrace.leaf_retrieve_level || '-' }}</b>
                 <span>Auto-merge</span><b>{{ msg.ragTrace.auto_merge_applied ? '已应用' : '未应用' }}{{ msg.ragTrace.auto_merge_replaced_chunks ? ` / ${msg.ragTrace.auto_merge_replaced_chunks}` : '' }}</b>
@@ -344,6 +356,8 @@
               <h3>{{ taskState.request || taskState.objective }}</h3>
               <button class="task-session" type="button" :disabled="isLoading" @click="loadSession(taskState.session_id)">打开所属会话 · {{ taskState.session_id }}</button>
             </header>
+            <button v-if="taskState.parent_run_id" type="button" class="task-session" @click="selectTask(taskState.parent_run_id)">查看分叉来源 · {{ taskState.parent_run_id.slice(0, 8) }}</button>
+            <run-metrics v-if="taskState.metrics?.node_count" :stats="taskState.metrics" :steps="taskState.steps" expanded></run-metrics>
             <section v-if="taskState.resumable || currentTaskStep" class="task-recovery">
               <h4>{{ taskState.resumable ? '恢复位置' : '当前步骤' }}</h4>
               <p>{{ currentTaskStep?.title || checkpointLabel(taskState) }}</p>
@@ -478,8 +492,11 @@
           <header><div><h4>当前会话资源：{{ sessionId }}</h4><p>选择本会话可加载的 Skill，以及记忆的读取和写入范围。初始配置将新记忆写入本会话。</p></div></header>
           <form class="config-form" @submit.prevent="saveSessionResources" v-if="!sessionResourcesLoading">
             <fieldset class="session-resource-fields" :disabled="isLoading || sessionResourcesSaving">
-            <label class="wide">运行文件夹（留空即可不选文件夹运行）<input v-model="sessionResources.workspace_dir" placeholder="例如 D:\work\my-project，或 /home/user/project"></label>
-            <label class="wide">文件与命令权限<select v-model="sessionResources.permission_mode"><option value="relaxed">宽松：本地路径访问与常规命令</option><option value="restricted">受限：工作目录内与命令白名单</option></select></label>
+            <label v-if="sessionResources.permission_mode !== 'sandbox'" class="wide">运行文件夹（留空即可不选文件夹运行）<input v-model="sessionResources.workspace_dir" placeholder="例如 D:\work\my-project，或 /home/user/project"></label>
+            <label class="wide">文件与命令权限<select v-model="sessionResources.permission_mode"><option value="relaxed">宽松：本地路径访问与常规命令</option><option value="restricted">受限：工作目录内与命令白名单</option><option value="sandbox">Docker 沙箱：离线运行命令</option></select></label>
+            <p class="wide" v-if="sessionResources.permission_mode === 'sandbox'">保存后解除本地目录绑定。命令在临时副本中执行，改动随容器销毁。请用文件工具保存交付物。此模式禁用 MCP 工具。</p>
+            <label class="check-line wide"><input v-model="sessionResources.approve_local_tools" type="checkbox"> 执行命令或写入文件前逐次确认</label>
+            <p class="wide">MCP 调用和需要授权的 OpenCLI 操作始终需要人工确认，90 秒内未确认将拒绝执行。</p>
             <label class="wide">项目 ID（启用项目记忆时填写）<input v-model="sessionResources.project_id" pattern="[A-Za-z0-9][A-Za-z0-9_.-]*" placeholder="例如 crm"></label>
             <label class="check-line wide"><input v-model="sessionSkillSelection" type="checkbox" @change="onSessionSkillModeChange"> 为当前会话单独选择 Skills（不勾选时继承用户和项目设置）</label>
             <div v-if="sessionSkillSelection" class="wide tool-chips">
@@ -629,6 +646,20 @@
       </section>
     </aside>
 
+    <dialog v-for="item in pendingApprovals.slice(0, 1)" :key="item.id" class="approval-dialog config-card" aria-labelledby="approval-title"
+      :ref="el => { if (el && !el.open) el.showModal() }" @cancel.prevent="item.decide(false)">
+      <header><h4 id="approval-title">确认本次工具调用</h4><span>剩余 {{ item.remaining_seconds }} 秒</span></header>
+      <strong>{{ item.tool }}</strong>
+      <p>会话 {{ item.sessionId }}<template v-if="item.step_id"> · 步骤 {{ item.step_id }}</template></p>
+      <p>{{ item.workspace || '独立会话目录' }} · {{ item.mode }}</p>
+      <pre tabindex="0" aria-label="调用参数">{{ JSON.stringify(item.arguments, null, 2) }}</pre>
+      <details><summary>参数摘要 SHA-256</summary><code>{{ item.sha256 }}</code></details>
+      <footer>
+        <button type="button" class="secondary-action inline" autofocus :disabled="item.busy" @click="item.decide(false)">拒绝</button>
+        <button type="button" class="primary-action" :disabled="item.busy" @click="item.decide(true)">仅允许本次</button>
+      </footer>
+    </dialog>
+
     <div v-if="showFolderPicker" class="folder-picker-backdrop" @click.self="showFolderPicker = false" @keydown.esc="showFolderPicker = false">
       <section class="folder-picker config-card" role="dialog" aria-modal="true" aria-labelledby="folder-picker-title">
         <header><div><h4 id="folder-picker-title">选择运行文件夹</h4><p>浏览运行服务的电脑上的文件夹。选择后，文件操作会直接作用于该目录。</p></div><button type="button" class="topbar-icon" aria-label="关闭文件夹选择" @click="showFolderPicker = false"><i class="fas fa-xmark"></i></button></header>
@@ -645,14 +676,14 @@
     <div v-if="toast" class="toast" role="status" aria-live="polite">{{ toast }}</div>
   </div>
 
-  <script src="js/app-core.js?v=tasks-1"></script>
-  <script src="js/chat.js?v=tasks-1"></script>
-  <script src="js/tasks.js?v=tasks-1"></script>
+  <script src="js/app-core.js?v=approval-1"></script>
+  <script src="js/chat.js?v=approval-1"></script>
+  <script src="js/tasks.js?v=approval-1"></script>
   <script src="js/knowledge.js?v=ui-refresh-1"></script>
   <script src="js/config.js?v=ui-refresh-1"></script>
-  <script src="js/session-resources.js?v=workspace-2"></script>
+  <script src="js/session-resources.js?v=approval-1"></script>
   <script src="js/memory.js?v=ui-refresh-1"></script>
-  <script src="js/formatters.js?v=tasks-1"></script>
+  <script src="js/formatters.js?v=approval-1"></script>
   <script src="script.js?v=ui-refresh-1"></script>
 </body>
 </html>

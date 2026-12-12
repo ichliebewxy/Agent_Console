@@ -38,11 +38,10 @@ class ArtifactCheck(BaseModel):
 
 
 class FileCheck(ArtifactCheck):
-    kind: Literal["file_exists"]
+    kind: Literal["file_exists", "file_nonempty"]
 
 
-class TableCheck(ArtifactCheck):
-    kind: Literal["table_columns"]
+class TableSpec(ArtifactCheck):
     columns: list[CheckText] = Field(min_length=1, max_length=128)
 
     @field_validator("path")
@@ -53,13 +52,23 @@ class TableCheck(ArtifactCheck):
         return value
 
 
+class TableCheck(TableSpec):
+    kind: Literal["table_columns"]
+
+
+class TableDataCheck(TableSpec):
+    kind: Literal["table_data"]
+    min_rows: int = Field(default=1, strict=True, ge=1, le=100_000)
+    unique_by: CheckText | None = None
+
+
 class TestCheck(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["test_exit_code"]
     command: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=LOCAL_RUN_COMMAND_MAX_CHARS)]
 
 
-AcceptanceCheck = Annotated[FileCheck | TableCheck | TestCheck, Field(discriminator="kind")]
+AcceptanceCheck = Annotated[FileCheck | TableCheck | TableDataCheck | TestCheck, Field(discriminator="kind")]
 
 
 class ChatRequest(BaseModel):
@@ -101,11 +110,15 @@ class RagTrace(BaseModel):
     rewrite_strategy: Optional[str] = None
     rewrite_query: Optional[str] = None
     rerank_enabled: Optional[bool] = None
+    rerank_attempted: bool | None = None
     rerank_applied: Optional[bool] = None
     rerank_model: Optional[str] = None
     rerank_endpoint: Optional[str] = None
     rerank_error: Optional[str] = None
     retrieval_mode: Optional[str] = None
+    retrieval_error: str | None = None
+    retrieval_branches: list[dict[str, Any]] | None = None
+    sparse_version: int | None = None
     candidate_k: Optional[int] = None
     candidate_count: Optional[int] = None
     leaf_retrieve_level: Optional[int] = None
@@ -134,6 +147,7 @@ class ArtifactListResponse(BaseModel):
 
 class ChatResponse(BaseModel):
     response: str
+    metrics: dict[str, Any] | None = None
     memory_job_id: Optional[str] = None
     rag_trace: Optional[RagTrace] = None
     artifacts: List[ArtifactInfo] = Field(default_factory=list)
@@ -144,6 +158,7 @@ class ChatResponse(BaseModel):
 
 class MessageInfo(BaseModel):
     type: str
+    metrics: dict[str, Any] | None = None
     content: str
     timestamp: str
     rag_trace: Optional[RagTrace] = None
@@ -178,7 +193,8 @@ class SessionResourcesRequest(BaseModel):
     memory_read_scopes: List[Literal["user", "project", "session"]] = Field(default_factory=lambda: ["user", "session"])
     memory_write_scope: Literal["user", "project", "session"] = "session"
     workspace_dir: Optional[str] = Field(default=None, max_length=4096)
-    permission_mode: Literal["relaxed", "restricted"] = "relaxed"
+    permission_mode: Literal["relaxed", "restricted", "sandbox"] = "relaxed"
+    approve_local_tools: bool = Field(default=False, strict=True)
 
 
 class WorkflowActionRequest(BaseModel):

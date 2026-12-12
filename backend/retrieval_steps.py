@@ -1,12 +1,17 @@
 """Post-processing steps for local RAG retrieval."""
+import math
 from collections import defaultdict
-from typing import Any, Dict, List, Tuple
-import json
+from typing import Any
 
 import requests
-
 from parent_chunk_store import ParentChunkStore
-from settings import AUTO_MERGE_ENABLED, AUTO_MERGE_THRESHOLD, RERANK_API_KEY, RERANK_BINDING_HOST, RERANK_MODEL
+from settings import (
+    AUTO_MERGE_ENABLED,
+    AUTO_MERGE_THRESHOLD,
+    RERANK_API_KEY,
+    RERANK_BINDING_HOST,
+    RERANK_MODEL,
+)
 
 _parent_chunk_store = ParentChunkStore()
 
@@ -18,8 +23,8 @@ def get_rerank_endpoint() -> str:
     return host if host.endswith("/v1/rerank") else f"{host}/v1/rerank"
 
 
-def merge_to_parent_level(docs: List[dict], threshold: int = 2) -> Tuple[List[dict], int]:
-    groups: Dict[str, List[dict]] = defaultdict(list)
+def merge_to_parent_level(docs: list[dict], threshold: int = 2) -> tuple[list[dict], int]:
+    groups: dict[str, list[dict]] = defaultdict(list)
     for doc in docs:
         parent_id = (doc.get("parent_chunk_id") or "").strip()
         if parent_id:
@@ -49,7 +54,7 @@ def merge_to_parent_level(docs: List[dict], threshold: int = 2) -> Tuple[List[di
     return dedupe_retrieved_docs(merged_docs), merged_count
 
 
-def auto_merge_documents(docs: List[dict], top_k: int) -> Tuple[List[dict], Dict[str, Any]]:
+def auto_merge_documents(docs: list[dict], top_k: int) -> tuple[list[dict], dict[str, Any]]:
     meta = {
         "auto_merge_enabled": AUTO_MERGE_ENABLED,
         "auto_merge_applied": False,
@@ -72,17 +77,20 @@ def auto_merge_documents(docs: List[dict], top_k: int) -> Tuple[List[dict], Dict
     return merged_docs[:top_k], meta
 
 
-def rerank_documents(query: str, docs: List[dict], top_k: int) -> Tuple[List[dict], Dict[str, Any]]:
+def rerank_documents(
+    query: str, docs: list[dict], top_k: int, *, apply: bool = True
+) -> tuple[list[dict], dict[str, Any]]:
     docs_with_rank = [{**doc, "rrf_rank": i} for i, doc in enumerate(docs, 1)]
-    meta: Dict[str, Any] = {
+    meta: dict[str, Any] = {
         "rerank_enabled": bool(RERANK_MODEL and RERANK_API_KEY and RERANK_BINDING_HOST),
+        "rerank_attempted": False,
         "rerank_applied": False,
         "rerank_model": RERANK_MODEL,
         "rerank_endpoint": get_rerank_endpoint(),
         "rerank_error": None,
         "candidate_count": len(docs_with_rank),
     }
-    if not docs_with_rank or not meta["rerank_enabled"]:
+    if not apply or not docs_with_rank or not meta["rerank_enabled"]:
         return docs_with_rank[:top_k], meta
 
     payload = {
@@ -94,28 +102,41 @@ def rerank_documents(query: str, docs: List[dict], top_k: int) -> Tuple[List[dic
     }
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {RERANK_API_KEY}"}
     try:
-        meta["rerank_applied"] = True
+        meta["rerank_attempted"] = True
         response = requests.post(meta["rerank_endpoint"], headers=headers, json=payload, timeout=15)
-        if response.status_code >= 400:
-            meta["rerank_error"] = f"HTTP {response.status_code}: {response.text}"
+        if not 200 <= response.status_code < 300:
+            meta["rerank_error"] = f"HTTP {response.status_code}"
+            return docs_with_rank[:top_k], meta
+        body = response.json()
+        items = body.get("results") if isinstance(body, dict) else None
+        if not isinstance(items, list) or not items:
+            meta["rerank_error"] = "empty_rerank_results"
             return docs_with_rank[:top_k], meta
         reranked = []
-        for item in response.json().get("results", []):
-            idx = item.get("index")
-            if isinstance(idx, int) and 0 <= idx < len(docs_with_rank):
-                doc = dict(docs_with_rank[idx])
-                if item.get("relevance_score") is not None:
-                    doc["rerank_score"] = item.get("relevance_score")
-                reranked.append(doc)
-        if reranked:
-            return reranked[:top_k], meta
-        meta["rerank_error"] = "empty_rerank_results"
-    except (requests.RequestException, json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
-        meta["rerank_error"] = str(exc)
+        seen = set()
+        for item in items:
+            idx = item.get("index") if isinstance(item, dict) else None
+            if type(idx) is not int or not 0 <= idx < len(docs_with_rank) or idx in seen:
+                meta["rerank_error"] = "invalid_rerank_index"
+                return docs_with_rank[:top_k], meta
+            seen.add(idx)
+            doc = dict(docs_with_rank[idx])
+            score = item.get("relevance_score")
+            if score is not None:
+                if type(score) not in (int, float) or not math.isfinite(score):
+                    meta["rerank_error"] = "invalid_rerank_score"
+                    return docs_with_rank[:top_k], meta
+                doc["rerank_score"] = score
+            reranked.append(doc)
+        meta["rerank_applied"] = True
+        return reranked[:top_k], meta
+    except (requests.RequestException, ValueError, TypeError, OverflowError) as exc:
+        # Diagnostics appear in prompts and SSE. Never include the provider payload.
+        meta["rerank_error"] = type(exc).__name__
     return docs_with_rank[:top_k], meta
 
 
-def dedupe_retrieved_docs(docs: List[dict]) -> List[dict]:
+def dedupe_retrieved_docs(docs: list[dict]) -> list[dict]:
     deduped = []
     seen = set()
     for item in docs:

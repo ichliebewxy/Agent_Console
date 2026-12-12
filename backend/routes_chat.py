@@ -2,13 +2,14 @@
 import json
 import re
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
 from agent import chat_with_agent, chat_with_agent_stream
 from schemas import ChatRequest, ChatResponse
+from tool_approvals import approval_scope
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(approval_scope)])
 
 
 def _raise_model_error(error: Exception):

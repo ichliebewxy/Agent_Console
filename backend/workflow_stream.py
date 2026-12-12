@@ -85,7 +85,9 @@ async def stream_workflow_events(initial_state: dict):
                 step = (state.get("steps") or {}).get(step_id, {})
                 if output and not state.get("acceptance_checks"):
                     yield {"type": "content", "content": f"### {step.get('title', '步骤')}\n{output}\n"}
-            elif node_name == "validate_step":
+            elif node_name == "validate_step" or (
+                node_name == "commit_step" and update.get("validation_status") == "recover"
+            ):
                 step_id = state.get("current_step_id")
                 step = (state.get("steps") or {}).get(step_id, {})
                 checks = (state.get("results") or {}).get(step_id, {}).get("check_results", [])

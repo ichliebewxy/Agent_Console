@@ -10,6 +10,7 @@ from local_runtime_service import run_local_command
 from ops_store import record_bash_audit
 from runtime_context import current_permission_mode, current_runtime_context
 from settings import LOCAL_RUN_COMMAND_MAX_CHARS
+from tool_approvals import request_approval
 
 
 @dataclass(frozen=True)
@@ -266,6 +267,12 @@ async def bash(
         opencli_access=opencli_access,
     )
     context = current_runtime_context()
+    if decision.behavior == "allow":
+        # Model-provided authorization and access flags are hints. Determine
+        # the need for human review again without trusting either flag.
+        needs_review = review_bash_command(command).behavior == "deny"
+        if denied := await request_approval("bash", {"command": command}, required=needs_review):
+            decision = PermissionDecision("deny", "human-approval", denied.removeprefix("PERMISSION_DENIED: "))
     if decision.behavior == "deny":
         record_bash_audit(
             behavior="deny",

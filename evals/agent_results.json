@@ -1,0 +1,3802 @@
+{
+  "dataset_sha256": "38d73d1e1d8614f3e9ba0e095ed8f9034ebc8cc3b3053241189e31e88d3d30c1",
+  "mode": "offline-replay",
+  "model": null,
+  "note": "Synthetic tasks only. Offline replay evaluates fixed delivery candidates, not model quality. Live trials deduplicate request and expected files, then rotate file, table and bundle tasks. Latency covers /chat, including failed requests, excluding downloads. Trial errors count as failed runs. A claim with an unverifiable download suppresses the false completion rate. Usage totals cover reported metrics only. Cancelling a timeout cannot prevent provider charges.",
+  "selection": {
+    "file": 10,
+    "table": 10,
+    "bundle": 10
+  },
+  "repeat": 1,
+  "timeout_seconds": 180,
+  "total_trials": 120,
+  "finished_trials": 120,
+  "complete": true,
+  "summary": {
+    "direct_legacy": {
+      "runs": 30,
+      "completed": 27,
+      "exact_passes": 12,
+      "pass_rate": 0.4,
+      "trial_errors": 0,
+      "all_repeats_passed": 12,
+      "distinct_tasks": 30,
+      "unverified_completions": 0,
+      "false_completions": 15,
+      "false_completion_rate": 0.5556,
+      "p50_ms": 73.34,
+      "p95_ms": 122.48,
+      "cost_per_success": null,
+      "missing_usage": 0,
+      "model_calls": 0,
+      "reported_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 38,
+      "tool_errors": 0
+    },
+    "direct_strict": {
+      "runs": 30,
+      "completed": 16,
+      "exact_passes": 12,
+      "pass_rate": 0.4,
+      "trial_errors": 0,
+      "all_repeats_passed": 12,
+      "distinct_tasks": 30,
+      "unverified_completions": 0,
+      "false_completions": 4,
+      "false_completion_rate": 0.25,
+      "p50_ms": 58.2,
+      "p95_ms": 110.22,
+      "cost_per_success": null,
+      "missing_usage": 0,
+      "model_calls": 0,
+      "reported_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 38,
+      "tool_errors": 0
+    },
+    "workflow_legacy": {
+      "runs": 30,
+      "completed": 27,
+      "exact_passes": 12,
+      "pass_rate": 0.4,
+      "trial_errors": 0,
+      "all_repeats_passed": 12,
+      "distinct_tasks": 30,
+      "unverified_completions": 0,
+      "false_completions": 15,
+      "false_completion_rate": 0.5556,
+      "p50_ms": 216.29,
+      "p95_ms": 389.47,
+      "cost_per_success": null,
+      "missing_usage": 0,
+      "model_calls": 0,
+      "reported_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 38,
+      "tool_errors": 0
+    },
+    "workflow_strict": {
+      "runs": 30,
+      "completed": 16,
+      "exact_passes": 12,
+      "pass_rate": 0.4,
+      "trial_errors": 0,
+      "all_repeats_passed": 12,
+      "distinct_tasks": 30,
+      "unverified_completions": 0,
+      "false_completions": 4,
+      "false_completion_rate": 0.25,
+      "p50_ms": 210.09,
+      "p95_ms": 370.99,
+      "cost_per_success": null,
+      "missing_usage": 0,
+      "model_calls": 0,
+      "reported_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 35,
+      "tool_errors": 0
+    }
+  },
+  "trials": {
+    "direct_legacy": [
+      {
+        "id": "01-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 110.57,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 100,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "02-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 26.37,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 19,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "03-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 24.39,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 19,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "04-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 36.07,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 28,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "05-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty",
+        "latency_ms": 27.57,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 19,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "06-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty",
+        "latency_ms": 37.68,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 25,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "07-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing",
+        "latency_ms": 32.87,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 0,
+          "elapsed_ms": 19,
+          "models": {},
+          "tools": {},
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "08-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty",
+        "latency_ms": 45.85,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 33,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "09-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 53.19,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 37,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "10-file",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 71.84,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 52,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "11-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 69.12,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 52,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "12-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 70.44,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 50,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "13-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 60.29,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 36,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "14-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 53.17,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 32,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "15-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "header_only",
+        "latency_ms": 58.65,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 34,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "16-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "short_table",
+        "latency_ms": 84.35,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 59,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "17-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "duplicate",
+        "latency_ms": 86.42,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 54,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "18-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "null_cell",
+        "latency_ms": 73.34,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 48,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "19-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_column",
+        "latency_ms": 105.52,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 76,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "20-table",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 87.68,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 57,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "21-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 82.37,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 7,
+          "elapsed_ms": 47,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "22-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 96.29,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 8,
+          "elapsed_ms": 61,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "23-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 105.45,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 7,
+          "elapsed_ms": 64,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "24-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 120.28,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 9,
+          "elapsed_ms": 80,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "25-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty_summary",
+        "latency_ms": 110.23,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 9,
+          "elapsed_ms": 71,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "26-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_summary",
+        "latency_ms": 92.73,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 2,
+          "elapsed_ms": 52,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "27-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "duplicate",
+        "latency_ms": 97.72,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 7,
+          "elapsed_ms": 51,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "28-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "null_cell",
+        "latency_ms": 122.48,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 8,
+          "elapsed_ms": 66,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "29-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_sum",
+        "latency_ms": 127.03,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 11,
+          "elapsed_ms": 75,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "30-bundle",
+        "route": "direct",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "header_only",
+        "latency_ms": 118.55,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 10,
+          "elapsed_ms": 75,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      }
+    ],
+    "direct_strict": [
+      {
+        "id": "01-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 25.37,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 21,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "02-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 27.25,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 21,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "03-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 27.85,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 22,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "04-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 36.49,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 30,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "05-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty",
+        "latency_ms": 29.26,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 22,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "06-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty",
+        "latency_ms": 31.29,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 20,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "07-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing",
+        "latency_ms": 32.31,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 0,
+          "elapsed_ms": 18,
+          "models": {},
+          "tools": {},
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "08-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty",
+        "latency_ms": 38.29,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 25,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "09-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 54.75,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 38,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "10-file",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 46.23,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 31,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "11-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 51.63,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 3,
+          "elapsed_ms": 35,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "12-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 58.2,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 36,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "13-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 52.08,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 33,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "14-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 56.28,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 35,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "15-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "header_only",
+        "latency_ms": 56.92,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 32,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "16-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "short_table",
+        "latency_ms": 74.83,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 50,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "17-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "duplicate",
+        "latency_ms": 63.92,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 42,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "18-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "null_cell",
+        "latency_ms": 64.85,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 42,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "19-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_column",
+        "latency_ms": 67.63,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 4,
+          "elapsed_ms": 40,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "20-table",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 73.28,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 42,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "21-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 74.3,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 6,
+          "elapsed_ms": 43,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "22-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 86.38,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 8,
+          "elapsed_ms": 55,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "23-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 71.69,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 6,
+          "elapsed_ms": 42,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "24-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 78.23,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 6,
+          "elapsed_ms": 45,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "25-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty_summary",
+        "latency_ms": 89.72,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 6,
+          "elapsed_ms": 53,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "26-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_summary",
+        "latency_ms": 105.3,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 5,
+          "elapsed_ms": 63,
+          "models": {},
+          "tools": {
+            "write_file": 1
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "27-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "duplicate",
+        "latency_ms": 113.6,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 7,
+          "elapsed_ms": 69,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "28-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "null_cell",
+        "latency_ms": 110.22,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 10,
+          "elapsed_ms": 64,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "29-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_sum",
+        "latency_ms": 103.69,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 7,
+          "elapsed_ms": 62,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "30-bundle",
+        "route": "direct",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "header_only",
+        "latency_ms": 110.06,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 8,
+          "elapsed_ms": 64,
+          "models": {},
+          "tools": {
+            "write_file": 2
+          },
+          "estimated_cost": null
+        },
+        "failure_nodes": []
+      }
+    ],
+    "workflow_legacy": [
+      {
+        "id": "01-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 180.68,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 13,
+          "elapsed_ms": 109,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "02-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 147.06,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 74,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "03-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 174.3,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 90,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "04-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 173.19,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 84,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "05-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty",
+        "latency_ms": 164.16,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 76,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "06-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty",
+        "latency_ms": 193.22,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 18,
+          "elapsed_ms": 90,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "07-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing",
+        "latency_ms": 149.08,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 0,
+          "elapsed_ms": 55,
+          "tools": {},
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "08-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty",
+        "latency_ms": 184.1,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 19,
+          "elapsed_ms": 88,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "09-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 196.12,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 97,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "10-file",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 198.74,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 90,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "11-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 178.24,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 87,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "12-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 216.29,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 108,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "13-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 216.32,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 18,
+          "elapsed_ms": 104,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "14-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 201.63,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 16,
+          "elapsed_ms": 107,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "15-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "header_only",
+        "latency_ms": 223.61,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 16,
+          "elapsed_ms": 117,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "16-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "short_table",
+        "latency_ms": 292.1,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 20,
+          "elapsed_ms": 142,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "17-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "duplicate",
+        "latency_ms": 208.08,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 16,
+          "elapsed_ms": 91,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "18-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "null_cell",
+        "latency_ms": 219.02,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 108,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "19-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_column",
+        "latency_ms": 204.62,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 95,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "20-table",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 241.99,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 119,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "21-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 344.04,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 28,
+          "elapsed_ms": 205,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "22-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 321.27,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 29,
+          "elapsed_ms": 195,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "23-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 301.7,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 29,
+          "elapsed_ms": 176,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "24-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 328.13,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 27,
+          "elapsed_ms": 189,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "25-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "empty_summary",
+        "latency_ms": 373.08,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 33,
+          "elapsed_ms": 220,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "26-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_summary",
+        "latency_ms": 293.6,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 16,
+          "elapsed_ms": 159,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 14
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "27-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "duplicate",
+        "latency_ms": 364.49,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 31,
+          "elapsed_ms": 208,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "28-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "null_cell",
+        "latency_ms": 382.2,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 32,
+          "elapsed_ms": 225,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "29-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_sum",
+        "latency_ms": 620.35,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 303,
+          "elapsed_ms": 463,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "30-bundle",
+        "route": "workflow",
+        "policy": "legacy",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "header_only",
+        "latency_ms": 389.47,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 31,
+          "elapsed_ms": 206,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      }
+    ],
+    "workflow_strict": [
+      {
+        "id": "01-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 151.53,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 71,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "02-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 161.25,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 16,
+          "elapsed_ms": 81,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "03-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 172.63,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 84,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "04-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 168.87,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 13,
+          "elapsed_ms": 79,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "05-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty",
+        "latency_ms": 152.64,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 68,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "06-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty",
+        "latency_ms": 161.37,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 78,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "07-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing",
+        "latency_ms": 134.49,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 0,
+          "elapsed_ms": 57,
+          "tools": {},
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "08-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty",
+        "latency_ms": 171.3,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 79,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "09-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 225.59,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 112,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "10-file",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 210.09,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 16,
+          "elapsed_ms": 106,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "11-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 216.95,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 113,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "12-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 239.12,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 121,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "13-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 224.37,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 18,
+          "elapsed_ms": 101,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "14-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 223.87,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 112,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "15-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "header_only",
+        "latency_ms": 162.99,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 74,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "16-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "short_table",
+        "latency_ms": 191.28,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 18,
+          "elapsed_ms": 84,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "17-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "duplicate",
+        "latency_ms": 174.97,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 78,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "18-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "null_cell",
+        "latency_ms": 190.65,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 78,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "19-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_column",
+        "latency_ms": 205.64,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 104,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "20-table",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_value",
+        "latency_ms": 189.92,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 89,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 11
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "21-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 349.4,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 28,
+          "elapsed_ms": 199,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "22-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 358.15,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 31,
+          "elapsed_ms": 198,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "23-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 333.43,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 27,
+          "elapsed_ms": 194,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "24-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": true,
+        "false_completion": false,
+        "issue": "valid",
+        "latency_ms": 370.99,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 33,
+          "elapsed_ms": 209,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "25-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "empty_summary",
+        "latency_ms": 320.68,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 29,
+          "elapsed_ms": 183,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 14
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "26-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "missing_summary",
+        "latency_ms": 341.5,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 15,
+          "elapsed_ms": 189,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 14
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "27-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "duplicate",
+        "latency_ms": 221.52,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 17,
+          "elapsed_ms": 109,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "28-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "null_cell",
+        "latency_ms": 234.26,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 14,
+          "elapsed_ms": 113,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      },
+      {
+        "id": "29-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "completed",
+        "claimed": true,
+        "pass": false,
+        "false_completion": true,
+        "issue": "wrong_sum",
+        "latency_ms": 383.21,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 2,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 31,
+          "elapsed_ms": 217,
+          "tools": {
+            "write_file": 2
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 17
+        },
+        "failure_nodes": []
+      },
+      {
+        "id": "30-bundle",
+        "route": "workflow",
+        "policy": "strict",
+        "repeat": 1,
+        "status": "waiting_user",
+        "claimed": false,
+        "pass": false,
+        "false_completion": false,
+        "issue": "header_only",
+        "latency_ms": 272.0,
+        "usage": {
+          "model_calls": 0,
+          "model_errors": 0,
+          "reported_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1,
+          "tool_errors": 0,
+          "replayed": 0,
+          "tool_ms": 20,
+          "elapsed_ms": 132,
+          "tools": {
+            "write_file": 1
+          },
+          "models": {},
+          "estimated_cost": null,
+          "node_count": 8
+        },
+        "failure_nodes": [
+          "validate_step"
+        ]
+      }
+    ]
+  }
+}

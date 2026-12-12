@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal, TypedDict
-
 
 FLOW_VERSION = 1
 
@@ -31,12 +30,14 @@ class StepState(TypedDict, total=False):
 class StepResult(TypedDict, total=False):
     step_id: str
     output: str
+    cycle_limit: str
     status: str
     validation: str
     tool_events: list[dict[str, Any]]
     rag_trace: dict[str, Any] | None
     completed_at: str
     check_results: list[dict]
+    artifact_sha256: dict[str, str]
 
 
 class ErrorInfo(TypedDict, total=False):
@@ -53,11 +54,14 @@ class EffectReceipt(TypedDict, total=False):
     status: str
     committed_at: str
     snapshot_id: str | None
+    artifact_sha256: dict[str, str]
 
 
 class WorkflowState(TypedDict, total=False):
     flow_version: int
     run_id: str
+    parent_run_id: str
+    fork_checkpoint_id: str
     user_id: str
     session_id: str
     request: str
@@ -87,10 +91,11 @@ class WorkflowState(TypedDict, total=False):
     reflection_reason: str
     reflection_notes: list[str]
     recovery_action: str
+    metrics: dict[str, Any]
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def initial_workflow_state(
@@ -130,6 +135,7 @@ def initial_workflow_state(
         "reflection_reason": "",
         "reflection_notes": [],
         "recovery_action": "",
+        "metrics": {},
     }
 
 
@@ -153,6 +159,8 @@ def public_workflow_state(state: WorkflowState) -> dict[str, Any]:
     return {
         "flow_version": state.get("flow_version", FLOW_VERSION),
         "run_id": state.get("run_id", ""),
+        "parent_run_id": state.get("parent_run_id"),
+        "fork_checkpoint_id": state.get("fork_checkpoint_id"),
         "user_id": state.get("user_id", ""),
         "session_id": state.get("session_id", ""),
         "request": state.get("request", ""),
@@ -170,4 +178,5 @@ def public_workflow_state(state: WorkflowState) -> dict[str, Any]:
         "final_response": state.get("final_response", ""),
         "created_at": state.get("created_at", ""),
         "updated_at": state.get("updated_at", ""),
+        "metrics": state.get("metrics") or {},
     }

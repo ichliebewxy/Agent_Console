@@ -45,6 +45,7 @@ _RAG_CAPTURE: ContextVar[RagTraceCapture | None] = ContextVar(
 )
 _TOOL_CALL_ID: ContextVar[str | None] = ContextVar("agent_tool_call_id", default=None)
 _TOOL_CALL_STATE: ContextVar[dict | None] = ContextVar("agent_tool_call_state", default=None)
+_TOOL_STATE_LOCK = threading.Lock()
 _TOOL_EVENT_LOG: ContextVar[list[dict] | None] = ContextVar(
     "agent_tool_event_log",
     default=None,
@@ -130,12 +131,21 @@ def current_tool_call_state() -> dict:
 def consume_tool_call_budget() -> tuple[bool, int]:
     """Reserve one tool call for the current user turn."""
     state = current_tool_call_state()
-    count = int(state.get("count", 0))
-    if count >= AGENT_TOOL_CALL_LIMIT:
-        return False, count
-    count += 1
-    state["count"] = count
-    return True, count
+    with _TOOL_STATE_LOCK:
+        count = int(state.get("count", 0))
+        if count >= AGENT_TOOL_CALL_LIMIT:
+            return False, count
+        state["count"] = count + 1
+        return True, count + 1
+
+
+def next_action_occurrence(signature: str) -> int:
+    """Number repeated identical actions within this attempt, across copied contexts."""
+    state = current_tool_call_state()
+    with _TOOL_STATE_LOCK:
+        occurrences = state.setdefault("action_occurrences", {})
+        occurrences[signature] = occurrences.get(signature, 0) + 1
+        return occurrences[signature]
 
 
 _CONVERSATION_HISTORY: ContextVar[list | None] = ContextVar(

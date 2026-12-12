@@ -12,6 +12,7 @@ from runtime_context import (
     resolve_workspace_path,
 )
 from settings import WORKSPACE_FILE_MAX_CHARS
+from tool_approvals import request_approval
 
 
 def _safe_path(relative_path: str, root: Path | None = None) -> Path:
@@ -20,6 +21,7 @@ def _safe_path(relative_path: str, root: Path | None = None) -> Path:
 
 def _list_workspace_files(pattern: str, workspace: Path) -> str:
     try:
+        _safe_path(pattern, workspace)
         matches = []
         for relative in glob.glob(pattern, root_dir=workspace, recursive=True):
             target = _safe_path(relative, workspace)
@@ -101,6 +103,10 @@ def _write_workspace_file(
 @tool
 async def write_workspace_file(path: str, content: str, overwrite: bool = False) -> str:
     """Write a UTF-8 file using the working folder and permission mode; overwrite must be explicit."""
+    if denied := await request_approval(
+        "write_workspace_file", {"path": path, "content": content, "overwrite": overwrite}
+    ):
+        return denied
     context = current_runtime_context()
     async with session_file_lock(context.user_id, context.session_id):
         workspace = active_workspace_dir(create=True)

@@ -16,6 +16,26 @@ function makeApp(fetch) {
 
 const response = data => ({ok: true, json: async () => data});
 
+test("strong checks keep numeric and unique-column requirements", () => {
+  const app = makeApp();
+  app.checkDrafts = [{kind: "file_nonempty", target: "notes.md"},
+    {kind: "table_data", target: "a.csv", columns: "id，total", minRows: 2, uniqueBy: " id "}];
+  assert.deepEqual(JSON.parse(JSON.stringify(app.buildAcceptanceChecks())), [
+    {kind: "file_nonempty", path: "notes.md"},
+    {kind: "table_data", path: "a.csv", columns: ["id","total"], min_rows: 2, unique_by: "id"},
+  ]);
+  app.checkDrafts[1].minRows = 0;
+  assert.throws(() => app.buildAcceptanceChecks(), /行数/);
+});
+
+test("streamed metrics are attached to the active message, failed retrieval hides stale chunks", () => {
+  const app = makeApp();
+  app.messages = [{text: "ok"}];
+  app.consumeSseEvent('data: {"type":"metrics","metrics":{"replayed":2}}', 0);
+  assert.equal(app.messages[0].metrics.replayed, 2);
+  assert.equal(app.sourceChunks({ragTrace:{retrieval_mode:"failed", initial_retrieved_chunks:[{}]}}).length, 0);
+});
+
 test("only the selected run can populate the task detail", async () => {
   let release;
   const pending = new Promise(resolve => { release = resolve; });

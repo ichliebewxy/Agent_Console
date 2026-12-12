@@ -89,7 +89,7 @@ def workspace_directory(user_id: str, session_id: str, *, create: bool = True) -
 def resolve_workspace_path(path: str, root: Path | None = None) -> Path:
     workspace = (root or active_workspace_dir()).resolve()
     target = (workspace / path).resolve()
-    if current_permission_mode() == "restricted" and not target.is_relative_to(workspace):
+    if current_permission_mode() != "relaxed" and not target.is_relative_to(workspace):
         raise ValueError("Path escapes the current session workspace.")
     return target
 

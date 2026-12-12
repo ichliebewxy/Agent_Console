@@ -7,16 +7,22 @@ import json
 import os
 from contextlib import contextmanager
 from typing import Any
+from uuid import uuid4
 
 os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
 
+from langgraph.checkpoint.base import copy_checkpoint, create_checkpoint
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
-
-from settings import PLAN_EXECUTE_MAX_STEPS, PROJECT_ROOT, WORKFLOW_CHECKPOINT_PATH, WORKFLOW_MAX_RETRIES
+from settings import (
+    PLAN_EXECUTE_MAX_STEPS,
+    PROJECT_ROOT,
+    WORKFLOW_CHECKPOINT_PATH,
+    WORKFLOW_MAX_RETRIES,
+)
 from workflow_graph import build_workflow_graph, recovery_actions
 from workflow_state import public_workflow_state, utc_now
-from workspace_transaction import restore_step_version
+from workspace_transaction import discard_unpublished_fork, fork_workspace, publish_fork
 
 _SAVER_CONTEXT = None
 _CHECKPOINTER = None
@@ -112,6 +118,9 @@ async def register_run(state: dict) -> None:
             "updated_at": state.get("updated_at") or utc_now(),
             "created_at": previous.get("created_at") or state.get("created_at") or utc_now(),
         }
+        if state.get("parent_run_id"):
+            index[run_id]["parent_run_id"] = state["parent_run_id"]
+            index[run_id]["fork_checkpoint_id"] = state["fork_checkpoint_id"]
         if state.get("checkpoint_id"):
             index[run_id]["checkpoint_id"] = state["checkpoint_id"]
         await asyncio.to_thread(_write_run_index, index)
@@ -226,6 +235,13 @@ async def resume_run(run_id: str, payload: dict) -> dict:
     if not snapshot.next or snapshot.values.get("run_status") in {"completed", "failed"}:
         raise ValueError("该工作流已经结束，无法继续恢复。")
     action = payload.get("action", "retry")
+    if (
+        has_interrupt
+        and (snapshot.values.get("last_error") or {}).get("unknown_effect")
+        and action != "abort"
+        and (payload.get("action") != "retry" or not payload.get("checkpoint_id"))
+    ):
+        raise ValueError("外部操作结果未知，请核对后使用当前检查点确认重试或终止。")
     if has_interrupt and action not in recovery_actions(snapshot.values):
         raise ValueError("本步骤包含必需的验收条件，请重做或终止。")
     with executing_run(run_id):
@@ -245,22 +261,25 @@ async def resume_run(run_id: str, payload: dict) -> dict:
     return state
 
 
-def _state_patch(values: dict) -> dict:
-    allowed = {
-        "objective",
-        "steps",
-        "step_order",
-        "current_step_id",
-        "last_committed_step_id",
-        "attempts",
-        "results",
-        "last_error",
-        "run_status",
-        "workspace_snapshot_id",
-        "effect_receipts",
-        "final_response",
-    }
-    return {key: value for key, value in values.items() if key in allowed}
+def _state_patch(source: dict, patch: dict) -> dict:
+    # Allow editing the task, never the server's evidence of a committed write.
+    updates = {key: patch[key] for key in ("objective", "final_response") if key in patch}
+    if any(not isinstance(value, str) for value in updates.values()):
+        raise ValueError("目标和回复必须为文本。")
+    if "steps" in patch:
+        if not isinstance(patch["steps"], dict):
+            raise ValueError("步骤更新需要按步骤 ID 提交。")
+        steps = dict(source.get("steps") or {})
+        for step_id, change in patch["steps"].items():
+            if not isinstance(change, dict) or step_id not in steps:
+                raise ValueError("无效的步骤更新。")
+            edits = {key: change[key] for key in ("title", "detail") if key in change}
+            if any(not isinstance(value, str) for value in edits.values()):
+                raise ValueError("步骤标题与详情必须为文本。")
+            if steps[step_id]["status"] != "done":
+                steps[step_id] = {**steps[step_id], **edits}
+        updates["steps"] = steps
+    return updates
 
 
 async def fork_run(
@@ -270,47 +289,58 @@ async def fork_run(
     *,
     continue_run: bool = False,
 ) -> dict:
+    """Create an independent thread without rewriting the source's state or files."""
     workflow = get_workflow()
-    source_config = workflow_config(run_id, checkpoint_id)
-    source = await workflow.aget_state(source_config)
-    if not source.values:
+    saver = get_checkpointer()
+    config = workflow_config(run_id, checkpoint_id)
+    source = await workflow.aget_state(config)
+    saved = await saver.aget_tuple(config)
+    if not checkpoint_id or not saved or source.values.get("run_id") != run_id:
         raise KeyError(checkpoint_id)
-    values = dict(source.values)
-    last_step = values.get("last_committed_step_id")
-    snapshot_step = values.get("current_step_id")
-    if last_step:
-        await asyncio.to_thread(
-            restore_step_version,
-            values["user_id"],
-            values["session_id"],
-            run_id,
-            last_step,
-            committed=True,
-        )
-    elif snapshot_step:
-        await asyncio.to_thread(
-            restore_step_version,
-            values["user_id"],
-            values["session_id"],
-            run_id,
-            snapshot_step,
-            committed=False,
-        )
-    source_has_next = bool(source.next)
-    update = {
-        "last_error": None,
-        "run_status": "running" if source_has_next else values.get("run_status", "completed"),
-        **_state_patch(patch or {}),
+    edits = _state_patch(source.values, patch or {})
+    latest = await workflow.aget_state(workflow_config(run_id))
+    if (latest.values.get("last_error") or {}).get("unknown_effect"):
+        raise ValueError("外部操作结果未知，请先核对当前运行，再进行分叉。")
+    child = str(uuid4())
+    workspace = await asyncio.to_thread(
+        fork_workspace, source.values, latest.values, child, source.next
+    )
+    # Keep the graph's precise next-node channels, but no pending writes from
+    # the old thread. They belong to the execution *after* this checkpoint.
+    step = saved.metadata["step"]
+    checkpoint = create_checkpoint(copy_checkpoint(saved.checkpoint), None, step)
+    now = utc_now()
+    fields = {
+        **edits, **workspace, "run_id": child, "parent_run_id": run_id,
+        "fork_checkpoint_id": checkpoint_id, "created_at": now, "updated_at": now,
+        "metrics": {},
     }
-    source_config = dict(source.config or {})
-    configurable = dict(source_config.get("configurable") or {})
-    configurable.setdefault("thread_id", run_id)
-    configurable.setdefault("checkpoint_ns", "")
-    source_config["configurable"] = configurable
-    fork_config = await workflow.aupdate_state(source_config, update)
-    if continue_run and source_has_next:
-        with executing_run(run_id):
-            await workflow.ainvoke(None, fork_config, durability="sync")
-    state = await get_run_state(run_id)
+    checkpoint["channel_values"].update(fields)
+    versions = checkpoint["channel_versions"]
+    for key in fields:
+        versions.setdefault(key, versions["run_id"])
+    child_config = workflow_config(child)
+    prepared = {**source.values, **fields, "checkpoint_id": checkpoint["id"]}
+    try:
+        await saver.aput(
+            child_config, checkpoint, {"source": "fork", "step": step, "parents": {}}, versions
+        )
+        await register_run(prepared)
+        await asyncio.to_thread(publish_fork, prepared)
+    except Exception:
+        async with _RUN_INDEX_LOCK:
+            index = await asyncio.to_thread(_read_run_index)
+            if child in index:
+                del index[child]
+                await asyncio.to_thread(_write_run_index, index)
+        await saver.adelete_thread(child)
+        await asyncio.to_thread(discard_unpublished_fork, prepared["user_id"], prepared["session_id"], child)
+        raise
+    # Recreate a recovery interrupt in the new thread so that a future resume
+    # accepts a human decision, even for a fork left paused by the caller.
+    if source.next and (continue_run or "recovery_gate" in source.next):
+        with executing_run(child):
+            await workflow.ainvoke(None, child_config, durability="sync")
+    state = await get_run_state(child)
     await register_run(state)
     return state

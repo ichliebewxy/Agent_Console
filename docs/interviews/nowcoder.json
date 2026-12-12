@@ -1,0 +1,1264 @@
+[
+  {
+    "date": "2026-12-12",
+    "published_at": "2026-12-12 00:21",
+    "edited_at": "2026-12-12 00:24",
+    "interview_dates": [
+      "2026-12-01",
+      "2026-12-03"
+    ],
+    "label": "蔚森智能｜AI 应用两轮",
+    "source_type": "复盘",
+    "author_group": "T",
+    "url": "https://www.nowcoder.com/feed/main/detail/9885ed76dc5f46b0aee12f98cb2ea8aa?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "失败与恢复",
+      "评测与回归",
+      "后端与交付"
+    ],
+    "focus": "如何证明接过真实数据，任务循环得不到结果时怎么停，错误结果能否交付？",
+    "demo": "模拟反复调用和违反约束的结果，检查停止原因、失败状态及产物是否可见。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-11",
+    "published_at": "2026-12-11 18:47",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "人马文化｜AI 开发转正实习一面",
+    "source_type": "复盘",
+    "author_group": "U",
+    "url": "https://www.nowcoder.com/feed/main/detail/bf0ffd919e684f93aa736dc7bc7d6e31",
+    "tags": [
+      "后端与交付",
+      "失败与恢复"
+    ],
+    "focus": "怎样保证 Agent 输出符合 JSON 结构，如何排查已上线服务的问题？",
+    "demo": "让执行器分别返回非 JSON、漏字段和错类型，说明哪一层校验及如何定位。",
+    "notes": "原文 12-10 也可能指沟通日期。"
+  },
+  {
+    "date": "2026-12-11",
+    "published_at": "2026-12-11 16:04",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-12-09"
+    ],
+    "label": "北京新质数数据｜FDE 实习",
+    "source_type": "复盘",
+    "author_group": "O",
+    "url": "https://www.nowcoder.com/feed/main/detail/68f9aca0e9054b44956f26e20d868bce?sourceSSR=%E5%85%B6%E4%BB%96",
+    "tags": [
+      "规划与协作",
+      "检索与证据",
+      "记忆与上下文",
+      "失败与恢复"
+    ],
+    "focus": "节点之间传输的 JSON 无效时如何处理，多次摘要丢信息怎么办，怎样介绍 RAG 实现？",
+    "demo": "准备一次格式不合法的模型输出和一次多轮压缩后保留关键条件的回归。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-11",
+    "published_at": "2026-12-11 13:04",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "腾讯｜算法岗一二面及 HR 面",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/da2cfd972143420ab04189e4a0e51159",
+    "tags": [
+      "评测与回归",
+      "失败与恢复",
+      "隔离与权限"
+    ],
+    "focus": "允许 Agent 改哪些配置，提案无效如何回滚，消融实验怎样控制样本组成？",
+    "demo": "固定任务分层和模型配置，只改变一项策略，保留基线与可恢复版本。",
+    "notes": "同日另一账号发布相同题单，仅计较早一篇。"
+  },
+  {
+    "date": "2026-12-11",
+    "published_at": "2026-12-11 10:41",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-12-07"
+    ],
+    "label": "回响科技｜后端一面",
+    "source_type": "复盘",
+    "author_group": "Z",
+    "url": "https://www.nowcoder.com/discuss/960851626812600320",
+    "tags": [
+      "隔离与权限",
+      "后端与交付"
+    ],
+    "focus": "AI 编码前如何约束行为，团队规范 Skill 和事后审查各承担哪些职责？",
+    "demo": "展示一项技能说明和一处服务端准入检查，尝试跳过提示后检查服务端是否仍然拦截。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-11",
+    "published_at": "2026-12-11 10:39",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-12-09"
+    ],
+    "label": "埃迪希｜后端二面",
+    "source_type": "复盘",
+    "author_group": "Z",
+    "url": "https://www.nowcoder.com/discuss/960851051337314304?sourceSSR=post",
+    "tags": [
+      "评测与回归",
+      "性能与成本"
+    ],
+    "focus": "如何用实际运行说明 Agent 框架的优势，横向比较性价比时依据哪些指标？",
+    "demo": "在相同验收条件下比较两种执行策略，报告成功数、每次成功的已知费用与未上报用量的次数。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-10",
+    "published_at": "2026-12-10 20:25",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "小红书｜社区互动 PE 全栈实习",
+    "source_type": "复盘",
+    "author_group": "V",
+    "url": "https://www.nowcoder.com/feed/main/detail/e487c15772684c56b2debec8cd2f33c8",
+    "tags": [
+      "规划与协作",
+      "失败与恢复",
+      "工具与协议",
+      "记忆与上下文",
+      "评测与回归",
+      "性能与成本"
+    ],
+    "focus": "长程任务与多 Agent 有何区别，故障由谁判断，工具调用准确率的基线和优化过程是什么？",
+    "demo": "对同一组任务先跑基线再改工具描述，分别报告选对工具、参数合法及最终交付的比例。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-10",
+    "published_at": "2026-12-10 19:18",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "虾皮｜数据基础设施后端",
+    "source_type": "复盘",
+    "author_group": "V",
+    "url": "https://www.nowcoder.com/feed/main/detail/9e98c0ee3dfd40a5b6bddd38421d4327",
+    "tags": [
+      "记忆与上下文",
+      "规划与协作",
+      "评测与回归"
+    ],
+    "focus": "不同执行器都有记忆，平台还应存什么，如何按任务隔离，自动评测如何推动修改？",
+    "demo": "用相同输入切换会话和项目，展示记忆命中、错用的反例及回归结果。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-10",
+    "published_at": "2026-12-10 17:06",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "未具名公司｜AI 应用一面·工具与纠错",
+    "source_type": "题单",
+    "author_group": "R",
+    "url": "https://www.nowcoder.com/feed/main/detail/8e1b513f99054bebbdcfdb4cefd5991c?sourceSSR=%E5%85%B6%E4%BB%96",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "失败与恢复",
+      "记忆与上下文",
+      "检索与证据"
+    ],
+    "focus": "知识库如何更新，模型如何选工具，工具返回后还有哪些失败，何时改用流程编排？",
+    "demo": "对比旧版和新版文档，注入工具成功后写回失败的例子。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-10",
+    "published_at": "2026-12-10 12:25",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "眼镜厂｜后端与实时交互",
+    "source_type": "题单",
+    "author_group": "W",
+    "url": "https://www.nowcoder.com/discuss/960515503464652800",
+    "tags": [
+      "后端与交付",
+      "失败与恢复"
+    ],
+    "focus": "Agent 语音和普通事件流怎样选传输协议，双端分连不同实例时如何共享会话和进度？",
+    "demo": "展示 SSE 中断后的状态查询路径，说明单进程锁对多实例同步的限制。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-10",
+    "published_at": "2026-12-10 11:22",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "小红书｜跨境电商 AI 全栈",
+    "source_type": "复盘",
+    "author_group": "X",
+    "url": "https://www.nowcoder.com/feed/main/detail/0aa496b4322f4cde8eba5a986f9b97c9",
+    "tags": [
+      "后端与交付",
+      "失败与恢复"
+    ],
+    "focus": "为什么选择这个 Agent 框架，哪些模块由自己设计，分布式调用怎样避免重复执行？",
+    "demo": "拿一处亲手修复的重放错误，画出框架和项目自有的状态、回执与测试边界。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-10",
+    "published_at": "2026-12-10 09:39",
+    "edited_at": "2026-12-10 09:42",
+    "interview_dates": [
+      "2026-12-09"
+    ],
+    "label": "B-up｜多模态 Agent 实习一面",
+    "source_type": "复盘",
+    "author_group": "AA",
+    "url": "https://www.nowcoder.com/feed/main/detail/92181e7f3e35406a90809e52ea8b3004?sourceSSR=post",
+    "tags": [
+      "工具与协议",
+      "失败与恢复",
+      "规划与协作",
+      "性能与成本",
+      "检索与证据"
+    ],
+    "focus": "如何阻止依赖未就绪时执行，重试如何避免重复计费，异构资料怎样入库？",
+    "demo": "设计含依赖和失败重试的通用任务，记录实际写入次数与调用成本，区分顺序执行和并行能力。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-09",
+    "published_at": "2026-12-09 19:31",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "未具名公司｜AI 应用一面·记忆与检索",
+    "source_type": "题单",
+    "author_group": "R",
+    "url": "https://www.nowcoder.com/feed/main/detail/b9c48e5ae5054493a2cf0dc5bebc65f1?sourceSSR=%E5%85%B6%E4%BB%96",
+    "tags": [
+      "规划与协作",
+      "检索与证据",
+      "记忆与上下文",
+      "工具与协议",
+      "性能与成本",
+      "评测与回归"
+    ],
+    "focus": "何时退出循环，怎样检查摘要漏项，怎样区分模型、检索和工具延迟？",
+    "demo": "准备含多个约束的长会话回放，分开报告各阶段耗时和成功率。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-08",
+    "published_at": "2026-12-08 21:23",
+    "edited_at": "2026-12-08 22:54",
+    "interview_dates": [
+      "2026-12-08"
+    ],
+    "label": "哔哩哔哩｜数据平台部一面",
+    "source_type": "复盘",
+    "author_group": "Y",
+    "url": "https://www.nowcoder.com/feed/main/detail/74770f9698074de8a4e806910d9ddcc0",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "失败与恢复",
+      "隔离与权限",
+      "后端与交付"
+    ],
+    "focus": "追加需求并发到达会重复建任务吗，如何阻止过期结果交付，执行环境怎样隔离？",
+    "demo": "并发提交两个版本，延迟旧版本完成，核对可见版本及对应文件，解释工作区和沙箱的差异。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-06",
+    "published_at": "2026-12-06 18:33",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "腾讯 TEG｜Agent 开发",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/bd069489487a41e7a43191a0faba6c90?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "评测与回归"
+    ],
+    "focus": "如何评估评分细则的稳定性，怎样减少投机得分，自建循环与现成框架有何取舍？",
+    "demo": "保留一条格式正确但交付错误的样例，比较模型判分与服务端断言。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-06",
+    "published_at": "2026-12-06 08:50",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-12-01",
+      "2026-12-02"
+    ],
+    "label": "快手｜测试开发一二面",
+    "source_type": "复盘",
+    "author_group": "N",
+    "url": "https://www.nowcoder.com/feed/main/detail/b6173ec419ba488aaeee2875ac5d1cd1?sourceSSR=enterprise",
+    "tags": [
+      "规划与协作",
+      "失败与恢复",
+      "评测与回归",
+      "性能与成本"
+    ],
+    "focus": "如何定义恢复结束，标识和内容指纹如何配合，验收器能否发现漏项及无依据内容？",
+    "demo": "在重试、超时、漏字段和缺证据四种输入上检查行为与验收，展示原始分母。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-05",
+    "published_at": "2026-12-05 12:36",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "蚂蚁｜Agent 一面·上下文与工具",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/f8e19f0ec3aa4143a6bcf2ced44a3ae2?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "检索与证据",
+      "记忆与上下文",
+      "失败与恢复",
+      "性能与成本"
+    ],
+    "focus": "模型输出夹杂说明怎么办，工具描述和参数结构如何影响选择，何时查记忆或知识库？",
+    "demo": "注入格式错误与超长输入，同时验证工具选择、结构校验和上下文截断。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-04",
+    "published_at": "2026-12-04 14:17",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "未具名公司｜AI Agent 后端开发实习",
+    "source_type": "题单",
+    "author_group": "AC",
+    "url": "https://www.nowcoder.com/feed/main/detail/2e3b4cdae3f744bd8d8f789968a4a889?sourceSSR=post",
+    "tags": [
+      "工具与协议",
+      "隔离与权限",
+      "后端与交付"
+    ],
+    "focus": "MCP 如何加载，如何避免相似技能冲突，并发写文件和不可信内容有什么风险？",
+    "demo": "对两个近似技能检查选择结果，再核对可用工具范围及并发写的最终文件。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-04",
+    "published_at": "2026-12-04 12:08",
+    "edited_at": "2026-12-08 16:41",
+    "interview_dates": [
+      "2026-12-04",
+      "2026-12-08"
+    ],
+    "label": "万兴科技｜AI 应用实习一二面",
+    "source_type": "复盘",
+    "author_group": "AA",
+    "url": "https://www.nowcoder.com/feed/main/detail/8740a3d8bf8644b7991b87dd7035e23f?sourceSSR=post",
+    "tags": [
+      "检索与证据",
+      "记忆与上下文",
+      "性能与成本",
+      "失败与恢复"
+    ],
+    "focus": "三级记忆值得付出缓存成本吗，检索怎样优化，错误重试如何追踪？",
+    "demo": "对同一长任务记录上下文长度、检索命中和重试次数，说明每次保留信息的理由。",
+    "notes": "编辑后补充二面。"
+  },
+  {
+    "date": "2026-12-04",
+    "published_at": "2026-12-04 10:04",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "小红书｜Agent 二面",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/37a6706cba234b39a5725d5f7a1cc61b",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文"
+    ],
+    "focus": "多条记忆冲突时如何筛选，何时写入，生成后的文件信息如何保留在对话中？",
+    "demo": "对照旧记忆、新请求与已提交文件的实际版本。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-03",
+    "published_at": "2026-12-03 16:30",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "FunPlus｜AI Agent 开发一面",
+    "source_type": "题单",
+    "author_group": "D",
+    "url": "https://www.nowcoder.com/discuss/958040388311224320",
+    "tags": [
+      "检索与证据",
+      "工具与协议",
+      "失败与恢复",
+      "评测与回归",
+      "隔离与权限",
+      "规划与协作",
+      "记忆与上下文"
+    ],
+    "focus": "召回不准怎么排查，如何校验外部工具参数、流程选择和最终产物？",
+    "demo": "分开验证检索、工具参数与发布文件，说明执行权限由哪一层控制。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-02",
+    "published_at": "2026-12-02 17:53",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-12-02"
+    ],
+    "label": "北京晒响科技｜开发实习",
+    "source_type": "复盘",
+    "author_group": "O",
+    "url": "https://www.nowcoder.com/feed/main/detail/2e561c5ee2a84f9388875eee8aa4dc6f",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文"
+    ],
+    "focus": "如何说明主 Agent 和多个子 Agent 的组织方式、会话归属与上下文传递？",
+    "demo": "用实际工具清单和一次委派解释子 Agent 看见哪些信息，不夸大并行协作规模。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-02",
+    "published_at": "2026-12-02 17:25",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-12-02"
+    ],
+    "label": "字节｜AI 应用开发一面",
+    "source_type": "复盘",
+    "author_group": "P",
+    "url": "https://www.nowcoder.com/feed/main/detail/69d8aa465048412e9d16d2765aecbcba",
+    "tags": [
+      "工具与协议",
+      "评测与回归",
+      "性能与成本",
+      "后端与交付"
+    ],
+    "focus": "实际写过哪些技能，如何说明 token 开销并验证代码交付符合要求？",
+    "demo": "并列展示技能目录字符数和模型实际 token 记录，不将两者等同。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-01",
+    "published_at": "2026-12-01 20:33",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "南威软件、兜乐科技｜实习复盘",
+    "source_type": "复盘",
+    "author_group": "Q",
+    "url": "https://www.nowcoder.com/feed/main/detail/d91f417fcc5d4e73973cccf0be1af11c?sourceSSR=post",
+    "tags": [
+      "评测与回归",
+      "后端与交付"
+    ],
+    "focus": "怎样检验辅助生成代码的质量，怎样说明内容生成 Agent 真实落地程度？",
+    "demo": "把可运行的测试、明确的失败样本与未验证场景分开。",
+    "notes": "同一篇中复盘两家公司，按一篇计。"
+  },
+  {
+    "date": "2026-12-01",
+    "published_at": "2026-12-01 18:26",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "腾讯 WXG｜Agent 开发一面",
+    "source_type": "复盘",
+    "author_group": "L",
+    "url": "https://www.nowcoder.com/feed/main/detail/41d30b472f9047d19092caafc3016e3c?sourceSSR=enterprise",
+    "tags": [
+      "后端与交付",
+      "失败与恢复"
+    ],
+    "focus": "能否当场运行项目并说明部署、模块取舍和消息重复处理边界？",
+    "demo": "准备可一键复跑的本地演示，区分本地回执复用和下游写入保证。",
+    "notes": null
+  },
+  {
+    "date": "2026-12-01",
+    "published_at": "2026-12-01 15:01",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "度小满｜Agent 应用研发一二三面",
+    "source_type": "复盘",
+    "author_group": "M",
+    "url": "https://www.nowcoder.com/discuss/957293317790629888?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "失败与恢复",
+      "后端与交付"
+    ],
+    "focus": "Agent 循环有哪些阶段，自动提交会怎样重复，SSE 如何工作？",
+    "demo": "在工具成功后注入超时，并插入一次读取，比较两种路径的写入计数。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-30",
+    "published_at": "2026-11-30 18:14",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-11-23"
+    ],
+    "label": "字节抖音｜Agent 实习",
+    "source_type": "复盘",
+    "author_group": "AI",
+    "url": "https://www.nowcoder.com/feed/main/detail/b35b738e72b544afa0ab6053aeac4a70",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "失败与恢复",
+      "评测与回归"
+    ],
+    "focus": "软约束和硬约束怎样落地，如何区分模型与工具报错，为什么按需加载技能参考资料？",
+    "demo": "固定工具返回值，分别演示模型异常、参数错误和成功回执，核对技能加载前后的上下文。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-30",
+    "published_at": "2026-11-30 17:43",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-11-30"
+    ],
+    "label": "北京英华汇科技｜全栈实习",
+    "source_type": "复盘",
+    "author_group": "O",
+    "url": "https://www.nowcoder.com/feed/main/detail/1689a6a984524e7b9ed72ba167345e62?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "失败与恢复",
+      "检索与证据",
+      "后端与交付"
+    ],
+    "focus": "什么情况应暂停交由人处理，多人并发接管如何分配，混合检索怎样融合？",
+    "demo": "演示流程转入人工确认，区分已有暂停机制与多人任务派发，再给出两路召回结果。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-29",
+    "published_at": "2026-11-29 15:25",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "盒子科技｜AI 应用开发",
+    "source_type": "题单",
+    "author_group": "D",
+    "url": "https://www.nowcoder.com/discuss/956574481277779968?sourceSSR=dynamic",
+    "tags": [
+      "工具与协议",
+      "后端与交付",
+      "检索与证据"
+    ],
+    "focus": "MCP 与 Function Calling 如何分工，怎么选择向量模型和处理下游并发限制？",
+    "demo": "画一条从发现、绑定、校验到执行的工具调用链，单列查询嵌入与检索耗时。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-29",
+    "published_at": "2026-11-29 11:46",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "腾讯｜大模型算法一二面",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/c46b16d3177a446fa0b04e19dfc2eb6c",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文",
+      "检索与证据"
+    ],
+    "focus": "规划、反思和直接行动的取舍是什么，压缩丢信息怎么办，嵌入与重排各解决什么？",
+    "demo": "分开跑直接执行、工作流和检索消融，保留失败样本。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-28",
+    "published_at": "2026-11-28 21:37",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "网易｜全栈开发一面",
+    "source_type": "题单",
+    "author_group": "D",
+    "url": "https://www.nowcoder.com/discuss/956305816615690240",
+    "tags": [
+      "隔离与权限",
+      "后端与交付"
+    ],
+    "focus": "流式生成为何选 SSE，功能权限和数据范围如何分别校验？",
+    "demo": "演示客户端断开、重新加载和会话资源范围，标明单机权限边界。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-27",
+    "published_at": "2026-11-27 21:22",
+    "edited_at": "2026-11-27 21:23",
+    "interview_dates": [],
+    "label": "字节｜Agent 一面",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/15088f2c0fd545b9bc37bd9becf58c90?sourceSSR=users",
+    "tags": [
+      "工具与协议",
+      "评测与回归",
+      "记忆与上下文",
+      "检索与证据",
+      "性能与成本",
+      "后端与交付"
+    ],
+    "focus": "长工具任务如何返回进度，历史记忆与当前指令冲突怎么处理，何时用父子块？",
+    "demo": "准备记忆冲突样例、父子块证据链和一次真实工具轨迹。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-26",
+    "published_at": "2026-11-26 23:04",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "字节飞书｜一面",
+    "source_type": "复盘",
+    "author_group": "AD",
+    "url": "https://www.nowcoder.com/feed/main/detail/aa8cc4a7185b48d49ba092932aaa782a?sourceSSR=post",
+    "tags": [
+      "工具与协议",
+      "记忆与上下文",
+      "性能与成本",
+      "后端与交付"
+    ],
+    "focus": "会话、任务和工具调用如何关联，请求变多怎样定位瓶颈，怎样避免把中间状态当答案？",
+    "demo": "用一次运行串起事件标识、工具耗时和最终消息，模拟中途断开并重新加载。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-26",
+    "published_at": "2026-11-26 20:51",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "字节｜Agent 开发一面",
+    "source_type": "题单",
+    "author_group": "AE",
+    "url": "https://www.nowcoder.com/feed/main/detail/969f6111a30e477ca30e1823b1a399e7?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "失败与恢复",
+      "记忆与上下文",
+      "性能与成本",
+      "评测与回归",
+      "检索与证据",
+      "后端与交付"
+    ],
+    "focus": "任务在哪个阶段还能取消，如何证明耗时优化有效，怎样公平比较两种执行策略？",
+    "demo": "分别在模型响应前、工具执行后触发停止，检查回执和状态，再报告同一任务集的成功数和耗时。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-26",
+    "published_at": "2026-11-26 11:58",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "面壁智能｜模型评测实习二面",
+    "source_type": "复盘",
+    "author_group": "AJ",
+    "url": "https://www.nowcoder.com/feed/main/detail/1cee5bf1915d42f091054916b4022650",
+    "tags": [
+      "评测与回归",
+      "规划与协作"
+    ],
+    "focus": "怎样验证输出信息是否正确，重组 Agent 架构后是否与其他系统对照？",
+    "demo": "对同一输入采用相同验收规则，保留失败样本并标注框架和模型配置。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-26",
+    "published_at": "2026-11-26 11:17",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "评测服务公司｜测试岗",
+    "source_type": "复盘",
+    "author_group": "I",
+    "url": "https://www.nowcoder.com/discuss/955424955120812032?sourceSSR=home",
+    "tags": [
+      "评测与回归",
+      "工具与协议",
+      "隔离与权限"
+    ],
+    "focus": "怎样选评测维度、验证工具调用、隔离执行环境并组织供判断器使用的证据？",
+    "demo": "用只读测试输入和结构化结果展示哪些字段可判分、哪些需要人工确认。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-25",
+    "published_at": "2026-11-25 22:53",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "阿里｜AI 应用二面",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/531e51eb636e43c68aa4aa1c59b36265?sourceSSR=users",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文",
+      "后端与交付"
+    ],
+    "focus": "多 Agent 如何通信，动态流程如何替换固定流程，长期记忆如何抽取及淘汰？",
+    "demo": "用同一任务解释直答、委派、工作流的选择，并追踪记忆来源。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-24",
+    "published_at": "2026-11-24 17:45",
+    "edited_at": "2026-11-24 18:59",
+    "interview_dates": [],
+    "label": "多益｜AI 应用开发一面",
+    "source_type": "复盘",
+    "author_group": "J",
+    "url": "https://www.nowcoder.com/discuss/954797826817458176?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文",
+      "检索与证据",
+      "失败与恢复",
+      "工具与协议"
+    ],
+    "focus": "如何拆任务、隔离子任务上下文并处理失败，CLI 与 MCP 有何区别？",
+    "demo": "让单个工具失败后恢复，核查已完成的准备步骤是否重跑。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-22",
+    "published_at": "2026-11-22 23:31",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "小红书｜社区工程 Agent 一面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/ffa23b02ce2048c4a8db2cb2e3fd28ce?sourceSSR=subject",
+    "tags": [
+      "规划与协作",
+      "评测与回归",
+      "性能与成本",
+      "后端与交付"
+    ],
+    "focus": "规则与模型结果冲突如何处理，评测集规模如何确定，如何理解尾延迟？",
+    "demo": "同时看独立判分、样本数量、分组通过率和 P95。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-22",
+    "published_at": "2026-11-22 23:31",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "TikTok TNS｜大模型算法实习",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/5cb6d44dc1f643779d651ffe614f2d16?sourceSSR=post",
+    "tags": [
+      "评测与回归"
+    ],
+    "focus": "标注 Agent 如何优化提示，样本和评测真值从哪里得到，如何定义难样本？",
+    "demo": "给评测集补充来源、人工核对方法和困难样本分层，留出独立检查集。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-22",
+    "published_at": "2026-11-22 00:24",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "未具名公司｜Agent Harness 算法二面",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/a21e7f5fd44d4b328ec48f6a613cd397",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "检索与证据",
+      "评测与回归",
+      "记忆与上下文",
+      "失败与恢复",
+      "性能与成本",
+      "隔离与权限"
+    ],
+    "focus": "重复调用何时应停，用户驳回如何续跑，检查点存什么，任务成功率和成本如何埋点？",
+    "demo": "对同一任务注入循环、拒绝、重启三种状态，核对轨迹、检查点和最终判分。",
+    "notes": "后续题库整理版标为 DeepSeek，原帖未明示公司。"
+  },
+  {
+    "date": "2026-11-21",
+    "published_at": "2026-11-21 23:22",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "蚂蚁｜Agent 应用一面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/94b9da3ece204c8396942853fd5b9a33?sourceSSR=users",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "性能与成本"
+    ],
+    "focus": "怎样取舍固定节点与模型决策，如何发现选错工具、参数填错或漏调？",
+    "demo": "对同一输入比较可用工具集、实际轨迹、必需动作覆盖和总耗时。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-21",
+    "published_at": "2026-11-21 22:36",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "华为｜AI 应用三面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/6003e1c10fc14b82a8c4a759983784d2",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文"
+    ],
+    "focus": "结构化结果如何由代码和模型分工产生，单次处理多少上下文，个人负责哪部分？",
+    "demo": "把模型生成、工具读取、结果校验及上下文长度分别展示。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-21",
+    "published_at": "2026-11-21 16:38",
+    "edited_at": "2026-12-01 14:57",
+    "interview_dates": [
+      "2026-11-20"
+    ],
+    "label": "华为｜AI 应用多轮",
+    "source_type": "复盘",
+    "author_group": "K",
+    "url": "https://www.nowcoder.com/feed/main/detail/a7dc754c8dda42c6baba7b9d30b4c38c",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文",
+      "检索与证据"
+    ],
+    "focus": "LangChain 与 LangGraph 如何分工，记忆如何组织，RAG 如何减少无证据回答？",
+    "demo": "结合一条有引用的答复和一次无命中的反例解释选择。",
+    "notes": "日期来自标题，未对每轮分别标注。"
+  },
+  {
+    "date": "2026-11-21",
+    "published_at": "2026-11-21 11:15",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "字节｜大模型三面",
+    "source_type": "题单",
+    "author_group": "B",
+    "url": "https://www.nowcoder.com/feed/main/detail/5b615567138b4c6495fb7b5c8060249b",
+    "tags": [
+      "规划与协作",
+      "失败与恢复",
+      "评测与回归",
+      "记忆与上下文"
+    ],
+    "focus": "为何选多 Agent，任务队列如何去重，窗口阈值由何而来，怎样结合 MRR 和轨迹定位错误？",
+    "demo": "展示同一逻辑写入在重试顺序变化下的结果，以及按首个有效证据排名算分。",
+    "notes": "与 11-30 的字节开发岗题单高度重合，保留较早记录。"
+  },
+  {
+    "date": "2026-11-21",
+    "published_at": "2026-11-21 00:04",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "华为｜AI 应用二面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/7b44dd2283784075b0c060119de05805?sourceSSR=post",
+    "tags": [
+      "规划与协作",
+      "检索与证据",
+      "评测与回归"
+    ],
+    "focus": "多 Agent 之间怎样协调，单步约束如何减少幻觉，如何比较优化前后的错误率？",
+    "demo": "选一个错误案例固定模型输出，比较有无执行前检查时能否进入下一步。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-20",
+    "published_at": "2026-11-20 16:54",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-11-19"
+    ],
+    "label": "通联数据｜项目面",
+    "source_type": "复盘",
+    "author_group": "AF",
+    "url": "https://www.nowcoder.com/feed/main/detail/3c3aa9c2e44f4861a496c04b70cc4c21?sourceSSR=post",
+    "tags": [
+      "检索与证据",
+      "规划与协作"
+    ],
+    "focus": "为什么使用重排，引用能否定位到句子，具体任务用哪种框架实现？",
+    "demo": "构造同文档多段相近内容，验证返回的是支持结论的段落及正确版本。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-20",
+    "published_at": "2026-11-20 10:40",
+    "edited_at": "2026-11-20 10:59",
+    "interview_dates": [
+      "2026-11-16"
+    ],
+    "label": "科大讯飞｜平台项目二面",
+    "source_type": "复盘",
+    "author_group": "F",
+    "url": "https://www.nowcoder.com/feed/main/detail/0d53d7c1b74744ce9446d91a1fe6ddcf?sourceSSR=subject",
+    "tags": [
+      "规划与协作",
+      "记忆与上下文",
+      "失败与恢复",
+      "检索与证据"
+    ],
+    "focus": "为什么选 RAG，工作流如何编排，记忆存哪里，循环出错如何纠正？",
+    "demo": "说明工作流检查点、会话历史和长期记忆的生命周期差异。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-20",
+    "published_at": "2026-11-20 00:15",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "华为｜AI 应用一面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/dc5adbfe1fda4a53a6229acba2fe113e?sourceSSR=dynamic",
+    "tags": [
+      "规划与协作",
+      "检索与证据"
+    ],
+    "focus": "Agent 如何获取实时信息，怎样降低回答中的无根据断言，流程能否固化？",
+    "demo": "演示资料过期、证据为空或服务不可用时的不同处理。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-19",
+    "published_at": "2026-11-19 20:33",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-11-19"
+    ],
+    "label": "字节｜AI 全栈实习一面",
+    "source_type": "复盘",
+    "author_group": "E",
+    "url": "https://www.nowcoder.com/feed/main/detail/406c2c0d878f4e2fb354b63d9a701bb8",
+    "tags": [
+      "评测与回归",
+      "性能与成本"
+    ],
+    "focus": "如何说明 Agent 的实际用量与评测，为什么不将原始长输入直接交给模型？",
+    "demo": "按模型和阶段显示 token 用量，把未知费用与零费用分开。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-19",
+    "published_at": "2026-11-19 15:21",
+    "edited_at": "2026-11-19 15:36",
+    "interview_dates": [
+      "2026-11-17"
+    ],
+    "label": "BOSS 直聘｜数据开发二面",
+    "source_type": "复盘",
+    "author_group": "H",
+    "url": "https://www.nowcoder.com/feed/main/detail/5d94ac1ad32c41e3842dae77cd1e4b54?sourceSSR=%E5%85%B6%E4%BB%96",
+    "tags": [
+      "评测与回归",
+      "隔离与权限",
+      "检索与证据"
+    ],
+    "focus": "如何证明自动化监控有效，如何为文档检索的权限范围设计覆盖充分的测试？",
+    "demo": "按用户、项目、会话组合做可见和不可见的反向测试，标明共享知识库限制。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-19",
+    "published_at": "2026-11-19 15:19",
+    "edited_at": "2026-11-19 15:37",
+    "interview_dates": [
+      "2026-11-16"
+    ],
+    "label": "BOSS 直聘｜数据开发一面",
+    "source_type": "复盘",
+    "author_group": "H",
+    "url": "https://www.nowcoder.com/feed/main/detail/96b5c8bd74e842309e991654c9a9b2de",
+    "tags": [
+      "检索与证据",
+      "评测与回归",
+      "规划与协作"
+    ],
+    "focus": "知识库召回如何验证，如何解释定制现有框架的取舍？",
+    "demo": "跟踪问题、召回的原文、工具选择和最后产物，区分召回与执行错误。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-19",
+    "published_at": "2026-11-19 11:31",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-11-16"
+    ],
+    "label": "科大讯飞｜工具可靠性二面",
+    "source_type": "复盘",
+    "author_group": "C",
+    "url": "https://www.nowcoder.com/feed/main/detail/f42d0f8b3a264cb98bd07e55dc1a9e78?sourceSSR=dynamic",
+    "tags": [
+      "工具与协议",
+      "失败与恢复",
+      "隔离与权限",
+      "性能与成本",
+      "评测与回归",
+      "后端与交付"
+    ],
+    "focus": "有副作用的工具执行中如何取消，确认后的参数如何锁定，如何解释 SSE 断线和 P95 变慢？",
+    "demo": "重放超时写入，对比操作标识、回执、执行版本和延迟分布。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-19",
+    "published_at": "2026-11-19 11:24",
+    "edited_at": null,
+    "interview_dates": [
+      "2026-11-12"
+    ],
+    "label": "科大讯飞｜一面",
+    "source_type": "复盘",
+    "author_group": "C",
+    "url": "https://www.nowcoder.com/feed/main/detail/36f79403b25b4ae8afa08de37625bba5",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "检索与证据",
+      "评测与回归",
+      "记忆与上下文",
+      "失败与恢复"
+    ],
+    "focus": "混合召回的理由是什么，如何分开持久状态与本轮上下文，如何回放历史任务验证工具描述变化？",
+    "demo": "固定测试样本并对比检索结果、调用轨迹与外部判分。",
+    "notes": "面试在窗口前，仅按发帖日收录。"
+  },
+  {
+    "date": "2026-11-18",
+    "published_at": "2026-11-18 02:07",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "快手｜Java 开发实习一二面",
+    "source_type": "复盘",
+    "author_group": "AG",
+    "url": "https://www.nowcoder.com/feed/main/detail/9c0692fce96346bba6cd745917f0943c?sourceSSR=post",
+    "tags": [
+      "工具与协议",
+      "评测与回归",
+      "后端与交付"
+    ],
+    "focus": "现场实现 Agent 工具调用模块，如何独立验收 AI 写的代码和测试？",
+    "demo": "从需求定义正反例，故意移除参数检查，确认独立测试能稳定发现该问题。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-17",
+    "published_at": "2026-11-17 21:55",
+    "edited_at": "2026-11-17 21:56",
+    "interview_dates": [],
+    "label": "绿盟｜AI 研发一二面",
+    "source_type": "复盘",
+    "author_group": "G",
+    "url": "https://www.nowcoder.com/feed/main/detail/02005c06ed934bd293e40eda31517b4b",
+    "tags": [
+      "检索与证据",
+      "后端与交付"
+    ],
+    "focus": "传统 RAG 哪里容易失效，如何改进，流式回答为什么采用 SSE？",
+    "demo": "同时展示检索空命中和服务故障，说明前端如何区分。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-17",
+    "published_at": "2026-11-17 08:59",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "半导体公司｜Agent 记忆面试",
+    "source_type": "复盘",
+    "author_group": "S",
+    "url": "https://www.nowcoder.com/discuss/952128712667901952?sourceSSR=dynamic&weFlow=true",
+    "tags": [
+      "记忆与上下文",
+      "后端与交付",
+      "检索与证据"
+    ],
+    "focus": "压缩何时触发，用户偏好如何抽取和更新，如何说明存储与检索选型的依据？",
+    "demo": "用同一用户的两次冲突偏好说明更新策略，回放摘要、原始记录和召回结果。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-16",
+    "published_at": "2026-11-16 15:25",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "滴滴｜AI 应用与 Java 后端二面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/68dd246542734742bceccc8f771dba3f",
+    "tags": [
+      "规划与协作",
+      "性能与成本",
+      "后端与交付"
+    ],
+    "focus": "模型变强后还有哪些规则不能省，运行耗时如何拆分，怎样把关 AI 生成的改动？",
+    "demo": "分开统计规划、执行、验收时长，展示原有条件在重做后仍然有效。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-16",
+    "published_at": "2026-11-16 02:09",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "滴滴｜AI 应用与 Java 后端一面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/2201dc2f401148b8b314002fc9184f0e?sourceSSR=dynamic",
+    "tags": [
+      "规划与协作",
+      "评测与回归"
+    ],
+    "focus": "输入如何统一，不同来源的规则怎样制定和验证，哪些环节需要 Agent？",
+    "demo": "用表格列缺失或文件为空的样本解释独立验收的价值。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-16",
+    "published_at": "2026-11-16 01:30",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "科大讯飞｜后端与 Agent 二面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/745d905b852a4e6a9a236e533fa62995?sourceSSR=dynamic",
+    "tags": [
+      "规划与协作"
+    ],
+    "focus": "多智能体怎样分工，如何处置缺失输入，更强模型还需要哪些外部机制？",
+    "demo": "展示同一输入的完整路径，说明哪些约束必须由运行时代码执行。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-15",
+    "published_at": "2026-11-15 11:59",
+    "edited_at": "2026-11-27 17:46",
+    "interview_dates": [],
+    "label": "科大讯飞｜后端与 Agent 一面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/e5abd2dc95934bf58177525b5736f290",
+    "tags": [
+      "规划与协作",
+      "工具与协议",
+      "失败与恢复",
+      "隔离与权限",
+      "评测与回归",
+      "性能与成本"
+    ],
+    "focus": "预算受限时如何规划，重启恢复时怎样避免重复操作，如何判断拆分多个 Agent 的收益？",
+    "demo": "比较同一任务开关工作流时的通过率、工具调用次数及重复写入计数。",
+    "notes": "编辑后正文给出的面试时间晚于初发，不推断面试日期。"
+  },
+  {
+    "date": "2026-11-15",
+    "published_at": "2026-11-15 00:11",
+    "edited_at": "2026-11-15 00:19",
+    "interview_dates": [
+      "2026-11-12"
+    ],
+    "label": "无量星图｜AI 应用工程师一面",
+    "source_type": "复盘",
+    "author_group": "AK",
+    "url": "https://www.nowcoder.com/feed/main/detail/89adf7e2f94145b1ac718cb00e8e1121",
+    "tags": [
+      "记忆与上下文",
+      "隔离与权限",
+      "工具与协议"
+    ],
+    "focus": "有限上下文里如何兼顾短期和长期记忆，记忆串用户怎么办，如何调工具继续对话？",
+    "demo": "让两个用户输入冲突的偏好，检查检索范围、工具结果及最终回答。",
+    "notes": "面试在窗口前，仅按发帖日收录。"
+  },
+  {
+    "date": "2026-11-14",
+    "published_at": "2026-11-14 23:04",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "字节｜后端与 Agent 三面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/2f9a0b6dc0d34384b6c7f1719b6ed462",
+    "tags": [
+      "评测与回归",
+      "工具与协议"
+    ],
+    "focus": "如何把效果指标追溯到实际业务，CLI 配合技能与结构化能力各适合什么任务？",
+    "demo": "给出基线、两次运行差异和一条无法自动验收的反例。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-14",
+    "published_at": "2026-11-14 17:14",
+    "edited_at": null,
+    "interview_dates": [],
+    "label": "乐其｜Agent 开发一面",
+    "source_type": "题单",
+    "author_group": "AH",
+    "url": "https://www.nowcoder.com/feed/main/detail/d4d71b2d04844652b1ed6bf27d8d5060?sourceSSR=post",
+    "tags": [
+      "后端与交付"
+    ],
+    "focus": "智能体项目基于什么开源实现，亲自做过哪些修改，具体解决什么问题？",
+    "demo": "用一组相同输入演示修改前后的差别，在代码中标出框架默认行为与自有逻辑。",
+    "notes": null
+  },
+  {
+    "date": "2026-11-14",
+    "published_at": "2026-11-14 17:07",
+    "edited_at": "2026-11-27 17:46",
+    "interview_dates": [],
+    "label": "字节｜后端与 Agent 二面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/41d9a80535a0460bb8967a4ff0d1384b?sourceSSR=subject",
+    "tags": [
+      "工具与协议",
+      "评测与回归",
+      "后端与交付"
+    ],
+    "focus": "参数约束与执行后的规则断言如何配合，任务如何异步持久化和避免重复领取？",
+    "demo": "展示执行前校验、执行后独立验收和重试的状态变化。",
+    "notes": "编辑后正文给出的面试时间晚于初发，不推断面试日期。"
+  },
+  {
+    "date": "2026-11-14",
+    "published_at": "2026-11-14 14:18",
+    "edited_at": "2026-11-27 17:45",
+    "interview_dates": [],
+    "label": "字节｜后端与 Agent 一面",
+    "source_type": "复盘",
+    "author_group": "A",
+    "url": "https://www.nowcoder.com/feed/main/detail/a3a5ae8345fc402c98cb8bf125e0b499?sourceSSR=subject",
+    "tags": [
+      "后端与交付",
+      "记忆与上下文",
+      "失败与恢复"
+    ],
+    "focus": "更大的上下文是否总是有利，消息确认时机与可靠性怎样权衡？",
+    "demo": "对照上下文压缩前后的保留字段，并区分任务已受理、已执行、已发布。",
+    "notes": "编辑后正文给出的面试时间晚于初发，不推断面试日期。"
+  }
+]

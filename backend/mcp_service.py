@@ -142,9 +142,16 @@ def _runtime_tool_name(server_name: str, tool_name: str, used_names: set[str]) -
 
 
 def _wrap_tool(tool, server_name: str, used_names: set[str]):
+    from runtime_context import current_permission_mode
+    from tool_approvals import request_approval
+
     runtime_name = _runtime_tool_name(server_name, tool.name, used_names)
 
     async def wrapped_ainvoke(**kwargs):
+        if current_permission_mode() == "sandbox":
+            return "PERMISSION_DENIED: Docker 隔离会话已禁用外部 MCP 工具。"
+        if denied := await request_approval(runtime_name, kwargs, required=True):
+            return denied
         try:
             result = await tool.ainvoke(kwargs)
             return stringify_tool_result(result)

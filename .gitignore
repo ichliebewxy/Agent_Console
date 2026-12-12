@@ -18,6 +18,7 @@ node_modules/
 volumes/
 
 # Runtime outputs
+evals/agent_live_*.json
 backend/*.log
 extracted_images/
 

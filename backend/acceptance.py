@@ -4,6 +4,7 @@ import asyncio
 import csv
 import io
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
 from artifact_service import DELIVERABLES_DIR, deliverables_root, open_artifact
@@ -51,6 +52,11 @@ def check_label(check: dict) -> str:
     path = f"{DELIVERABLES_DIR}/{check['path']}"
     if check["kind"] == "table_columns":
         return f"{path} · 包含列 {', '.join(check['columns'])}"
+    if check["kind"] == "table_data":
+        key = f" · {check['unique_by']} 唯一" if check.get("unique_by") else ""
+        return f"{path} · 至少 {check.get('min_rows', 1)} 行 · 非空列 {', '.join(check['columns'])}{key}"
+    if check["kind"] == "file_nonempty":
+        return f"{path} · 文件非空"
     return f"{path} · 文件可读取"
 
 
@@ -62,18 +68,56 @@ def check_instructions(checks: list[dict]) -> str:
     )
 
 
-def _table_header(handle, path: Path):
+@contextmanager
+def _table_rows(handle, path: Path):
     if path.suffix.lower() == ".xlsx":
         from openpyxl import load_workbook
 
         workbook = load_workbook(handle, read_only=True, data_only=True)
         try:
-            return next(workbook.worksheets[0].values, ())
+            yield workbook.worksheets[0].values
         finally:
             workbook.close()
+        return
     delimiter = "\t" if path.suffix.lower() == ".tsv" else ","
     with io.TextIOWrapper(handle, encoding="utf-8-sig", newline="") as stream:
-        return next(csv.reader(stream, delimiter=delimiter, strict=True), [])
+        yield csv.reader(stream, delimiter=delimiter, strict=True)
+
+
+def _validate_table(check, rows):
+    def normalize(value):
+        return "" if value is None else str(value).strip()
+
+    names = [normalize(x) for x in next(rows, ())]
+    unique = check.get("unique_by")
+    required = list(dict.fromkeys([*check["columns"], *([unique] if unique else [])]))
+    missing = [name for name in required if name not in names]
+    if missing:
+        return {"passed": False, "detail": f"缺少列 {', '.join(missing)}"}
+    if check["kind"] == "table_columns":
+        return {"passed": True, "detail": "指定列齐全"}
+    if any(names.count(key) != 1 for key in required):
+        return {"passed": False, "detail": "指定列名重复"}
+    positions = {key: names.index(key) for key in required}
+    seen = set()
+    count = 0
+    for index, row in enumerate(rows, 2):
+        if index > 100_001:
+            return {"passed": False, "detail": "超过 100000 行验收上限"}
+        cells = [normalize(x) for x in row]
+        if not any(cells):
+            continue
+        for key, pos in positions.items():
+            if pos >= len(cells) or not cells[pos]:
+                return {"passed": False, "detail": f"第 {index} 行 {key} 为空"}
+        if unique:
+            value = cells[positions[unique]]
+            if value in seen:
+                return {"passed": False, "detail": f"第 {index} 行 {unique} 重复"}
+            seen.add(value)
+        count += 1
+    minimum = check.get("min_rows", 1)
+    return {"passed": count >= minimum, "detail": f"有效数据 {count} 行，至少需要 {minimum} 行"}
 
 
 def _check_file(check: dict) -> dict:
@@ -83,16 +127,10 @@ def _check_file(check: dict) -> dict:
         if check["kind"] == "file_exists":
             handle.read(1)
             return {"passed": True, "detail": f"已打开，{stat.st_size} 字节"}
-        names = {
-            str(name).strip()
-            for name in _table_header(handle, path)
-            if name is not None
-        }
-    missing = [name for name in check["columns"] if name not in names]
-    return {
-        "passed": not missing,
-        "detail": f"缺少列 {', '.join(missing)}" if missing else "指定列齐全",
-    }
+        if check["kind"] == "file_nonempty":
+            return {"passed": bool(handle.read(1)), "detail": f"{stat.st_size} 字节"}
+        with _table_rows(handle, path) as rows:
+            return _validate_table(check, rows)
 
 
 async def run_checks(checks: list[dict]) -> list[dict]:

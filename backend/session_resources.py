@@ -25,12 +25,13 @@ class SessionResources:
     memory_write_scope: str = "session"
     workspace_dir: str | None = None
     permission_mode: str = "relaxed"
+    approve_local_tools: bool = False
 
 
 def validate_resources(value: dict) -> SessionResources:
     if not isinstance(value, dict):
         raise ValueError("Session resources must be an object.")
-    if set(value) - {"project_id", "skills", "memory_read_scopes", "memory_write_scope", "workspace_dir", "permission_mode"}:
+    if set(value) - {"project_id", "skills", "memory_read_scopes", "memory_write_scope", "workspace_dir", "permission_mode", "approve_local_tools"}:
         raise ValueError("Unknown session resource field.")
     project_id = value.get("project_id") or None
     if project_id is not None and (not isinstance(project_id, str) or not _ID.fullmatch(project_id)):
@@ -62,11 +63,16 @@ def validate_resources(value: dict) -> SessionResources:
                 raise ValueError("workspace_dir must be an absolute folder path.")
             workspace_dir = str(path.resolve())
     permission_mode = value.get("permission_mode", "relaxed")
-    if permission_mode not in {"relaxed", "restricted"}:
+    if permission_mode not in {"relaxed", "restricted", "sandbox"}:
         raise ValueError("Invalid permission_mode.")
+    if permission_mode == "sandbox" and workspace_dir:
+        raise ValueError("Docker 隔离仅支持托管会话，请先清空运行文件夹。")
+    approve_local_tools = value.get("approve_local_tools", False)
+    if not isinstance(approve_local_tools, bool):
+        raise ValueError("approve_local_tools must be a boolean.")  # noqa: TRY004 - resource validation contract
     return SessionResources(
         project_id, tuple(skills) if skills is not None else None, tuple(read), write,
-        workspace_dir, permission_mode,
+        workspace_dir, permission_mode, approve_local_tools,
     )
 
 

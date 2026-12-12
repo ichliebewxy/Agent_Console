@@ -1,0 +1,92 @@
+{
+  "dataset_sha256": "b1354599a1cbd3433971d8c959e43a72fcbd39d7efc148bd5c74573e11fe4d86",
+  "protocol": "Synthetic, scripted lossy summary and model input capture. Local mem0/Qdrant + BAAI/bge-m3 CPU, no BM25, manual writes with infer=false.",
+  "packages": {
+    "mem0ai": "2.0.20",
+    "qdrant-client": "1.19.1",
+    "sentence-transformers": "5.6.0"
+  },
+  "summary": {
+    "summary_only": 1,
+    "with_excerpts": 6,
+    "history_cases": 7,
+    "steps": 22,
+    "chat_checks": 11,
+    "exact_chats": 11,
+    "expected_facts": 16,
+    "missing": 0,
+    "unexpected": 0,
+    "failures": []
+  },
+  "observed": {
+    "history": {
+      "summary_only": {
+        "opening": false,
+        "middle": false,
+        "numeric": false,
+        "correction": false,
+        "char-limit": false,
+        "tail-control": true,
+        "oversize": false
+      },
+      "with_excerpts": {
+        "opening": true,
+        "middle": true,
+        "numeric": true,
+        "correction": true,
+        "char-limit": true,
+        "tail-control": true,
+        "oversize": false
+      }
+    },
+    "steps": {
+      "seed-user": 200,
+      "seed-project": 200,
+      "seed-session": 200,
+      "seed-other-user": 200,
+      "three-scopes": [
+        "shared",
+        "alpha",
+        "local"
+      ],
+      "same-project": [
+        "shared",
+        "alpha"
+      ],
+      "new-project": [
+        "shared"
+      ],
+      "another-user": [
+        "bob"
+      ],
+      "session-only": [],
+      "disabled-scope": 403,
+      "foreign-update": 404,
+      "foreign-delete": 404,
+      "unchanged": [
+        "shared",
+        "alpha",
+        "local"
+      ],
+      "correct-project": 200,
+      "correction-propagated": [
+        "shared",
+        "local",
+        "corrected"
+      ],
+      "remove-correction": 200,
+      "removed-in-sibling": [
+        "shared"
+      ],
+      "remove-local": 200,
+      "removed-in-primary": [
+        "shared"
+      ],
+      "remove-shared": 200,
+      "removed-everywhere": [],
+      "unaffected-user": [
+        "bob"
+      ]
+    }
+  }
+}

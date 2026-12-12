@@ -1,10 +1,10 @@
 """文本向量化服务 - BGE dense embeddings + BM25 sparse embeddings."""
-import os
-os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
 import json
 import math
+import os
 import re
 import threading
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -17,7 +17,12 @@ from settings import (
     EMBEDDING_MODEL,
 )
 
+os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
 _DEFAULT_STATE_PATH = Path(__file__).resolve().parent.parent / "data" / "bm25_state.json"
+_LEGACY_TOKEN = re.compile(r"[\u4e00-\u9fff]|[a-z]+")
+_TOKEN = re.compile(r"[\u4e00-\u9fff]|[a-z0-9]+(?:[._-][a-z0-9]+)*")
+_PARTS = re.compile(r"[._-]")
+SPARSE_VERSION = 2
 
 
 class EmbeddingService:
@@ -33,8 +38,8 @@ class EmbeddingService:
         self._state_path = Path(state_path or BM25_STATE_PATH or _DEFAULT_STATE_PATH)
         self._state_lock = threading.Lock()
 
+        self.sparse_version = SPARSE_VERSION
         self.k1 = 1.5
-        self.b = 0.75
         self._vocab: dict[str, int] = {}
         self._vocab_counter = 0
         self._doc_freq: Counter[str] = Counter()
@@ -43,6 +48,9 @@ class EmbeddingService:
         self._avg_doc_len = 1.0
 
         self._load_state()
+        # V1 vectors already contain IDF and a corpus-dependent length penalty.
+        # Keep that encoding for the entire old collection, including new writes.
+        self.b = 0.75 if self.sparse_version == 1 else 0.0
 
     def _get_embedder(self):
         if self._embedder is not None:
@@ -73,7 +81,7 @@ class EmbeddingService:
                             "请先运行 `python backend/preload_embedding_model.py` 完成一次性下载，"
                             "或临时在 .env 中关闭该开关后再启动。"
                         )
-                    raise Exception(f"BGE 嵌入模型加载失败: {exc}{hint}") from exc
+                    raise RuntimeError(f"BGE 嵌入模型加载失败: {exc}{hint}") from exc
         return self._embedder
 
     def _recompute_avg_len(self) -> None:
@@ -85,10 +93,11 @@ class EmbeddingService:
             return
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            return
-        if raw.get("version") != 1:
-            return
+        except (json.JSONDecodeError, OSError) as exc:
+            raise ValueError(f"无法读取 BM25 词表 {path}，请恢复备份，避免覆盖原索引。") from exc
+        if not isinstance(raw, dict) or raw.get("version") not in (1, SPARSE_VERSION):
+            raise ValueError(f"不支持的 BM25 词表版本，未覆盖 {path}。")
+        self.sparse_version = raw["version"]
         self._vocab = {str(k): int(v) for k, v in raw.get("vocab", {}).items()}
         self._doc_freq = Counter({str(k): int(v) for k, v in raw.get("doc_freq", {}).items()})
         self._total_docs = int(raw.get("total_docs", 0))
@@ -99,7 +108,7 @@ class EmbeddingService:
     def _persist_unlocked(self) -> None:
         self._state_path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
-            "version": 1,
+            "version": self.sparse_version,
             "total_docs": self._total_docs,
             "sum_token_len": self._sum_token_len,
             "vocab": self._vocab,
@@ -119,7 +128,7 @@ class EmbeddingService:
                 tokens = self.tokenize(text)
                 self._sum_token_len += len(tokens)
                 self._total_docs += 1
-                for token in set(tokens):
+                for token in sorted(set(tokens)):
                     if token not in self._vocab:
                         self._vocab[token] = self._vocab_counter
                         self._vocab_counter += 1
@@ -154,7 +163,7 @@ class EmbeddingService:
         try:
             return self._get_embedder().embed_documents(valid_texts)
         except Exception as exc:
-            raise Exception(f"BGE 嵌入模型调用失败: {exc}") from exc
+            raise RuntimeError(f"BGE 嵌入模型调用失败: {exc}") from exc
 
     def get_query_embeddings(self, texts: list[str]) -> list[list[float]]:
         return self.get_embeddings(texts)
@@ -172,26 +181,21 @@ class EmbeddingService:
         return self.get_embeddings(texts)
 
     def tokenize(self, text: str) -> list[str]:
-        text = text.lower()
+        if self.sparse_version == 1:
+            return _LEGACY_TOKEN.findall(text.lower())
+        # Keep each full identifier (E1001, STM32F103, v1.2.3) as a searchable
+        # term. Dotted and hyphenated forms also match their individual parts.
         tokens = []
-        chinese_pattern = re.compile(r"[\u4e00-\u9fff]")
-        english_pattern = re.compile(r"[a-zA-Z]+")
-        i = 0
-        while i < len(text):
-            char = text[i]
-            if chinese_pattern.match(char):
-                tokens.append(char)
-                i += 1
-            elif english_pattern.match(char):
-                match = english_pattern.match(text[i:])
-                if match:
-                    tokens.append(match.group())
-                    i += len(match.group())
-            else:
-                i += 1
+        for match in _TOKEN.finditer(unicodedata.normalize("NFKC", text).lower()):
+            term = match.group()
+            tokens.append(term)
+            if _PARTS.search(term):
+                tokens.extend(_PARTS.split(term))
         return tokens
 
-    def _sparse_vector_for_text_unlocked(self, text: str) -> tuple[dict[int, float], bool]:
+    def _sparse_vector_for_text_unlocked(
+        self, text: str, *, query: bool
+    ) -> tuple[dict[int, float], bool]:
         tokens = self.tokenize(text)
         doc_len = len(tokens)
         tf = Counter(tokens)
@@ -202,34 +206,45 @@ class EmbeddingService:
 
         for token, freq in tf.items():
             if token not in self._vocab:
+                if query:
+                    continue
                 self._vocab[token] = self._vocab_counter
                 self._vocab_counter += 1
                 vocab_changed = True
             idx = self._vocab[token]
             df = self._doc_freq.get(token, 0)
-            idf = math.log((n + 1) / 1) if df == 0 else math.log((n - df + 0.5) / (df + 0.5) + 1)
-            numerator = freq * (self.k1 + 1)
-            denominator = freq + self.k1 * (1 - self.b + self.b * doc_len / avg)
-            score = idf * numerator / denominator
+            if query and df == 0:
+                continue
+            if self.sparse_version == 1:
+                idf = math.log(n + 1) if df == 0 else math.log1p((n - df + 0.5) / (df + 0.5))
+                denominator = freq + self.k1 * (1 - self.b + self.b * doc_len / avg)
+                score = idf * freq * (self.k1 + 1) / denominator
+            elif query:
+                # Apply IDF exactly once, using one statistics snapshot per query.
+                score = math.log1p((n - df + 0.5) / (df + 0.5))
+            else:
+                # BM25 with b=0. The stored vector depends only on local TF,
+                # so append/delete/rebatch operations never stale its weights.
+                score = freq * (self.k1 + 1) / (freq + self.k1)
             if score > 0:
                 sparse_vector[idx] = float(score)
-        return sparse_vector, vocab_changed
+        return dict(sorted(sparse_vector.items())), vocab_changed
 
     def get_sparse_embedding(self, text: str) -> dict[int, float]:
+        """Query side of the sparse inner product. OOV queries use dense-only search."""
         with self._state_lock:
-            sparse_vector, vocab_changed = self._sparse_vector_for_text_unlocked(text)
-            if vocab_changed:
-                self._persist_unlocked()
+            sparse_vector, _ = self._sparse_vector_for_text_unlocked(text, query=True)
         return sparse_vector
 
     def get_sparse_embeddings(self, texts: list[str]) -> list[dict[int, float]]:
+        """Document side of the sparse inner product, after registering corpus stats."""
         if not texts:
             return []
         with self._state_lock:
             embeddings = []
             changed = False
             for text in texts:
-                sparse_vector, vocab_changed = self._sparse_vector_for_text_unlocked(text)
+                sparse_vector, vocab_changed = self._sparse_vector_for_text_unlocked(text, query=False)
                 embeddings.append(sparse_vector)
                 changed = changed or vocab_changed
             if changed:

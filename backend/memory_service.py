@@ -203,10 +203,18 @@ def search_scoped_context(query, access, top_k=None):
     for scope, namespace in access.reads:
         batches.append((scope, search_for_context(query, namespace, top_k=limit)))
     found = []
+    seen = set()
     for index in range(limit):
         for scope, texts in batches:
             if index < len(texts):
-                found.append((scope, texts[index]))
+                text = texts[index].strip()
+                # The same preference can be stored in user and project memory.
+                # Deduplicate before consuming a slot, just as the renderer does.
+                key = text.casefold()
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                found.append((scope, text))
                 if len(found) >= limit:
                     return found
     return found
@@ -244,7 +252,10 @@ def remember_conversation(user_id, user_message, session_id=None, scope="user"):
     memory = init_memory()
     # 长期记忆只描述用户；Agent 回复只属于当前会话上下文。
     messages = [{"role": "user", "content": user_message}]
-    metadata = {"source": "automatic", "scope": "long_term" if scope == "user" else scope}
+    metadata = {
+        "source": "automatic",
+        "scope": "long_term" if scope == "user" else scope,
+    }
     if session_id:
         metadata["session_id"] = session_id
     with _call_lock:
