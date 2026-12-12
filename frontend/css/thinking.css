@@ -1,122 +1,102 @@
-/* ── 思考 / 规划态 ──────────────────────────────────── */
-.message-bubble.thinking {
-  width: 100%;
-  max-width: 640px;
-  padding: 15px 17px;
-  border: 1px solid color-mix(in oklch, var(--green) 22%, var(--line));
-  border-radius: var(--radius-lg);
-  background: var(--accent-soft);
-  box-shadow: var(--shadow-sm);
+/* Retrieval, plan and tool timelines all use the same 16px marker column. */
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.activity-list > * {
+  position: relative;
+  min-width: 0;
+}
+
+.activity-list > :not(:last-child) {
+  padding-bottom: 12px;
+}
+
+.activity-list > :not(:last-child)::before {
+  position: absolute;
+  content: "";
+  inset: 12px auto -12px 8px;
+  width: 1px;
+  background: color-mix(in srgb, var(--green) 32%, var(--surface));
+}
+
+.activity-list > li,
+.thinking-line {
   display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
   gap: 12px;
 }
 
+.activity-node {
+  position: relative;
+  width: 16px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--green);
+}
+
+.activity-node:empty::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
 .thinking-line {
+  color: var(--green-dark);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.thinking-line + .activity-log { margin-top: 8px; }
+.step-copy small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.activity-log summary {
   display: flex;
   align-items: center;
-  gap: 11px;
-  color: var(--green-dark);
-}
-
-.thinking-line strong {
-  font-size: 0.88rem;
-  font-weight: 600;
-  background: linear-gradient(90deg, var(--green-dark) 20%, var(--teal) 50%, var(--green-dark) 80%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: shimmer-text 2.4s linear infinite;
-}
-
-@keyframes shimmer-text {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.loader {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  background: conic-gradient(from 0deg, transparent 10%, var(--green));
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ── RAG 步骤轨迹 ───────────────────────────────────── */
-.trace-steps {
-  display: grid;
-  gap: 9px;
-}
-
-.trace-steps > div {
-  display: grid;
-  grid-template-columns: 24px 30px minmax(0, 1fr);
-  align-items: start;
-  gap: 9px;
+  min-height: 32px;
+  gap: 8px;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  transition: color 160ms var(--ease);
 }
 
-.step-index {
-  width: 23px;
-  height: 23px;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid color-mix(in oklch, var(--green) 30%, var(--line));
-  border-radius: 999px;
-  background: var(--surface-raised);
-  color: var(--green-dark);
-  font-size: 0.7rem;
-  font-weight: 700;
+.activity-log summary::-webkit-details-marker { display: none; }
+.activity-log summary small {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-.step-icon {
-  min-width: 30px;
-  font-weight: 800;
-  color: var(--green-dark);
+.activity-log summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 0 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 160ms var(--ease);
 }
 
-.step-copy {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.trace-steps b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.trace-steps small {
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.rag-steps {
-  padding-bottom: 12px;
-  border-bottom: 1px solid color-mix(in oklch, var(--green) 18%, var(--line));
-}
-
-.step-result {
-  max-height: 150px;
-  margin: 4px 0 0;
-  padding: 9px 11px;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-soft);
-  color: var(--ink);
-  white-space: pre-wrap;
-  font: 0.78rem/1.5 var(--font-mono);
+.activity-log[open] summary::before { transform: rotate(45deg); }
+.activity-log[open] summary, .activity-log summary:hover { color: var(--green-dark); }
+.activity-log[open] .activity-list { margin-top: 8px; }
+@media (max-width: 600px) {
+  .activity-log summary { min-height: 40px; }
 }

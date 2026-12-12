@@ -79,16 +79,16 @@ window.NebulaNestApp = {
     stateKey() {
       return `nebulanest-state-${this.userId}`;
     },
-    viewTitle() {
-      const titles = {
-        chat: { eyebrow: "主 Agent 协调检索、工具与执行计划", title: "研究与分析" },
-        tasks: { eyebrow: "跨会话查看工作流、交付验收与恢复点", title: "任务中心" },
-        knowledge: { eyebrow: "管理本地文档与混合检索索引", title: "知识库" },
-        config: { eyebrow: "管理 MCP、Skills 与命令权限", title: "配置中心" },
-        memory: { eyebrow: "查看和维护跨会话的用户上下文", title: "长期记忆" },
+    views() {
+      return {
+        chat: { icon: "fa-comments", title: "对话" },
+        tasks: { icon: "fa-list-check", title: "任务中心" },
+        knowledge: { icon: "fa-folder-tree", title: "知识库" },
+        config: { icon: "fa-sliders", title: "配置中心", label: "运行配置" },
+        memory: { icon: "fa-brain", title: "长期记忆" },
       };
-      return titles[this.activeView] || titles.chat;
     },
+    viewTitle() { return this.views[this.activeView] || this.views.chat; },
     latestAgentMessage() {
       for (let index = this.messages.length - 1; index >= 0; index -= 1) {
         if (!this.messages[index].isUser) return this.messages[index];
@@ -102,7 +102,6 @@ window.NebulaNestApp = {
     this.restoreIdentity();
     this.restoreState();
     this.loadSessionResources();
-    this.syncShellContext();
     if (this.activeView === "tasks") this.startTaskPolling();
     this.$nextTick(() => this.scrollToBottom());
   },
@@ -156,11 +155,6 @@ window.NebulaNestApp = {
       }, duration);
     },
 
-    syncShellContext() {
-      const shell = document.getElementById("app");
-      if (shell) shell.classList.toggle("has-context", this.activeView === "chat");
-    },
-
     scrollToBottom() {
       if (this.$refs.chatContainer) {
         this.$refs.chatContainer.scrollTop = this.$refs.chatContainer.scrollHeight;
@@ -210,7 +204,6 @@ window.NebulaNestApp = {
     checkDrafts: {deep: true, handler() { this.persistState(); }},
     activeView(view) {
       this.persistState();
-      this.syncShellContext();
       if (view === "tasks") this.startTaskPolling();
       else this.stopTaskPolling();
     },

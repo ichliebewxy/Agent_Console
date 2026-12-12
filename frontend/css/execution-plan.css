@@ -1,219 +1,106 @@
-/* ── Plan-and-Execute 计划面板 ─────────────────────── */
 .plan-panel {
-  width: 100%;
-  max-width: 640px;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in oklch, var(--blue) 30%, var(--line));
-  border-radius: var(--radius-lg);
-  background: color-mix(in oklch, var(--surface) 90%, var(--info-bg));
-  box-shadow: 0 3px 14px rgba(34, 44, 38, 0.04);
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
 }
 
-.plan-heading {
+.plan-heading,
+.plan-reflection {
   display: flex;
   align-items: center;
-  gap: 9px;
-  color: var(--blue);
-  font-size: 0.85rem;
+  gap: 8px;
+  font-size: 14px;
 }
 
-.plan-heading strong {
-  font-weight: 600;
-}
-
+.plan-heading { flex-wrap: wrap; }
+.plan-icon { display: grid; place-items: center; color: var(--green); }
 .plan-heading small {
   margin-left: auto;
-  padding: 3px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-soft);
   color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .workflow-badge {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--info-bg);
-  color: var(--blue);
-  font-size: 0.7rem;
-  font-weight: 600;
+  display: inline-block;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
-.workflow-badge.completed {
+.workflow-badge:is(.running, .completed, .active) {
   background: var(--success-bg);
   color: var(--green-dark);
 }
 
-.workflow-badge.waiting_user,
-.workflow-badge.failed {
+.workflow-badge.waiting_user { background: var(--warning-bg); color: var(--amber); }
+.workflow-badge:is(.failed, .fused, .impossible) {
   background: var(--danger-bg);
   color: var(--coral);
 }
 
 .workflow-recovery {
-  padding: 10px;
-  border: 1px solid color-mix(in oklch, var(--coral) 30%, var(--line));
+  padding: 12px;
+  background: var(--warning-bg);
   border-radius: var(--radius);
-  background: color-mix(in oklch, var(--danger-bg) 55%, var(--surface));
 }
 
-.workflow-recovery p {
-  margin: 0 0 9px;
-  color: var(--ink);
-  font-size: 0.78rem;
-  line-height: 1.45;
-}
-
-.workflow-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
+.workflow-recovery p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; }
+.workflow-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .workflow-actions button {
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-raised);
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.74rem;
+  font-size: 13px;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
 }
 
 .workflow-actions button:hover:not(:disabled) {
-  border-color: var(--blue);
-  color: var(--blue);
-}
-
-.workflow-actions button.danger {
-  color: var(--coral);
-}
-
-.workflow-actions button:disabled {
-  cursor: wait;
-  opacity: 0.55;
-}
-
-.plan-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 9px;
-  display: inline-grid;
-  place-items: center;
-  background: var(--info-bg);
-  color: var(--blue);
-  font-size: 0.72rem;
-}
-
-.plan-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 7px;
-}
-
-.plan-step {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  align-items: start;
-  gap: 9px;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: color-mix(in oklch, var(--surface-raised) 82%, transparent);
-}
-
-.plan-status {
-  width: 22px;
-  height: 22px;
-  margin-top: 1px;
-  border-radius: 999px;
-  display: inline-grid;
-  place-items: center;
   background: var(--surface-soft);
-  color: var(--muted);
-  font-size: 0.66rem;
+  border-color: var(--muted);
 }
 
-.plan-step.in_progress .plan-status {
-  background: var(--info-bg);
-  color: var(--blue);
-}
-
-.plan-step.done .plan-status {
-  background: var(--success-bg);
-  color: var(--green-dark);
-}
-
-.plan-step.failed .plan-status {
+.workflow-actions button.danger { color: var(--coral); }
+.workflow-actions button.danger:hover:not(:disabled) {
   background: var(--danger-bg);
-  color: var(--coral);
+  border-color: var(--coral);
 }
 
-.plan-step.skipped .plan-status {
-  background: var(--surface-soft);
-  color: var(--muted);
-}
+.plan-step:is(.pending, .skipped) .activity-node { color: var(--subtle); }
+.plan-step.failed .activity-node { color: var(--coral); }
+.plan-copy small { display: block; font-size: 13px; line-height: 20px; color: var(--muted); }
 
-.plan-copy {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.plan-copy b {
-  color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.plan-copy small {
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.plan-copy small.plan-result {
-  margin-top: 3px;
-  padding: 7px 9px;
-  border-left: 2px solid color-mix(in oklch, var(--green) 40%, transparent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--surface-soft);
-  color: var(--ink);
-  white-space: pre-wrap;
-  font-family: var(--font-mono);
-  max-height: 132px;
+.plan-copy .plan-result {
+  max-height: 144px;
   overflow: auto;
-}
-
-.plan-step.failed .plan-copy small.plan-result {
-  border-left-color: color-mix(in oklch, var(--coral) 46%, transparent);
+  white-space: pre-wrap;
+  margin-top: 4px;
+  padding: 8px 12px;
+  background: var(--surface-soft);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-mono);
 }
 
 .plan-reflections {
   display: grid;
-  gap: 5px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--line-strong);
-}
-
-.plan-reflection {
-  display: flex;
-  align-items: baseline;
   gap: 8px;
-  color: var(--muted);
-  font-size: 0.78rem;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
 }
 
-.plan-reflection i {
-  color: var(--blue);
-  font-size: 0.7rem;
+.plan-reflection { color: var(--muted); font-size: 13px; }
+.plan-reflection i { flex: none; }
+@media (max-width: 600px) {
+  .workflow-actions button { min-height: 40px; }
 }

@@ -1,0 +1,36 @@
+.primary-action, .secondary-action, .danger-action {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+.primary-action, .new-chat { background: var(--green); color: white; }
+.primary-action:enabled:hover, .new-chat:enabled:hover { background: var(--green-dark); }
+.secondary-action { background: var(--surface); border-color: var(--line-strong); }
+.secondary-action:enabled:hover { background: var(--surface-soft); border-color: var(--subtle); }
+.danger-action { color: var(--muted); font-size: 13px; }
+.topbar-icon, .icon-danger, .icon-edit {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--subtle);
+}
+.topbar-icon:enabled:hover, .icon-edit:enabled:hover { background: var(--surface-soft); color: var(--ink); }
+.topbar-icon[aria-expanded="true"].context-toggle,
+.tool-button[aria-expanded="true"] { color: var(--green-dark); background: var(--success-bg); }
+.icon-danger:enabled:hover, .danger-action:enabled:hover { background: var(--danger-bg); color: var(--coral); }
+.live-state {
+  color: var(--green);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-state::before {
+  content: "";
+  background: currentColor;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+}
