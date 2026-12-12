@@ -1,10 +1,24 @@
 """Persistent chat session storage."""
 import json
 import os
+import time
 from datetime import UTC, datetime
 from uuid import uuid4
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
+
+def _publish_history(source: str, target: str) -> None:
+    """Retry only the atomic rename if Windows briefly denies access or sharing."""
+    for delay in (0.005, 0.010, 0.020):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
+    os.replace(source, target)
 
 
 class ConversationStorage:
@@ -156,7 +170,7 @@ class ConversationStorage:
         try:
             with open(temporary_path, "w", encoding="utf-8") as handle:
                 json.dump(data, handle, ensure_ascii=False, indent=2)
-            os.replace(temporary_path, self.storage_file)
+            _publish_history(temporary_path, self.storage_file)
         finally:
             if os.path.exists(temporary_path):
                 os.unlink(temporary_path)

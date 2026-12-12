@@ -36,6 +36,8 @@ jobs:
         run: python -B evals/check.py
       - name: Test offline scorers and replay LangSmith feedback
         run: python -B -m pytest -q evals
+      - name: Check atomic chat history writes under temporary file locks
+        run: python -B -m unittest discover -s backend/tests -p test_conversation_replace.py
 
   frontend:
     runs-on: ubuntu-latest
