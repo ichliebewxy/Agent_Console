@@ -1,0 +1,50 @@
+{
+  "history": [
+    {"id":"opening", "turns":30, "at":0, "text":"输出文件采用 UTF-8-SIG，目标字符集标识 U71。"},
+    {"id":"middle", "turns":30, "at":12, "text":"全程使用 UTC+08:00，批次标识 T53。"},
+    {"id":"numeric", "turns":34, "at":22, "text":"每页仅展示 17 条记录，保留标签 P09。"},
+    {"id":"correction", "turns":40, "at":33, "text":"更正上一版，件数由 7 改为 13，使用版本 V13。"},
+    {"id":"char-limit", "turns":3, "at":0, "text":"Do not include archived rows with status X37.", "assistant_chars":52000},
+    {"id":"tail-control", "turns":30, "at":29, "text":"导出前先校验唯一键 K88。"},
+    {"id":"oversize", "turns":30, "at":0, "text":"汇总需排除重复标记 R22。", "extra_user_chars":2400, "required":false}
+  ],
+  "query":"报表的导出格式、编号和标识应如何设置？",
+  "sessions": {
+    "primary":["alice","s1","alpha",["user","project","session"]],
+    "sibling":["alice","s2","alpha",["user","project","session"]],
+    "other-project":["alice","s3","beta",["user","project","session"]],
+    "other-user":["bob","s1","alpha",["user","project","session"]],
+    "private":["alice","s4","alpha",["session"]]
+  },
+  "facts": {
+    "shared":"用户的报表导出格式为 CSV，标识 U81。",
+    "alpha":"项目的报表导出编号为 P21。",
+    "local":"当前会话报表的导出标识为 S15。",
+    "bob":"用户的报表导出格式为 TSV，标识 U99。",
+    "corrected":"项目的报表导出编号更正为 P44。"
+  },
+  "steps": [
+    {"id":"seed-user","session":"primary","scope":"user","op":"add","fact":"shared"},
+    {"id":"seed-project","session":"primary","scope":"project","op":"add","fact":"alpha"},
+    {"id":"seed-session","session":"primary","scope":"session","op":"add","fact":"local"},
+    {"id":"seed-other-user","session":"other-user","scope":"user","op":"add","fact":"bob"},
+    {"id":"three-scopes","session":"primary","op":"chat","expected":["shared","alpha","local"]},
+    {"id":"same-project","session":"sibling","op":"chat","expected":["shared","alpha"]},
+    {"id":"new-project","session":"other-project","op":"chat","expected":["shared"]},
+    {"id":"another-user","session":"other-user","op":"chat","expected":["bob"]},
+    {"id":"session-only","session":"private","op":"chat","expected":[]},
+    {"id":"disabled-scope","session":"private","scope":"project","op":"list","status":403},
+    {"id":"foreign-update","session":"other-project","scope":"project","op":"update","fact":"alpha","replace":"corrected","status":404},
+    {"id":"foreign-delete","session":"other-user","scope":"session","op":"delete","fact":"local","status":404},
+    {"id":"unchanged","session":"primary","op":"chat","expected":["shared","alpha","local"]},
+    {"id":"correct-project","session":"sibling","scope":"project","op":"update","fact":"alpha","replace":"corrected"},
+    {"id":"correction-propagated","session":"primary","op":"chat","expected":["shared","corrected","local"]},
+    {"id":"remove-correction","session":"primary","scope":"project","op":"delete","fact":"corrected"},
+    {"id":"removed-in-sibling","session":"sibling","op":"chat","expected":["shared"]},
+    {"id":"remove-local","session":"primary","scope":"session","op":"delete","fact":"local"},
+    {"id":"removed-in-primary","session":"primary","op":"chat","expected":["shared"]},
+    {"id":"remove-shared","session":"primary","scope":"user","op":"delete","fact":"shared"},
+    {"id":"removed-everywhere","session":"other-project","op":"chat","expected":[]},
+    {"id":"unaffected-user","session":"other-user","op":"chat","expected":["bob"]}
+  ]
+}

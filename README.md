@@ -2,14 +2,29 @@
 
 Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工作台。它把对话模型、知识库、浏览器/桌面自动化、MCP 工具和本地文件工作区组合成一个可观察、可扩展的控制台。
 
-项目的核心原则是“能力按需加载、工具有边界、过程可追踪”：主 Agent 只持有稳定的基础工具和路由能力；专业知识通过 Skills catalog 渐进加载；OpenCLI 等动态能力交给 Skills 小 Agent；知识库使用分层切块、dense+sparse 混合召回、RRF、auto-merging 和可选 rerank。
+主 Agent 负责路由和工具调用，Skills 子 Agent 按需读取技能文档。托管工作区把规划、执行、验收、发布拆成可恢复步骤。每次发布都能对照实际下载文件，工具重试和历史分叉也能用故障脚本复现。
 
-> 适用范围：个人开发机、内网实验环境和受信任的单机部署。当前没有账号/租户系统，也不是操作系统级安全沙箱。若部署到公网，必须在反向代理或身份层增加认证、限流和访问控制。
+**从结果读代码**　[评测协议与原始结果](evals/README.md) · [工作流恢复原理](#工具重试与历史分叉) · [检索与索引迁移](#稀疏索引版本与迁移) · [面试演示手卡](docs/agent-review/interview.md) · [近期面经与取样说明](docs/interviews/README.md)
+
+| 可以验证的问题 | 本地结果 | 入口 |
+| --- | --- | --- |
+| 模型声称完成，文件真的合格吗？ | 直接执行和工作流各回放 30 个固定候选。每条路径的错误候选放行数从 15/18 降到 4/18，正确候选均保留 12/12。 | [逐条判分](evals/agent_results.json) |
+| 重试多读一次会重复提交吗？从历史分叉会拿到旧文件吗？ | 模拟超时后两次尝试只产生 1 次写入。分叉后原链接下载 `new-1`，新链接和当前会话文件均为 `new-2`。 | [重试脚本](docs/agent-review/probe_retry.py) · [分叉脚本](docs/agent-review/probe_fork.py) |
+| 同一批任务是否值得拆步骤？ | 24 组短任务配对，直接执行正确交付 22 次，工作流 20 次。两条路径 P50 分别为 1.51 秒和 10.70 秒。 | [模型评测](evals/README.md#真实模型配对试验) |
+| 早期约束和跨会话记忆仍然可见吗？ | 有损摘要下的原文可见数从 1/7 提高到 6/7，本地记忆注入符合预期 11/11。 | [记忆实验](evals/MEMORY.md) |
+| 模型能否自行批准一次外部操作？ | 需要审批的工具在没有有效通道时拒绝执行，Docker 模式禁用 MCP 并对命令使用临时副本。 | [审批测试](backend/tests/test_tool_approvals.py) · [容器实验](evals/ISOLATION.md) |
+| 稀疏编码升级带来多大变化？ | 本地 BGE-M3 和 Milvus，45 道有答案的合成题中，Hit@5 稀疏单路 23 → 36，混合 42 → 44，dense 单路 45。 | [逐题证据与排名](evals/retrieval_results.json) |
+
+交付实验使用固定候选衡量规则的拦截能力。检索实验只判断前五名中是否出现标注证据。两组数据都无法推算真实用户任务成功率。
+
+> 适用范围：个人开发机、内网实验环境和受信任的单机部署。当前没有账号或租户系统。可选 Docker 隔离只覆盖命令进程，后端仍在本地运行。若部署到公网，必须在反向代理或身份层增加认证、限流和访问控制。
 
 ## 目录
 
 - [核心亮点](#核心亮点)
 - [Goal 模式与循环熔断](#goal-模式与循环熔断)
+- [工具重试与历史分叉](#工具重试与历史分叉)
+- [运行指标与费用估算](#运行指标与费用估算)
 - [系统架构](#系统架构)
 - [运行逻辑](#运行逻辑)
 - [OpenCLI Skill 详解](#opencli-skill-详解)
@@ -28,7 +43,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 
 | 能力 | 说明 |
 | --- | --- |
-| 流式对话 | `/chat/stream` 使用 SSE 输出模型内容、内容分段边界、RAG 步骤、工具步骤、引用 trace 和会话产物。 |
+| 流式对话 | `/chat/stream` 使用 SSE 输出内容、工具与检索轨迹、验收结果、运行指标和可下载产物。 |
 | LangChain 主 Agent | 基于 `create_agent` 统一管理模型、工具、消息历史、同步调用和异步流式调用。 |
 | Skills 渐进披露 | 启动时只扫描 `SKILL.md` 的 YAML 元数据；小 Agent 选中技能后才加载正文和 references，避免上下文膨胀。 |
 | OpenCLI 封装 | 不把动态 registry 的大量命令硬编码成主 Agent 工具，而是以 `opencli` Skill + 审查 Bash 的方式调用。 |
@@ -38,12 +53,12 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 | 查询扩展 | 初始召回相关性不足时，LangGraph 自动选择 Step-back、HyDE 或 complex 策略再次召回。 |
 | `.doc` 兼容 | `.docx` 走 OpenXML；旧版二进制 `.doc` 在 Windows 优先使用 Word COM，并降级到 LibreOffice/antiword。中文路径会先复制到 ASCII 临时路径。 |
 | 运行文件夹 | 可以选择服务所在电脑的本地文件夹，直接运行命令和编辑文件；也可以不选文件夹，使用独立的 `agent_workspace/sessions/<session-key>/`。下载产物保存在当前工作目录的 `deliverables/`。 |
-| 工具权限 | 会话默认采用宽松权限，允许绝对路径、父目录访问、常规本地命令与 shell 组合；可切换到工作目录限制与命令白名单。系统破坏类命令和高风险 OpenCLI 仍被拦截。 |
-| 可观察但不扰人 | 前端展示当前对话实际产生的工具/RAG 轨迹和引用；没有引用时不展示检索轨迹。旧的“运行回调”只读页面和公开回调接口不再提供，失败记录仅留在服务端诊断文件。 |
+| 工具权限 | 会话默认采用宽松权限，允许绝对路径、父目录访问、常规本地命令与 shell 组合；可切换为受限权限或 Docker 命令隔离，另可勾选命令与文件写入逐次审批。系统破坏类命令和高风险 OpenCLI 仍被拦截。 |
+| 检索诊断 | 区分未命中、检索失败、部分分支失败和重排回退。无引用时也显示对应的检索状态。 |
 | Goal 模式 | `/goal 完成条件` 保存会话目标。可选的交付检查通过后，独立判断器再评估目标的其余要求。 |
 | 任务中心 | 按当前用户列出各会话的工作流，优先显示等待处理的任务。详情包含步骤验收结果、已提交的文件和检查点记录。 |
-| 调用上限 | 每次请求最多进行 100 轮 Agent 模型调用，达到上限立即熔断；工具调用另有默认 250 次的独立上限。 |
-| Durable Plan-and-Execute | 不选文件夹时，多步骤任务由 LangGraph 状态图执行；每个 run 使用独立 `thread_id` 和 SQLite 检查点。选中文件夹时由主 Agent 直接完成多步骤任务，修改直接落在原目录。 |
+| 调用上限 | 每次请求共享 100 轮 Agent 模型调用预算。工具调用另有默认 250 次上限，工作流每次执行步骤时重置工具预算。 |
+| Durable Plan-and-Execute | 默认在托管会话中为多步骤请求或带验收条件的普通请求启用工作流。每个 run 使用独立 `thread_id` 和 SQLite 检查点。选择本地文件夹或进入 Goal 模式时由主 Agent 直接执行。 |
 | 分范围记忆（mem0） | 每个会话独立选择用户、项目、会话记忆的读取范围与默认写入范围。 |
 
 ## Goal 模式与循环熔断
@@ -57,14 +72,46 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 | 条件 | 请求示例 | 通过标准 |
 | --- | --- | --- |
 | 文件可读取 | `{"kind":"file_exists","path":"report.md"}` | 在当前工作目录的 `deliverables/` 下打开并读取指定文件。 |
+| 文件非空 | `{"kind":"file_nonempty","path":"report.md"}` | 至少 1 字节。只写空格也会通过。 |
 | 表格包含列 | `{"kind":"table_columns","path":"results.csv","columns":["name","total"]}` | UTF-8 CSV、TSV 的表头，或 XLSX 首个工作表的首行，包含所有指定列名。 |
+| 表格数据 | `{"kind":"table_data","path":"rows.csv","columns":["id","value"],"min_rows":2,"unique_by":"id"}` | 检查指定列与可选唯一键存在、表头无歧义、数据单元格非空。跳过全空行，`min_rows` 默认 1，最多扫描 100,000 行数据。 |
 | 测试通过 | `{"kind":"test_exit_code","command":"pytest tests/test_report.py"}` | 验收器在步骤工作目录中按会话命令权限执行指定测试，取得退出码 0。 |
 
-请求明确写出「生成 report.md」这类具名文件时，会自动添加文件检查。API 显式传入数组时采用所列条件，空数组可关闭本次自动识别。工作流把检查分配到涉及该文件或测试的最后一个步骤，其余检查在最后一步执行。后续步骤提交前会复验先前已通过的条件。
+请求明确写出「生成 report.md」这类具名文件时，会自动添加 `file_exists`。API 显式传入数组时采用所列条件，空数组可关闭本次自动识别。工作流把检查分配到涉及该文件或测试的最后一个步骤，其余检查在最后一步执行。后续步骤提交前会复验先前已通过的条件。表格结构合格仍可能出现错误数值或合计，需用独立程序验证业务结果。
 
 检查失败时，工作流停在该步骤。打开「任务中心 → 等我处理」，查看缺少的文件、列名或退出码，点击「重做此步骤」。同页可下载该运行已提交的文件，展开检查点记录查看恢复位置。Goal 的验收失败会保存在会话中，可在聊天卡片点击「重新执行并验收」，也可输入 `/goal retry`。执行仍使用当前请求，重新打开页面后可从已保存的工作流检查点继续。
 
-每次聊天请求最多允许 **100 次 Agent 模型调用**，主 Agent、Goal 自动续轮和 Skills 小 Agent 共享同一计数；第 101 次调用前立即抛出熔断异常。一次模型回复中调用多个工具仍只算一轮。Goal 判断器是独立的完成条件检查，不计入 Agent 循环轮数。原有的 `AGENT_TOOL_CALL_LIMIT` 只限制工具调用次数，默认 250 次。
+每次聊天请求最多允许 **100 次 Agent 模型调用**，主 Agent、Goal 自动续轮和 Skills 子 Agent 共享计数。第 101 次调用前熔断。一次模型回复中调用多个工具仍只算一轮。规划、反思、Goal 判断器等独立模型调用不受该上限约束。`AGENT_TOOL_CALL_LIMIT` 单独限制工具调用次数，工作流每次进入步骤执行器都会重置。
+
+托管工作流触发轮次上限后会保留本次用量和 `cycle_limit` 原因，停在“等我处理”。本步骤尚未验收的文件不会发布，也不会消耗新的自动重试次数。用户可以核实后重做或终止。
+
+## 工具重试与历史分叉
+
+| 操作 | 运行与文件如何变化 |
+| --- | --- |
+| `POST /runs/{run_id}/resume` | 原地继续同一次运行。提交当前 `checkpoint_id` 可防止重复操作，旧检查点返回 409。必需验收不允许跳过。 |
+| `POST /runs/{run_id}/fork` | 传入历史 `checkpoint_id`，创建独立的 `run_id`、检查点线程和工作区，记录 `parent_run_id` 与 `fork_checkpoint_id`。创建时会把分叉起点发布为当前会话可见版本。`continue_run` 默认 `false`，设为 `true` 可继续执行后续节点。 |
+| `POST /runs/{run_id}/rollback` | 与 `fork` 共用实现，同样返回子运行。源运行及其已提交文件的签名下载链接保留。 |
+
+[工具封装](backend/tool_instrumentation.py)为每次调用生成独立的 `call_id`。托管步骤内的写操作按运行、步骤、工具名、规范化参数摘要及本次尝试中相同操作的出现次数查找持久回执。重试时插入读取不会改变写入的匹配位置，同一次尝试中两次相同写入仍会分别执行。`read_file`、`glob`、知识库检索等读取重新执行，避免复用旧数据。
+
+工具已返回成功、随后模型超时，可以重放成功回执。若上次写入状态为 `started` 或 `unknown`，工作流会暂停并提示核对外部系统。**只有确认操作未发生后才点「核对后重试」**，API 需显式传 `{"action":"retry","checkpoint_id":"当前检查点 ID"}`。已执行或无法确认时应终止并人工对账。此时禁止用改写步骤、跳过或分叉绕开确认。
+
+[工作区事务](backend/workspace_transaction.py)记录验收时的产物 SHA-256，发布前核对文件，内容变化时暂停并报告 `artifact_mismatch`。历史草稿若已被新尝试替换，应改从步骤执行前的检查点分叉。原运行和子运行共享会话的可见入口，各自的下载链接指向对应的提交版本。历史分叉可能重新执行外部操作。托管文件恢复无法撤销已发出的外部请求，也不涵盖本地项目目录或绝对路径写入。
+
+## 运行指标与费用估算
+
+`/chat` 响应与 `/chat/stream` 的 `metrics` 事件提供运行统计，工作流还可在 `GET /runs/{run_id}` 的 `state.metrics` 读取。任务中心展示模型与工具用量、重放次数及节点明细。新工作流的 `prepare_context` 包含图执行前的历史压缩。原地恢复累加，分叉从空计量开始。节点明细保留最近 128 条，总计覆盖已记录的所有节点。工作流的 `elapsed_ms` 汇总节点计时，人工等待时间不计入。
+
+[计量模块](backend/run_metrics.py)通过模型回调和工具事件计数。`model_calls` 是跟踪到的模型调用，`reported_calls` 是提供有效 token 用量的调用。`tool_calls` 统计实际开始事件，成功回执重放单列为 `replayed`。这些指标不包含原始提示和工具参数。工具轨迹、会话历史和回执可能含敏感数据，分享前需脱敏。
+
+按模型名在 `.env` 配置每百万输入和输出 token 单价，所有模型使用同一币种。下列数字为**虚构示例**，使用前请替换成实际报价。
+
+```dotenv
+MODEL_PRICES_PER_MILLION='{"deepseek-v4-flash":{"input":1.23,"output":4.56}}'
+```
+
+`estimated_cost` 按输入、输出 token 和对应单价估算。无模型调用、缺少用量、调用报错导致用量未知或缺少相应报价时显示 `null`。该值不覆盖外部工具收费，也不能用于供应商账单核销。
 
 ## 长期记忆（mem0）
 
@@ -82,7 +129,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 
 ## 会话资源隔离
 
-`backend/session_resources.py` 只负责持久化会话的资源配置；`skill_resolver.py` 计算本轮可见的 Skill；`memory_scope.py` 计算 mem0 namespace；`context_builder.py` 只组装本轮模型上下文。对话历史仍由 `ConversationStorage` 按 `user_id/session_id` 保存。各模块不共享可变的“当前 Skill/Memory”全局变量。
+`backend/session_resources.py` 持久化会话资源配置。`skill_resolver.py` 计算本轮可见的 Skill，`memory_scope.py` 计算 mem0 namespace，`resource_context.py` 组装本轮模型上下文。对话历史仍由 `ConversationStorage` 按 `user_id/session_id` 保存。
 
 会话配置保存在 `data/session_resources.json`。配置中心可设置项目 ID、会话 Skill 清单、记忆读取范围和默认写入范围。`skills: null` 表示继承安装目录及用户/项目默认绑定，空数组表示禁用全部 Skill。用户与项目的 Skill 覆盖规则保存在 `data/skill_bindings.json`；按用户 → 项目 → 会话的顺序解析，项目绑定使用同一用户内的项目 ID。Skill 正文仍在调用 `load_skill` 时才加载，`read_skill_resource` 也会再次检查当前会话的可见清单。切换会话配置后，下一轮从持久化的用户/助手消息重新组装资源上下文；工作流检查点只保留原始会话历史，规划和执行步骤会重新解析资源。此前助手的回答或对话摘要可能已经包含旧资源的信息，要求严格切换时应新建会话。
 
@@ -102,7 +149,27 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 {"project_id":"crm","skills":["pdf"],"memory_read_scopes":["user","project","session"],"memory_write_scope":"session"}
 ```
 
-同一接口支持 `workspace_dir` 和 `permission_mode`：`workspace_dir` 是服务所在电脑上已存在的绝对文件夹路径，`null` 或空白字符串表示不选文件夹；`permission_mode` 为 `relaxed`（默认）或 `restricted`。旧会话没有这两个字段时，自动采用不选文件夹和宽松权限。文件夹路径不改变项目记忆的 `project_id`。
+同一接口支持 `workspace_dir`、`permission_mode` 和 `approve_local_tools`。文件夹为已存在的绝对目录，传 `null` 或空白字符串使用托管会话目录。路径不影响记忆的 `project_id`。旧配置沿用宽松权限，未开启可选审批。
+
+### 运行模式和一次性审批
+
+| 模式 | 文件与命令行为 |
+|---|---|
+| `relaxed`（默认） | 允许访问本地路径并在主机上运行常规命令，仅用于可信任务。 |
+| `restricted` | 文件工具检查工作目录，命令采用白名单，仍在主机上运行。 |
+| `sandbox` | 仅托管目录，禁止外部 MCP 工具调用。命令和测试退出码验收使用一次性 Linux 容器，无宿主目录挂载，无外部网络。Docker 不可用时直接失败。 |
+
+在配置中心选择 Docker 沙箱并保存会解除当前会话对本地文件夹的绑定。文件工具负责持久化，命令对临时副本的更改随容器销毁。开发机需预先缓存 `python:3.12-alpine`，自定义可信镜像可配置 `AGENT_SANDBOX_IMAGE`。详见[镜像、预算与验证方法](evals/ISOLATION.md)。
+
+勾选“执行命令或写入文件前逐次确认”后，`bash`、写入和编辑工具会等待决策。MCP 工具调用和需要授权的 OpenCLI 操作始终要求确认。显式禁止的操作也不能通过审批放行。工具参数中的授权字段只表示模型判断，无法代替点击确认。浏览器会展示工具、会话、工作区及参数。请检查命令和文件内容，避免把凭据写进工具参数。常见密钥字段会在审批预览中隐藏，命令文本和其它工具日志可能包含明文。
+
+API 客户端应为每次聊天或恢复生成新的随机 32 字节密钥，编码为 64 个小写十六进制字符。只通过 `X-Approval-Key` 请求头传递，避免写进 URL、持久化存储或访问日志。
+
+1. 向 `POST /chat`、`POST /chat/stream` 或 `POST /runs/{run_id}/resume` 发起带该头的请求。
+2. 并发请求 `GET /sessions/{user_id}/{session_id}/approvals`，使用相同请求头，核对返回的 `pending`。
+3. 向 `POST /sessions/{user_id}/{session_id}/approvals/{id}` 发送同一请求头和 `{"approve":true}` 或 `{"approve":false}`。一次决策仅对应一个待执行调用。过期、串会话、通道不匹配或重复决策返回 409。
+
+审批仅适用于单进程本地部署。待处理请求保留在内存中，90 秒未确认则拒绝。缺少通道时受保护的调用直接拒绝。审批密钥只绑定本次调用，无法替代用户身份认证。运行指标分开显示通过、未通过和等待耗时。并发等待按重叠时间合并，执行耗时扣除等待，工具累计耗时包含等待。
 
 项目 Skill 绑定示例：`{"bindings":{"pdf":false,"code-review":true}}`。这仍是面向本地可信环境的逻辑隔离；`user_id` 来自请求参数，部署到多用户环境前必须增加身份认证，并由服务端确定用户和项目归属。
 
@@ -141,19 +208,19 @@ flowchart LR
   MCPTools --> FailureLog[tool_failures.json]
   MainAgent --> History[data/customer_service_history.json]
   SessionFS --> Artifacts[Artifacts HMAC 下载]
-  MainAgent -->|content / rag_step / tool_step / trace / artifacts| User
+  MainAgent -->|content / rag_step / tool_step / trace / metrics / artifacts| User
 ```
 
 ### 启动生命周期
 
 `backend/app.py` 的 FastAPI lifespan 按以下顺序初始化：
 
-1. 在后台线程预热 BGE embedding 模型。
+1. 检查并恢复中断的工作区提交，在后台线程预热 BGE embedding 模型。
 2. 校验模型实际输出维度是否等于 `MILVUS_DENSE_DIM`；不一致直接终止启动，避免向量维度污染集合。
 3. 扫描 `AGENT_SKILLS_DIR`，建立 Skills catalog，并把元数据同步到 `backend/config.json`。
 4. 读取 `backend/mcp_servers.json`，发现已启用 MCP server 的工具；失败只记录错误并继续启动。
 5. 初始化 LangChain 主 Agent，把固定工具、Skills 工具、subagent 网关和已发现 MCP 工具装配到工具面。
-6. 挂载 `frontend/` 静态文件，开始提供 Web 控制台。
+6. 初始化工作流检查点服务。若启用记忆，启动后台预热任务。应用通过挂载的 `frontend/` 静态目录提供 Web 控制台。
 
 推荐启动命令如下；它会正确触发 lifespan：
 
@@ -168,9 +235,9 @@ uv run uvicorn backend.app:app --host 127.0.0.1 --port 8080
 1. 前端将 `message/user_id/session_id` POST 到 `/chat/stream`。
 2. `ConversationStorage` 读取历史消息；历史过长时先摘要早期消息，并重置本轮 RAG/工具计数器。
 3. 主 Agent 先自行判断是直接回答、查询知识库、使用本地工具、调用 MCP，还是委派给 `skills_specialist`。
-4. 每次工具调用由 `tool_instrumentation.py` 包装，向 SSE 队列写入运行中、结果、错误或上限事件。
+4. `tool_instrumentation.py` 记录工具事件。直接执行时通过 SSE 队列发送，工作流在步骤执行节点返回后转发事件。
 5. 主 Agent 的最终文本以 `content` 事件流式返回；模型节点变化时发送 `content_boundary`，前端将多个回答片段显示为独立消息块。
-6. 回答结束后发送 `trace`（只有发生 RAG 时才有）和 `artifacts`，随后发送 `[DONE]`，并把消息、引用和文件清单持久化。
+6. 正常执行结束时按需发送 `acceptance`、`trace`，保存消息和运行信息，再返回可用的 `metrics`、`artifacts` 和 `[DONE]`。
 
 SSE 事件类型：
 
@@ -179,13 +246,16 @@ SSE 事件类型：
 | `content` | 增量回答文本。 |
 | `content_boundary` | 主 Agent 模型消息边界，前端开始新的回答片段。 |
 | `rag_step` | 知识库召回、评分、改写、auto-merging 等阶段。 |
-| `tool_step` | 工具开始、完成、失败或达到上限。 |
+| `tool_step` | 工具开始、完成、失败或达到上限。`step.replayed=true` 表示重放已有回执。 |
+| `workflow` | 运行 ID、状态、能否恢复及需要人工处理的中断。 |
 | `plan` | 规划器拆解出的子任务清单与各自状态。 |
 | `plan_step` | 规划、执行、反省、完成等阶段的进度标记。 |
 | `execute` | 单个子任务状态变更（in_progress / done / failed）。 |
 | `reflect` | 反省结论（continue / complete / stop）与计划调整说明。 |
-| `trace` | 完整 RAG trace 和引用片段。无知识库引用时不会发送。 |
-| `artifacts` | 当前会话 `deliverables/` 目录中可下载的最终产物清单。 |
+| `acceptance` | 直接执行或 Goal 模式的验收结果。工作流的检查结果见 `execute.check_results` 与运行详情。 |
+| `trace` | RAG 检索状态和引用片段。检索异常或空结果也可携带轨迹。 |
+| `metrics` | `{"type":"metrics","metrics":{...}}`，含模型调用、用量、工具计数、计时及可选费用。 |
+| `artifacts` | 直接执行返回会话交付文件，工作流返回当前运行已提交的产物。 |
 | `error` | 流式过程中发生的模型或工具错误。 |
 | `[DONE]` | 流结束标记。 |
 
@@ -204,20 +274,49 @@ flowchart TD
   Sparse --> Write
 
   Query[用户问题] --> Hybrid[Milvus dense+sparse hybrid search]
+  Hybrid -->|检索失败| Unavailable[报告不可用]
   Hybrid --> RRF[RRF 融合]
   RRF --> Merge[auto-merging: L3 -> L2 -> L1]
   Merge --> Rerank[可选 rerank]
   Rerank --> Grade[相关性评分]
   Grade -->|通过| Answer[交给模型生成]
   Grade -->|不足/无结果| Expand[Step-back / HyDE / complex]
-  Expand --> Hybrid
+  Expand --> Fusion[扩展召回与跨分支 RRF]
+  Fusion --> Original[按原问题可选重排后交给模型]
 ```
 
-文档上传的原子性规则：先把内容写入临时文件，成功解析并生成 L3 叶子块后才替换 `data/documents/<filename>`；随后删除同名旧向量并写入新向量。解析或入库失败时不会提前删除旧源文件，向量写入失败也会回滚同名新向量。支持格式为 `.pdf`、`.docx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`、`.csv`、`.txt`。
+同名文档更新时，先暂存并解析，按独立版本写入 `data/documents/.versions/<version>/<filename>`、Milvus 叶子块和本地父块。成功后更新 SQLite 活动版本指针，检索与文档列表按该指针过滤。切换前失败仍能使用旧版本，清理失败会登记为待处理。支持格式为 `.pdf`、`.docx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`、`.csv`、`.txt`。
+
+`rag_trace.retrieval_mode` 可以区分下面几种情况。
+
+| 标记 | 含义与处理 |
+| --- | --- |
+| `hybrid` / `dense` | 有稀疏词项时走 Milvus 双路检索并用 RRF 融合。查询稀疏向量为空时只走 dense。 |
+| `hybrid_empty` / `dense_empty` | 查询执行成功但没有相关片段，初次空召回可触发查询扩展。 |
+| `failed` | 检索不可用，无法判断知识库是否有答案。初次检索失败时跳过问题改写。 |
+| `partial` | 部分扩展分支出错，仍有可用证据。`retrieval_branches` 记录各分支状态。 |
+
+扩展检索对可用分支执行 RRF，排除已被相关性判级明确否决的初始证据。可选重排以原问题为准。`rerank_attempted` 表示发起请求，`rerank_applied` 表示实际采用结果。收到 503、空结果或非法排名时保留原顺序并记录 `rerank_error`。
+
+### 稀疏索引版本与迁移
+
+[稀疏编码](backend/embedding.py)在新词表上默认使用 v2，保留 `E1001`、`STM32F103` 和 `v1.2.3` 等完整标识。文档侧只存饱和词频（BM25 的 `b=0`），查询侧按当前语料统计计算一次 IDF。新增文档后，旧文档的存储权重不依赖原批次的语料统计。已有 v1 词表继续使用 v1 编码，包含后续写入。若词表损坏或版本不支持，先恢复匹配的备份。
+
+**已有集合切换到 v2 需要重建稀疏索引。** 词表中的词项编号必须与 Milvus 稀疏维度对应。保留旧词表和集合的配对，避免单独删除词表或直接改版本号。
+
+使用[重建脚本](backend/rag_reindex.py)可复用原有 dense 向量。保持现有源库配置，在仓库根目录先预检。目标集合和词表路径均须尚未创建。
+
+```powershell
+.\.venv\Scripts\python.exe backend/rag_reindex.py --target-collection embeddings_bge_m3_v2 --target-state data/bm25_v2.json
+```
+
+1. 核对输出的源集合、目标、向量维度和 `active_leaf_count`。暂停文档写入，备份原配置、旧集合、词表、`data/document_versions.sqlite3`、`data/parent_chunks.json` 和源文件。
+2. 在同一命令末尾加 `--apply`。脚本复制活动叶块并重建稀疏向量，核对数量和活动版本，再发布词表。失败时请保留旧配置，检查目标是否已部分写入。
+3. 看到 `created: true` 后，按输出成对修改 `MILVUS_COLLECTION` 和 `BM25_STATE_PATH` 并重启。核对文档列表、相近型号检索和 `rag_trace.sparse_version=2` 后恢复写入。未新增写入时可成对切回旧配置。脚本不会自动切换应用或删除旧集合。
 
 ## 运行逻辑
 
-本节按“时间顺序”描述一轮对话从浏览器到模型/工具、再回到浏览器的完整运行路径，并画出**多轮上下文如何在同一个会话里保持连贯**。图中的分支对应 `agent.py` 里的 `_should_plan_execute()` 门控：简单问答走单次 Agent 循环，多步骤任务走可持久化的 plan-and-execute 工作流。
+下图展示一轮普通托管对话和多轮上下文传递。默认开启 `PLAN_EXECUTE_ENABLED` 时，多步骤任务或带验收条件的请求进入可恢复工作流，其余问题直接交给主 Agent。Goal 模式和选定本地文件夹的请求走直接执行。
 
 ### 端到端运行时序
 
@@ -238,7 +337,7 @@ sequenceDiagram
     F->>R: POST /chat/stream(message, user_id, session_id)
     R->>A: chat_with_agent_stream()
     A->>S: load(user_id, session_id) 读取历史
-    S-->>A: 历史消息（超过 50 条则先摘要旧消息）
+    S-->>A: 历史消息（超过条数或字符上限时摘要早期消息）
     A->>M: search_scoped_context 仅检索授权范围
     M-->>A: 带来源的相关记忆（仅本轮注入）
     alt 简单问答（未命中多步骤门控）
@@ -262,7 +361,7 @@ sequenceDiagram
         A->>X: 异步提交用户消息
         X->>M: 写入配置指定的 namespace（默认会话）
     end
-    A-->>R: SSE trace(如有RAG) / artifacts / [DONE]
+    A-->>R: SSE trace(如有RAG) / metrics / artifacts / [DONE]
     R-->>F: 流式事件（text/event-stream）
     F-->>U: 渲染回答 + 工具/RAG 轨迹
 ```
@@ -272,7 +371,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     A[用户输入 与 session_id] --> B[_prepare_messages]
-    B --> C{历史长度超过 50}
+    B --> C{历史超过 50 条或含本轮请求超过 50000 字符}
     C -->|是| D[最早消息摘要后拼接近期消息]
     C -->|否| E[保留完整历史]
     D --> F[build_resource_context 解析 Skill 与记忆]
@@ -291,7 +390,7 @@ flowchart TD
 
 - **历史持久化**：`ConversationStorage` 只保存真实对话轮次（用户 + 助手）；`build_resource_context` 注入的 Skill 目录和记忆只用于当前模型调用，不随历史落库。
 - **记忆分流**：每轮都会进入当前会话历史；有长期价值的用户消息另由后台任务写入当前会话配置的默认记忆范围。
-- **上下文的两个消费者**：简单问答把完整消息序列直接交给 `create_agent`；多步骤任务把历史序列化进 `WorkflowState.history`，再由规划器和每个步骤执行器分别读取，保证跨步骤、跨轮次的起点/目的地/已确认选择不丢失。
+- **历史压缩**　简单问答使用本轮整理的消息，工作流把同一份历史视图序列化进 `WorkflowState.history`，供规划器和步骤执行器读取。历史超过 50 条，或连同本轮请求序列化后超过 50,000 字符时，模型视图会用摘要替代早期消息。原始对话仍保留，摘要可能遗漏细节。
 - **工具轨迹**：核心工具、MCP、知识库检索、Skill/子代理调用都经 `tool_instrumentation.py` 包装成 `tool_step` / `rag_step` 事件推送 SSE，前端据此叠加渲染“检索与调用轨迹”。
 
 ## OpenCLI Skill 详解
@@ -364,7 +463,7 @@ opencli browser lcagent state
 
 ### OpenCLI 权限与安全
 
-- registry 标记为 `access=read` 的查询可在 Bash 中以 `opencli_access="read"` 执行。
+- registry 标记为 `access=read` 的查询可声明 `opencli_access="read"`。若移除模型声明后策略要求审批，仍等待本次人工确认。
 - 登录、刷新登录态、点击、输入、发布、发消息、关注、上传、删除、归档、支付、插件安装和任意 `eval` 属于副作用；只有委派任务明确要求时才允许，并设置 `user_authorized_side_effect=true`。
 - P4 命令、高风险删除/上传/eval/auto-approve、公开 daemon（`0.0.0.0`/`--public`）会被 `bash_tool.py` 拒绝。
 - 不输出 cookie、Authorization header、私有网络响应体或下载文件内容，除非用户明确要求。
@@ -384,7 +483,8 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `docker-compose.yml` | 启动 etcd、MinIO、Milvus standalone 和可选 Attu；不启动 FastAPI。 |
 | `main.py` | 当前只打印 LangChain 版本，不是 Web 服务入口。 |
 | `README.md` | 本项目架构、部署、运维和开发说明。 |
-| `docs/assets/nebulanest-flow.png` | 项目流程图等文档素材。 |
+| `evals/` | 交付回放、模型配对、Milvus 检索、记忆与命令隔离实验、逐条结果和回归入口。 |
+| `docs/agent-review/`、`docs/interviews/` | 故障复现实验、面试演示手卡与招聘调研资料。 |
 | `agent_workspace/README.md` | Skill 包目录约定、运行工作区隔离和迁移来源说明。 |
 
 ### 后端入口、路由与数据模型
@@ -392,7 +492,7 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | 路径 | 作用 |
 | --- | --- |
 | `backend/app.py` | 创建 FastAPI 应用、lifespan 初始化、CORS、静态文件挂载和 uvicorn 入口。 |
-| `backend/api.py` | 聚合聊天、配置、会话、Artifact、文档五类路由。 |
+| `backend/api.py` | 聚合聊天、配置、会话、工作流、Artifact 和文档等路由。 |
 | `backend/schemas.py` | Pydantic 请求/响应模型，约束聊天、文档、MCP、Skill、会话和 Artifact 数据结构。 |
 | `backend/routes_chat.py` | `/chat` 和 `/chat/stream`；将模型异常转换为 HTTP/SSE 错误。 |
 | `backend/routes_documents.py` | 文档上传、列表、删除；扩展名/文件名/50MB 校验、staging、解析和 Milvus 写入。 |
@@ -415,8 +515,10 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `backend/local_runtime_service.py` | 在会话临时目录启动单条本地命令，设置 TMP/TEMP、超时、输出长度和环境变量过滤。 |
 | `backend/runtime_context.py` | 当前 user/session 上下文、会话目录键、异步锁和会话目录删除。 |
 | `backend/workflow_graph.py` | 可持久化的规划、步骤事务、验证、补偿、人工恢复和结束状态图。 |
+| `backend/acceptance.py` | 解析和执行文件、表格和测试检查，供直接执行、工作流及 Goal 复用。 |
+| `backend/run_metrics.py` | 请求级及节点级模型与工具计量、费用估算、工作流累计。 |
 | `backend/checkpoint_service.py` | 管理 SQLite checkpointer、run 索引、状态历史、恢复和 time travel。 |
-| `backend/workspace_transaction.py` | 步骤级 staging、快照、提交、补偿回滚与幂等工具回执。 |
+| `backend/workspace_transaction.py` | 步骤级暂存、快照、提交、分叉、文件哈希和工具回执。 |
 | `backend/subagents.py` | 懒加载 `skills_specialist`，提供 `load_subagent` 和 `delegate_to_skill_agent` 两个主 Agent 网关。 |
 | `backend/tool_instrumentation.py` | 为工具增加调用开始/结果/错误/上限事件，并把事件推送给 SSE。 |
 | `backend/search_tool.py` | `search_knowledge_base` 知识库检索工具与检索状态格式化。 |
@@ -446,7 +548,8 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `backend/parent_chunk_store.py` | 将 L1/L2 父块保存到本地 `data/parent_chunks.json`，供 auto-merging 回溯。 |
 | `backend/rag_state.py` | LangGraph RAG 状态结构和文档上下文格式化。 |
 | `backend/rag_pipeline.py` | 初始召回、相关性评分、查询改写、扩展召回和最终 trace 的 LangGraph 主图。 |
-| `backend/rag_expanded.py` | Step-back/HyDE/complex 分支召回、去重和分支 metadata 合并。 |
+| `backend/rag_expanded.py` | 扩展分支召回、RRF 融合、按原问题重排及部分失败处理。 |
+| `backend/rag_reindex.py` | 预检并按需在新集合和词表上重建稀疏索引。 |
 | `backend/rag_utils.py` | dense+sparse 召回、Milvus hybrid 查询和 RRF 编排。 |
 | `backend/retrieval_steps.py` | 父块 auto-merging、去重、可选 rerank API 调用和检索 metadata。 |
 | `backend/query_expansion.py` | Step-back 问题/答案、HyDE 假设文档和扩展查询生成。 |
@@ -461,6 +564,7 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `frontend/script.js` | 将 `window.NebulaNestApp` 挂载到 `#app`。 |
 | `frontend/js/app-core.js` | Vue 状态、视图切换、localStorage、会话初始化、基础 UI 方法。 |
 | `frontend/js/chat.js` | 发送消息、读取 SSE、消息分段、停止请求、历史会话加载。 |
+| `frontend/js/tasks.js` | 任务中心、节点用量、验收和恢复操作。 |
 | `frontend/js/knowledge.js` | 文件选择、扩展名/50MB 前端校验、上传、刷新和删除文档。 |
 | `frontend/js/config.js` | MCP/Skill 配置中心、刷新 catalog、添加/删除配置。 |
 | `frontend/js/formatters.js` | Markdown、代码高亮、来源信息、工具调用分组、文件图标和大小格式化。 |
@@ -487,6 +591,8 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `backend/tests/test_routes_documents.py` | 文件名校验、50MB 限制、staging 和失败时保留旧源文件。 |
 | `backend/tests/test_skill_service.py` | Skill frontmatter、catalog、正文/资源加载和路径逃逸防护。 |
 | `backend/tests/test_tool_instrumentation.py` | 工具调用事件、结果分组和调用上限。 |
+| `backend/tests/test_tool_replay.py`、`backend/tests/test_fork_transactions.py` | 重试顺序、未知副作用、分叉版本和下载一致性。 |
+| `backend/tests/test_run_metrics.py`、`backend/tests/test_rag_reliability.py` | 用量计量、稀疏编码、检索异常和重排回退。 |
 | `backend/tests/__init__.py` | 测试包标记。 |
 
 ### Skills 包
@@ -516,7 +622,9 @@ description: What it does and when the specialist should use it.
 | --- | --- | --- |
 | `data/documents/` | 上传后保存的原始文档。 | 否，通常加入 Git 忽略。 |
 | `data/parent_chunks.json` | L1/L2 父块 DocStore。 | 否。 |
-| `data/bm25_state.json` | BM25 词表和 df 统计（启用持久化时）。 | 否。 |
+| `data/bm25_state.json` | 默认稀疏词表、编码版本和文档频率，需与对应集合一起备份。 | 否。 |
+| `data/document_versions.sqlite3` | 活动文档版本指针和待清理记录。 | 否。 |
+| `data/workflow_checkpoints.sqlite`、`data/workflow_runs.json` | 工作流检查点与运行索引。 | 否。 |
 | `data/customer_service_history.json` | 按 user/session 保存的消息、RAG trace、Artifact 清单。 | 否。 |
 | `data/tool_failures.json` | MCP、OpenCLI、Milvus、知识库等失败诊断记录。 | 否，不提供公开只读页面。 |
 | `data/bash_audit.json` | Bash 权限决策、规则、命令摘要、用户/session 和退出码。 | 否。 |
@@ -699,17 +807,18 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 
 ## 配置说明
 
-所有变量由 `backend/settings.py` 读取；相对路径以项目根目录为基准。
+`backend/settings.py` 加载 `.env`。多数路径以项目根目录为基准，`BM25_STATE_PATH` 自定义相对路径以启动目录为基准，建议配置绝对路径。模型价格由 `backend/run_metrics.py` 读取。
 
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
 | `CHAT_MODEL` | `deepseek-v4-flash` | 主 Agent 对话模型。 |
 | `CHAT_API_KEY` | 空 | 主模型和查询扩展所需 Key。 |
+| `MODEL_PRICES_PER_MILLION` | 空 | 每个模型每百万输入和输出 token 的单价映射，参见[计量示例](#运行指标与费用估算)。 |
 | `CHAT_BASE_URL` | `https://api.deepseek.com` | OpenAI-compatible 模型服务地址。 |
 | `GRADE_MODEL` | `deepseek-v4-flash` | RAG 文档相关性评分模型。 |
 | `QUERY_EXPANSION_MODEL` | `CHAT_MODEL` | Step-back/HyDE/路由模型。 |
 | `AGENT_TOOL_CALL_LIMIT` | `250` | 单次 Agent 执行的工具调用上限；同时影响 LangGraph recursion limit，与 100 轮 Agent 循环熔断独立。 |
-| `PLAN_EXECUTE_ENABLED` | `true` | 为多步骤任务启用“规划 → 执行 → 反省调整”模式；简单问答仍走单次直答。 |
+| `PLAN_EXECUTE_ENABLED` | `true` | 为托管会话中带检查条件或多步骤的普通请求启用持久化工作流。 |
 | `PLAN_EXECUTE_MAX_STEPS` | `6` | 单次任务最多拆解/执行的子任务步数上限。 |
 | `PLAN_EXECUTE_RESULT_MAX_CHARS` | `3000` | 反省时注入“上一步结果”的字符上限。 |
 | `WORKFLOW_CHECKPOINT_PATH` | `data/workflow_checkpoints.sqlite` | LangGraph SQLite 检查点数据库。 |
@@ -720,7 +829,7 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 | `EMBEDDING_DEVICE` | `cpu` | `cpu` 或可用的 `cuda`。 |
 | `EMBEDDING_DIM` | `1024` | embedding 预期维度。 |
 | `EMBEDDING_BATCH_SIZE` | `16` | 批量编码大小。 |
-| `BM25_STATE_PATH` | 空 | BM25 状态文件；空值使用 `data/bm25_state.json` 约定路径。 |
+| `BM25_STATE_PATH` | 空 | 空值使用 `data/bm25_state.json`。新词表默认 v2，已有 v1 继续沿用。参见[索引迁移](#稀疏索引版本与迁移)。 |
 | `MILVUS_HOST` | `127.0.0.1` | Milvus 主机。 |
 | `MILVUS_PORT` | `19530` | Milvus gRPC 端口。 |
 | `MILVUS_COLLECTION` | `embeddings_bge_m3` | Milvus collection 名称。切换 embedding 维度时应使用新集合并重新入库。 |
@@ -756,7 +865,7 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 
 聊天页顶部点击“选择文件夹”，浏览本机磁盘或输入绝对路径，再点击“使用此文件夹”。主 Agent 和 Skills 小 Agent 的文件工具与命令会使用同一个选中目录；选择后可点击“不选文件夹运行”切回独立会话目录。每个会话分别保存文件夹和权限设置，刷新页面或切回历史会话会恢复它们。
 
-配置中心的“当前会话资源”也支持直接填写文件夹路径和切换宽松／受限权限，点击“保存会话配置”后生效。任务运行期间不能修改这项配置。
+配置中心的“当前会话资源”也支持直接填写文件夹路径和切换[三种权限与逐次审批](#运行模式和一次性审批)，点击“保存会话配置”后生效。任务运行期间不能修改这项配置。
 
 直接在聊天框输入问题。需要知识库时可明确说“根据知识库回答”；需要网页/下载/浏览器时，主 Agent 会委派 OpenCLI Skill。最终下载文件保存在当前工作目录的 `deliverables/`，并显示在回答下方的 Artifact 卡片中。删除会话只清理应用管理的会话数据，不删除所选本地项目文件夹。切换文件夹后，原文件夹的产物下载链接会失效，切回原目录后可以再次获取。
 
@@ -770,13 +879,13 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 
 ### 知识库回答的引用显示
 
-前端只在消息包含有效 RAG 引用片段时显示“检索与调用轨迹”；普通闲聊、工具回答或无引用回答不会显示空的检索面板。引用中会标明文件名、文件类型、页码、检索来源和可用分数。
+前端在消息包含有效 RAG 引用片段时显示引用，标明文件名、文件类型、页码、检索来源和可用分数。检索失败、部分失败或空结果有独立提示。扩展检索采用最终证据，避免把被拒绝的初始片段当作引用。
 
 ## 主要 API
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `POST` | `/chat` | 非流式对话，返回 `response`、可选 `rag_trace` 和 `artifacts`。 |
+| `POST` | `/chat` | 非流式对话，返回 `response`、`artifacts` 和可用的 `acceptance`、`workflow`、`metrics`、`rag_trace`。 |
 | `POST` | `/chat/stream` | SSE 流式对话，事件见上文。 |
 | `GET` | `/documents` | 列出 Milvus 中按文件聚合的文档和叶子 chunk 数。 |
 | `POST` | `/documents/upload` | 上传并解析文档、生成向量、写入 Milvus。单文件上限 50MB。 |
@@ -790,8 +899,9 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 | `GET` | `/runs/{run_id}` | 获取当前工作流状态。 |
 | `GET` | `/runs/{run_id}/checkpoints` | 获取该运行的检查点历史。 |
 | `POST` | `/runs/{run_id}/resume` | 使用 `retry/modify/skip/abort` 恢复人工中断的运行。 |
-| `POST` | `/runs/{run_id}/fork` | 从指定检查点更新状态，可选继续执行。 |
-| `POST` | `/runs/{run_id}/rollback` | `/fork` 的显式回滚别名。 |
+| `POST` | `/runs/{run_id}/fork` | 从指定检查点新建子运行，可选继续执行，返回新运行状态。 |
+| `POST` | `/runs/{run_id}/rollback` | `/fork` 的别名，保留源运行。 |
+| `GET` | `/runs/{run_id}/artifacts/{step_id}/{artifact_path}` | 通过运行详情返回的签名链接下载已提交的版本。 |
 | `GET` | `/runtime-config` | 查看脱敏后的 Skills、MCP、发现状态和 Bash 规则。 |
 | `POST` | `/runtime-config/refresh` | 重新扫描 Skills、重新发现 MCP 并热重载主 Agent。 |
 | `POST` | `/runtime-config/mcp` | 新增或更新 MCP server。 |
@@ -806,7 +916,7 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 
 - 会话默认为 `relaxed`：允许常规本地命令、绝对路径、父目录访问及 shell 组合。配置中心可改为 `restricted`，恢复工作目录内的文件访问与 Bash 命令白名单。
 - 两种模式都保留提权、关机、磁盘格式化、系统配置破坏、下载后直接执行和高风险 OpenCLI 的审查；OpenCLI 外部写操作仍须由用户明确要求，并使用独立命令进行审查。
-- Artifact 下载始终限制在当前工作目录的 `deliverables/`，拒绝绝对路径、`..` 和符号链接；本地文件夹的下载 token 绑定到该目录。
+- 会话下载限定在当前目录的 `deliverables/`，工作流下载限定在对应运行和步骤的已提交版本。拒绝绝对路径、`..` 和符号链接。下载链接含授权 token，分享日志前先隐藏链接。
 - stdio MCP 会复用 Bash 审查，拒绝内联解释器代码和未使用 `--no-install` 的 `npx`；不要在配置中放远程安装命令。
 - MCP URL、headers、args、env 通过 API 返回时会脱敏；真实密钥只应来自环境变量占位符。
 - `ARTIFACT_SIGNING_KEY` 应在生产环境显式设置并安全保管；更换 key 会使旧下载链接失效。
@@ -869,6 +979,23 @@ uv run uvicorn backend.app:app --host 127.0.0.1 --port 8080
 FastAPI 默认 8080，Milvus 19530/9091，Attu 8083，MinIO 9008/9081。可以修改宿主端口映射，但 `.env` 中的 `MILVUS_PORT` 必须与实际暴露的 gRPC 端口一致。
 
 ## 开发与测试
+
+### 可复现回归
+
+在仓库根目录运行以下命令。先安装 Python 开发依赖，前端测试需要在 `frontend/` 安装 npm 依赖。详见[评测协议与原始记录](evals/README.md)。
+
+```powershell
+# 核对已保存的样本哈希、分母、逐条结果与调研索引
+.\.venv\Scripts\python.exe -B evals/check.py
+# 按相对 HEAD 的本地改动和新增文件选测
+.\.venv\Scripts\python.exe -B evals/check.py --changed
+# 同时执行前端、隔离后端、评测单测和 120 次交付回放
+.\.venv\Scripts\python.exe -B evals/check.py --all
+# 本地准备好 BGE-M3、spaCy、Milvus 和 Docker 镜像后，加跑检索、记忆和隔离测试
+.\.venv\Scripts\python.exe -B evals/check.py --all --milvus --docker
+```
+
+全量检索检查连接 `127.0.0.1:19530`，需先准备本地模型和 Milvus。评测结果写入临时目录，不会覆盖仓库中的基线。若本次专门用 Compose 启动了测试容器，验证后在项目根目录执行 `docker compose down` 清理本次容器。保留已有数据卷。
 
 ### 语法检查
 
