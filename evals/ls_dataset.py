@@ -70,7 +70,7 @@ def check_examples(examples, rows):
     return ordered
 
 
-def remote_examples(client, name, rows):
+def remote_examples(client, name, rows, *, description=None):
     from langsmith.utils import LangSmithNotFoundError
 
     try:
@@ -79,7 +79,8 @@ def remote_examples(client, name, rows):
         dataset = client.create_dataset(
             name,
             metadata={"runtime": {}, "source": "Agent Console / evals/manuals"},
-            description=(
+            description=description
+            or (
                 "Agent Console 技术文档检索。5 份公开文档，16 道单证据、8 道双证据、"
                 "8 道无答案题。仅评分检索证据，不调用生成模型。"
             ),

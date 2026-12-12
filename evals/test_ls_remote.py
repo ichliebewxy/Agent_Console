@@ -72,6 +72,16 @@ def test_indexing_delays_only_retry_readback(upload):
     client.evaluate.assert_not_called()
 
 
+def test_indexed_root_can_precede_its_output_patch(upload):
+    client, checked, runs, scores = upload
+    initial = SimpleNamespace(**{**vars(runs[0]), "outputs": None})
+    client.list_runs.side_effect = [[initial, runs[1]], runs]
+    client.list_feedback.return_value = scores
+    ls_results.confirm_upload(client, "experiment", checked)
+    assert client.list_runs.call_count == 2
+    client.evaluate.assert_not_called()
+
+
 def test_wrong_remote_score_cannot_pass_even_with_expected_count(upload):
     client, checked, runs, scores = upload
     scores[0].score = -1

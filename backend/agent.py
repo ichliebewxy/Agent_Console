@@ -2,12 +2,14 @@
 
 import asyncio
 from contextlib import aclosing
+from dataclasses import replace
 
 import memory_service
 import plan_execute
 from agent_factory import build_main_agent
 from agent_state import (
     begin_rag_trace_capture,
+    current_tool_call_state,
     reset_tool_call_guards,
 )
 from artifact_service import list_run_artifacts, list_session_artifacts
@@ -34,6 +36,7 @@ from goal_mode import (
     agent_cycle_budget,
     prepare_goal_request,
 )
+from kb_turn import question_for
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
 from resource_context import build_resource_context
@@ -129,6 +132,18 @@ async def _prepare_turn(user_text, user_id, session_id, checks) -> ChatTurn:
     turn = ChatTurn(user_id, session_id, user_text, directive, [], [])
     if directive.response:
         return turn
+    question = question_for(user_text)
+    if question is not None and (directive.checks or directive.condition):
+        turn.directive = replace(
+            directive, response="请先结束当前 Goal 并移除验收条件，再单独使用 /kb。"
+        )
+        return turn
+    if question is not None:
+        begin_rag_trace_capture()
+        reset_tool_call_guards()
+        turn.knowledge_question = question
+        turn.raw_history = storage.load(user_id, session_id)
+        return turn
     turn.messages, turn.raw_history = _prepare_messages(
         directive.prompt, user_id, session_id
     )
@@ -137,6 +152,8 @@ async def _prepare_turn(user_text, user_id, session_id, checks) -> ChatTurn:
     ):
         turn.start_workflow()
     else:
+        if not directive.condition and not directive.checks:
+            current_tool_call_state()["question"] = user_text
         # Workflow steps build their own context in the staging workspace.
         turn.messages = await build_resource_context(
             turn.messages, directive.prompt, user_id, session_id

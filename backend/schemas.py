@@ -57,6 +57,10 @@ class RagTrace(BaseModel):
     expansion_type: str | None = None
     hypothetical_doc: str | None = None
     retrieval_stage: str | None = None
+    answer_status: Literal["answered", "abstained", "unavailable"] | None = None
+    answer_reason: str | None = None
+    citation_ids: list[int] | None = None
+    followup_queries: list[str] | None = None
     grade_model: str | None = None
     grade_score: str | None = None
     grade_route: str | None = None

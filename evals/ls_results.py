@@ -19,7 +19,7 @@ def evaluator(inputs, outputs, reference_outputs):
     ]
 
 
-def collect(rows, examples, method):
+def collect(rows, examples, method, score_fn=score):
     expected = {ex.id: ex for ex in examples}
     checked = {}
     for row in rows:
@@ -31,7 +31,7 @@ def collect(rows, examples, method):
             raise ValueError(f"Unexpected method for {example.inputs['case_id']}")
         feedback = row["evaluation_results"]["results"]
         values = {item.key: item.score for item in feedback}
-        metrics = score(example.inputs, run.outputs, example.outputs)
+        metrics = score_fn(example.inputs, run.outputs, example.outputs)
         if len(feedback) != len(values) or values != metrics:
             raise ValueError(
                 f"Missing or inconsistent feedback for {example.inputs['case_id']}"
@@ -81,6 +81,13 @@ def comparisons(examples, methods, sources):
     return list(by_id.values())
 
 
+def feedback_for(client, run_ids):
+    """Keep each request under one SDK page, even with all eight scores per run."""
+    ids = list(run_ids)
+    for start in range(0, len(ids), 8):
+        yield from client.list_feedback(run_ids=ids[start : start + 8])
+
+
 def confirm_upload(client, experiment_id, checked):
     """Account for indexing delay without launching an experiment twice."""
     client.flush()
@@ -96,6 +103,9 @@ def confirm_upload(client, experiment_id, checked):
             continue
         if {r.id for r in runs} != checked.keys() or len(runs) != len(checked):
             raise ValueError("Unexpected runs in LangSmith")
+        # A root can be indexed before the final output patch becomes visible.
+        if any(not run.outputs and not run.error for run in runs):
+            continue
         for run in runs:
             ex, output, _ = checked[run.id]
             if (
@@ -105,7 +115,7 @@ def confirm_upload(client, experiment_id, checked):
                 or run.outputs != output
             ):
                 raise ValueError("LangSmith target did not match its local example")
-        feedback = list(client.list_feedback(run_ids=list(checked)))
+        feedback = list(feedback_for(client, checked))
         actual = {(item.run_id, item.key): item.score for item in feedback}
         if len(feedback) == len(expected) and actual == expected:
             return

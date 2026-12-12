@@ -1,5 +1,6 @@
 """One turn and its execution result, shared by JSON chat and server-sent events."""
 
+import asyncio
 from dataclasses import dataclass
 from uuid import uuid4
 
@@ -9,10 +10,12 @@ from agent_state import (
     consume_tool_events,
     get_conversation_history,
     get_last_rag_context,
+    record_rag_trace,
     reset_tool_call_guards,
 )
 from chat_history import messages_from_history, serialize_history
 from goal_mode import AgentCircuitOpen, GoalDirective, run_goal_loop
+from kb_turn import single_tool_reply, strict_lookup
 from langchain_core.messages import HumanMessage
 from resource_context import build_resource_context
 from run_metrics import accumulate, current_metrics
@@ -35,6 +38,7 @@ class ChatTurn:
     workflow: dict | None = None
     acceptance: dict | None = None
     response: str = ""
+    knowledge_question: str | None = None
 
     def start_workflow(self):
         self.initial = initial_workflow_state(
@@ -125,7 +129,14 @@ async def _checked_direct_turn(worker, user_text, directive, messages):
 async def invoke_turn(turn: ChatTurn, worker, model, storage, *, on_progress=None):
     """Goal and delivery checks must finish before publishing a response."""
     directive = turn.directive
-    if directive.condition:
+    if turn.knowledge_question is not None:
+        if not turn.knowledge_question:
+            turn.response = "请在 /kb 后输入要查证的问题。"
+            return
+        decision, trace = await asyncio.to_thread(strict_lookup, turn.knowledge_question)
+        record_rag_trace(trace)
+        turn.response = decision.text
+    elif directive.condition:
         turn.response = await run_goal_loop(
             worker,
             model,
@@ -150,7 +161,7 @@ async def invoke_turn(turn: ChatTurn, worker, model, storage, *, on_progress=Non
                 {"messages": turn.messages},
                 config={"recursion_limit": RECURSION_LIMIT},
             )
-            turn.response = extract_response(result)
+            turn.response = single_tool_reply() or extract_response(result)
         except AgentCircuitOpen as exc:
             turn.response = str(exc)
 

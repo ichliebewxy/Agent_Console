@@ -113,6 +113,44 @@ test("chat message and task center share checks, recovery actions and metrics", 
   assert.equal(requests.filter(r => r.url === "/runs/run/resume").length, 2);
 });
 
+test("RAG citations follow final chunk IDs in both message and sidebar", async t => {
+  const { get, window } = await mount(t, [
+    { text: "见 [3]、[1]、[5] 和 [4]", ragTrace: {
+      answer_status: "answered", answer_reason: "supported", citation_ids: [3, 0, "2", 1.5, 6, 1, 3, 5, 4],
+      initial_retrieved_chunks: [{ filename: "old.txt" }],
+      retrieved_chunks: ["one", "unused", "three", "four", "five"].map(name => ({ filename: name + ".txt", text: name })),
+    } },
+  ]);
+  for (const selector of [".sources", ".context-sources"]) {
+    const names = [...get(selector).querySelectorAll("strong")].map(el => el.textContent);
+    assert.deepEqual(names, ["[3] three.txt", "[1] one.txt", "[5] five.txt", "[4] four.txt"]);
+  }
+  assert.doesNotMatch(window.document.body.textContent, /unused|old.txt/);
+});
+
+test("RAG abstentions, outages and invalid citations never present candidates as sources", async t => {
+  const { window } = await mount(t, [
+    { answer_status: "answered", citation_ids: [false, "1", -1, 2] },
+    { answer_status: "answered" },
+    { answer_status: "abstained", answer_reason: "no_candidates" },
+    { answer_status: "abstained", answer_reason: "insufficient_evidence" },
+    { answer_status: "abstained", answer_reason: "private-provider-message", citation_ids: [1] },
+    { answer_status: "unavailable", answer_reason: "invalid_citation" },
+    { answer_status: "unavailable", answer_reason: "invalid_output" },
+    { answer_status: "unavailable", answer_reason: "model_unavailable" },
+    { answer_status: "unavailable", answer_reason: "retrieval_failed", citation_ids: [1] },
+  ].map(state => ({
+    text: "回复", ragTrace: { ...state, retrieved_chunks: [{ filename: "ignored.txt" }] },
+  })));
+  const { document } = window;
+  assert.equal(document.querySelector(".sources, .context-sources"), null);
+  assert.doesNotMatch(document.body.textContent, /ignored.txt|private-provider-message/);
+  const notices = [...document.querySelectorAll(".from-agent [role=status]")].map(el => el.textContent);
+  assert.equal(notices.length, 7);
+  const expected = [/未找到/, /证据不足/, /证据不足/, /引用/, /模型返回/, /回答服务/, /知识库暂不可用/];
+  notices.forEach((text, i) => assert.match(text, expected[i]));
+});
+
 test("configuration, memory and document panels preserve their requests and form state", async t => {
   const { get, click, change, requests, window, flush } = await mount(t);
   await click('[aria-label="打开运行配置"]');

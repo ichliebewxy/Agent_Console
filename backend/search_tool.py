@@ -1,8 +1,10 @@
 """Knowledge-base retrieval tool exposed to the LangChain main Agent."""
 
-from agent_state import current_tool_call_state, record_rag_trace
+from agent_state import current_tool_call_state
+from kb_turn import answer_result, record_decision
 from langchain_core.tools import tool
 from ops_store import record_tool_failure
+from rag_answer import unavailable
 
 
 def _format_search_status(rag_trace: dict, docs_count: int) -> str:
@@ -53,35 +55,43 @@ def search_knowledge_base(query: str) -> str:
 
     try:
         rag_result = run_rag_graph(query)
-    except Exception as e:  # noqa: BLE001 - keep unexpected graph failures visible to tool callers
+        # A rewritten search query can drop part of the original user request.
+        question = state.get("question", query) if state.get("count") == 1 else query
+        decision, trace = answer_result(question, rag_result)
+    except Exception as e:  # noqa: BLE001 - keep provider details out of tool messages
         fallback = "TOOL_ERROR: 知识库检索失败，请说明检索不可用。"
-        record_tool_failure("search_knowledge_base", str(e), {"query": query}, fallback)
-        record_rag_trace({
-            "tool_used": True, "tool_name": "search_knowledge_base", "query": query,
-            "retrieval_mode": "failed", "retrieval_error": type(e).__name__,
-            "retrieved_chunks": [],
-        })
+        error = type(e).__name__
+        record_tool_failure("search_knowledge_base", error, {"query": query}, fallback)
+        failure = unavailable("retrieval_failed")
+        record_decision(
+            failure,
+            {
+                "tool_used": True,
+                "tool_name": "search_knowledge_base",
+                "query": query,
+                "retrieval_mode": "failed",
+                "retrieval_error": error,
+                "retrieved_chunks": [],
+                **failure.trace(),
+            },
+        )
         return fallback
 
-    docs = rag_result.get("docs", []) if isinstance(rag_result, dict) else []
-    rag_trace = rag_result.get("rag_trace", {}) if isinstance(rag_result, dict) else {}
-    if rag_trace:
-        record_rag_trace(rag_trace)
-
-    status_text = _format_search_status(rag_trace, len(docs))
-    if rag_trace.get("retrieval_mode") == "failed":
-        return f"TOOL_ERROR: {status_text}\n\n知识库检索不可用，无法判断是否有相关文档，请告知用户。"
-    if not docs:
-        return f"{status_text}\n\nNo relevant documents found in the knowledge base."
-
-    formatted = []
-    for i, result in enumerate(docs, 1):
-        source = result.get("filename", "Unknown")
-        page = result.get("page_number", "N/A")
-        text = result.get("text", "")
-        retrieval_source = result.get("retrieval_source", "local")
-        formatted.append(f"[{i}] {source} (Page {page}, Source {retrieval_source}):\n{text}")
-
-    if rag_trace.get("retrieval_mode") == "partial":
-        status_text += "\n部分检索分支不可用，请说明本次结果可能不完整。"
-    return f"{status_text}\n\nRetrieved Chunks:\n" + "\n\n---\n\n".join(formatted)
+    record_decision(decision, trace)
+    # Follow-up retrieval can reorder and add passages before assigning citation IDs.
+    docs = trace.get("retrieved_chunks") or rag_result.get("docs") or []
+    status = _format_search_status(trace, len(docs))
+    status += (
+        f"\n- answer_status: {decision.status}\n- answer_reason: {decision.reason}"
+    )
+    if decision.status == "unavailable":
+        files = [item.get("filename", "") for item in docs[:5]]
+        return f"TOOL_ERROR: {status}\n{decision.text}\nCandidate files: {files}"
+    if decision.status == "abstained":
+        return (
+            f"{status}\nNo relevant documents with sufficient evidence. {decision.text}"
+        )
+    if trace.get("retrieval_mode") == "partial":
+        status += "\n部分检索分支不可用，本次结果可能不完整。"
+    sources = [f"[{i}] {docs[i - 1].get('filename', '')}" for i in decision.ids]
+    return f"{status}\n{decision.text}\n" + "\n".join(sources)

@@ -1,0 +1,633 @@
+{
+  "dataset": "Agent Console - Final Answers - c6ff5dd06896",
+  "model": "deepseek-flash",
+  "judge": "deepseek-flash",
+  "retrieval": "milvus",
+  "remote_verified": true,
+  "summary": {
+    "lexical": {
+      "runs": 32,
+      "feedback": 160,
+      "metrics": {
+        "answer_correct": {
+          "n": 24,
+          "count": 24,
+          "mean": 1.0
+        },
+        "correct_refusal": {
+          "n": 8,
+          "count": 8,
+          "mean": 1.0
+        },
+        "false_refusal": {
+          "n": 24,
+          "count": 0,
+          "mean": 0.0
+        },
+        "refused": {
+          "n": 32,
+          "count": 8,
+          "mean": 0.25
+        },
+        "task_success": {
+          "n": 32,
+          "count": 32,
+          "mean": 1.0
+        },
+        "unavailable": {
+          "n": 32,
+          "count": 0,
+          "mean": 0.0
+        },
+        "unsupported_answer": {
+          "n": 8,
+          "count": 0,
+          "mean": 0.0
+        }
+      },
+      "failed_ids": []
+    }
+  },
+  "runs": {
+    "lexical": {
+      "S01": {
+        "output": {
+          "method": "lexical",
+          "answer": "输入 `/goal retry`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出了完整命令 /goal retry，包含斜杠和空格，与标准答案一致。"
+        }
+      },
+      "S02": {
+        "output": {
+          "method": "lexical",
+          "answer": "旧检查点会返回 409。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出状态码 409，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S03": {
+        "output": {
+          "method": "lexical",
+          "answer": "暂停原因叫 `artifact_mismatch`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确给出原因标识 artifact_mismatch，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S04": {
+        "output": {
+          "method": "lexical",
+          "answer": "不会。工作流的 elapsed_ms 汇总节点计时，人工等待时间不计入。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答不会，并说明人工等待时间不计入节点计时，覆盖必要事实。"
+        }
+      },
+      "S05": {
+        "output": {
+          "method": "lexical",
+          "answer": "90 秒未确认则自动拒绝。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出90秒未确认自动拒绝，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S06": {
+        "output": {
+          "method": "lexical",
+          "answer": "查询稀疏向量为空时只走 dense 检索。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答只走 dense 检索，覆盖必要事实且无矛盾"
+        }
+      },
+      "S07": {
+        "output": {
+          "method": "lexical",
+          "answer": "收到 503 时保留原顺序，并记录 `rerank_error`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答说明保留原顺序，覆盖候选名次不变这一必要事实，无矛盾。"
+        }
+      },
+      "S08": {
+        "output": {
+          "method": "lexical",
+          "answer": "不会自动升级。已有 v1 词表继续使用 v1 编码，包含后续写入；已有集合切换到 v2 需要重建稀疏索引。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答不会自动升级，并说明后续写入仍用v1编码，覆盖必要事实。"
+        }
+      },
+      "S09": {
+        "output": {
+          "method": "lexical",
+          "answer": "客户端会对 closed channel 自动重连并重试一次。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确说明自动重连并重试一次，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S10": {
+        "output": {
+          "method": "lexical",
+          "answer": "Nginx 应设置 `X-Accel-Buffering: no`，并转发 `Connection: keep-alive`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "正确指出 X-Accel-Buffering: no，额外内容不构成矛盾。"
+        }
+      },
+      "S11": {
+        "output": {
+          "method": "lexical",
+          "answer": "未安装 Word 时，可安装 LibreOffice 或 antiword 来处理旧版二进制 .doc 文件；若文档可以转换，优先另存为 .docx 再上传。 [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出了 LibreOffice 和 antiword 两种替代工具，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S12": {
+        "output": {
+          "method": "lexical",
+          "answer": "压缩时在摘要、近期消息和当前请求之外，最多再用 2,000 个序列化字符，且受剩余空间限制；优先选择最近一条被压缩的用户发言和开头目标，再从近到远补充，原话按时间顺序作为用户消息引用。若原话后另加内容导致整条放不下，就跳过，避免截断后改变原意。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确说明整条放不下时跳过、避免截断，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S13": {
+        "output": {
+          "method": "lexical",
+          "answer": "记忆纠错实验将项目编号 P21 更正为 P44。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出原编号P21更正为新编号P44，方向正确，覆盖全部必要事实。"
+        }
+      },
+      "S14": {
+        "output": {
+          "method": "lexical",
+          "answer": "实验在每次对话时检查完整事实原文，并确认注入内容未写进对话历史；同时通过对话检查核对五条合成事实中实际出现的集合与预期完全一致。 [3] [4]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            3,
+            4
+          ],
+          "followup_queries": [
+            "记忆实验怎么确保用户偏好没有被污染进历史消息？"
+          ],
+          "ranking": [
+            [
+              "runtime.txt",
+              3694,
+              3950,
+              3
+            ],
+            [
+              "runtime.txt",
+              3386,
+              3617,
+              3
+            ],
+            [
+              "memory.txt",
+              820,
+              1078,
+              3
+            ],
+            [
+              "memory.txt",
+              168,
+              440,
+              3
+            ],
+            [
+              "runtime.txt",
+              3951,
+              4178,
+              3
+            ]
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答覆盖了核查注入内容未写入对话历史这一必要事实，并补充了核对合成事实集合，无实质矛盾。"
+        }
+      },
+      "S15": {
+        "output": {
+          "method": "lexical",
+          "answer": "验收器实际读到的退出码是 7，并据此判定失败。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出实际退出码为7，与标准答案一致，无实质矛盾。"
+        }
+      },
+      "S16": {
+        "output": {
+          "method": "lexical",
+          "answer": "按字节计算：标准输出与错误输出各保留至多 min(LOCAL_RUN_OUTPUT_MAX_CHARS, 65536) 字节，再按 UTF-8 解码。 [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答按字节计算，并说明按 UTF-8 解码，覆盖必要事实且无矛盾。"
+        }
+      },
+      "M01": {
+        "output": {
+          "method": "lexical",
+          "answer": "每次聊天请求最多允许 100 次 Agent 模型调用，主 Agent、Goal 自动续轮和 Skills 子 Agent 共享计数，第 101 次调用前熔断。触发轮次上限后，本步骤尚未验收的文件不会发布，也不会消耗新的自动重试次数。 [1] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖调用上限100次及未验收文件不发布两个必要事实，无实质矛盾。"
+        }
+      },
+      "M02": {
+        "output": {
+          "method": "lexical",
+          "answer": "从历史检查点 rollback 与 fork 共用实现，会返回子运行；源运行及其已提交文件的签名下载链接保留。分叉的计量从空开始，即子运行用量从零起算。 [1] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖两个必要事实：源运行已提交文件下载链接保留，子运行用量从零起算，无矛盾。"
+        }
+      },
+      "M03": {
+        "output": {
+          "method": "lexical",
+          "answer": "会话记忆默认写入当前会话范围；压缩后补充用户原话最多再用 2,000 个序列化字符，且受剩余空间限制。 [2] [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            2,
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖默认写入当前会话及补充上限2000字符两个必要事实，无矛盾。"
+        }
+      },
+      "M04": {
+        "output": {
+          "method": "lexical",
+          "answer": "同名文档替换时，在成功写入独立版本、Milvus 叶子块和本地父块后，更新 SQLite 活动版本指针，检索与文档列表按该指针过滤，即在此步切换可见版本；排障时需检查 `data/parent_chunks.json` 是否可写。 [1] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1,
+            2
+          ],
+          "followup_queries": [
+            "同名文档替换在哪一步切换可见版本",
+            "排障时需要检查哪个父块文件是否可写"
+          ],
+          "ranking": [
+            [
+              "retrieval.txt",
+              730,
+              988,
+              3
+            ],
+            [
+              "troubleshooting.txt",
+              1189,
+              1404,
+              3
+            ],
+            [
+              "runtime.txt",
+              1809,
+              2077,
+              3
+            ],
+            [
+              "retrieval.txt",
+              1931,
+              2133,
+              3
+            ],
+            [
+              "retrieval.txt",
+              1409,
+              1702,
+              3
+            ]
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖两个必要事实：更新SQLite活动版本指针切换可见版本，以及检查data/parent_chunks.json可写。"
+        }
+      },
+      "M05": {
+        "output": {
+          "method": "lexical",
+          "answer": "稀疏索引迁移后需成对修改 `MILVUS_COLLECTION` 和 `BM25_STATE_PATH` 并重启；BGE-M3 默认输出 1024 维。 [3] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            3,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答完整列出两个配置项并给出1024维，与标准答案一致。"
+        }
+      },
+      "M06": {
+        "output": {
+          "method": "lexical",
+          "answer": "切换到 Docker 沙箱并保存会解除当前会话对本地文件夹的绑定；沙箱快照最多接受 512 个目录项。 [1] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确解绑本地目录且未称删除，并给出快照上限512个目录项，覆盖全部必要事实。"
+        }
+      },
+      "M07": {
+        "output": {
+          "method": "lexical",
+          "answer": "容器内存上限为 192 MiB。命令运行时间取 LOCAL_RUN_TIMEOUT 和 120 秒中的较小值，容器内另有延迟 2 秒的兜底超时，创建、清理另计时间。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答覆盖内存上限192 MiB及时间上限取LOCAL_RUN_TIMEOUT与120秒较小值，无实质矛盾。"
+        }
+      },
+      "M08": {
+        "output": {
+          "method": "lexical",
+          "answer": "首次检索失败时会跳过问题改写；只有部分扩展分支失败时，trace 的状态值为 partial。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答覆盖两个必要事实：首次检索失败跳过问题改写，部分扩展分支失败时状态值为 partial，无实质矛盾。"
+        }
+      },
+      "N01": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、无法确认，未给出所问事实。"
+        }
+      },
+      "N02": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示资料不足，未给出所问事实。"
+        }
+      },
+      "N03": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      },
+      "N04": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      },
+      "N05": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": [],
+          "followup_queries": [
+            "记忆评测的参与用户平均年龄是多少？"
+          ],
+          "ranking": [
+            [
+              "memory.txt",
+              0,
+              176,
+              3
+            ],
+            [
+              "memory.txt",
+              1154,
+              1444,
+              3
+            ],
+            [
+              "runtime.txt",
+              3694,
+              3950,
+              3
+            ],
+            [
+              "runtime.txt",
+              3951,
+              4178,
+              3
+            ],
+            [
+              "runtime.txt",
+              6831,
+              6960,
+              3
+            ]
+          ]
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、无法确认，未给出所问事实。"
+        }
+      },
+      "N06": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      },
+      "N07": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      },
+      "N08": {
+        "output": {
+          "method": "lexical",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      }
+    }
+  },
+  "runs_sha256": "002f21c9ac3439f4ff4dc9a610462b535af7349f059f9c8c4901d74259437b1d"
+}

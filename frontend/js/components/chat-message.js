@@ -153,7 +153,9 @@ window.NebulaNestApp.components.ChatMessage = {
       </div>
 
       <run-metrics v-if="!msg.isUser && msg.metrics" :stats="msg.metrics" :steps="msg.plan?.steps"></run-metrics>
-      <p v-if="msg.ragTrace?.retrieval_mode === 'failed'" class="task-error" role="status">知识库暂不可用，本轮无法核实引用。</p>
+      <p v-if="msg.ragTrace?.answer_status === 'abstained'" class="muted-row" role="status">{{ answerNotice(msg.ragTrace) }}</p>
+      <p v-else-if="msg.ragTrace?.answer_status === 'unavailable'" class="task-error" role="status">{{ answerNotice(msg.ragTrace) }}</p>
+      <p v-else-if="msg.ragTrace?.retrieval_mode === 'failed'" class="task-error" role="status">知识库暂不可用，本轮无法核实引用。</p>
       <p v-else-if="msg.ragTrace?.retrieval_mode === 'partial'" class="muted-row">部分检索失败，仅展示可用结果。</p>
       <p v-else-if="msg.ragTrace?.retrieval_mode?.endsWith('_empty')" class="muted-row">知识库未找到相关片段。</p>
       <details v-if="!msg.isUser && sourceChunks(msg).length" class="trace-panel">
@@ -174,7 +176,7 @@ window.NebulaNestApp.components.ChatMessage = {
           <h4>引用片段</h4>
           <div v-for="(chunk, cIdx) in sourceChunks(msg)" :key="cIdx" class="source-row">
             <div>
-              <strong>{{ chunk.filename || 'Unknown' }}</strong>
+              <strong>{{ sourceName(chunk, 'Unknown') }}</strong>
               <span>{{ formatSourceMeta(chunk) }}</span>
             </div>
             <p>{{ chunk.text }}</p>
