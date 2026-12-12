@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [近 30 天面经](../docs/interviews/README.md) · [简历与演示手卡](../docs/agent-review/interview.md)
 
-这里把[真实模型配对试验](#真实模型配对试验)、[固定候选回放](#验收策略对照)、[本地检索](#本地-milvus-检索消融)、[上下文与记忆](MEMORY.md)、[命令隔离](ISOLATION.md)和[工具审批](../backend/tests/test_tool_approvals.py)分开报告。常规检查复算已保存记录，不会发起付费请求。
+这里把[真实模型配对试验](#真实模型配对试验)、[固定候选回放](#验收策略对照)、[本地检索](#本地-milvus-检索消融)、[最终回答与拒答](ANSWERS.md)、[上下文与记忆](MEMORY.md)、[命令隔离](ISOLATION.md)和[工具审批](../backend/tests/test_tool_approvals.py)分开报告。常规检查复算已保存记录，不会发起付费请求。
 
 ## 修改评测代码时从哪里开始
 
@@ -17,6 +17,7 @@
 | 技术文档上传、检索和证据覆盖 | [bench_manuals.py](bench_manuals.py) · [manual_scoring.py](manual_scoring.py) · [manual_report.py](manual_report.py) |
 | LangSmith 数据集、检索目标与运行入口 | [ls_dataset.py](ls_dataset.py) · [ls_client.py](ls_client.py) · [bench_langsmith.py](bench_langsmith.py) |
 | 逐项判分、聚合与云端回读 | [ls_metrics.py](ls_metrics.py) · [ls_results.py](ls_results.py) |
+| 最终答案生成、云端评测和复核 | [协议及逐题数据](ANSWERS.md) · [bench_answers.py](bench_answers.py) · [answer_review.py](answer_review.py) |
 | 快照复算、按变更选择测试 | [verify_snapshots.py](verify_snapshots.py) · [check.py](check.py) |
 
 ## 真实模型配对试验

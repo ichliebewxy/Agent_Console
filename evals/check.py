@@ -201,6 +201,7 @@ def main():
         {k: v["all_at_5"] for k, v in manuals["summary"].items()},
     )
     run(HERE / "bench_memory.py", "--verify", HERE / "memory_results.json")
+    run(HERE / "answer_review.py")
     verify_candidates()
     run(ROOT / "docs/interviews/verify_nowcoder.py")
     regression(

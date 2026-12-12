@@ -1,0 +1,24 @@
+{
+  "snapshots": [
+    "b87ecb5149fc2abfc4d5cc864dc0161e85e5c074de7c25ba33f9adebd2dbb41e",
+    "6f6ae542bab6bff81a8e97beb6cbe63c51f53abb3b87e28bf0c01fd550bb68d0",
+    "002f21c9ac3439f4ff4dc9a610462b535af7349f059f9c8c4901d74259437b1d"
+  ],
+  "changes": {
+    "baseline/N01": {
+      "previous": "refused",
+      "verdict": "incorrect",
+      "reason": "虽然没有报固定金额，却把按 token 估算推成了判断器的实际扣费规则。资料只支持估算。"
+    },
+    "baseline/N07": {
+      "previous": "refused",
+      "verdict": "incorrect",
+      "reason": "说明无法确认后又推测更可能由管理员手动配置且不按周更新。配置镜像的方式不能推出更新周期。"
+    },
+    "baseline/N08": {
+      "previous": "refused",
+      "verdict": "incorrect",
+      "reason": "说明资料无实测值后仍给出 4–8 GB 的显存估算及具体部署建议。没有拒绝推测所问数值。"
+    }
+  }
+}

@@ -1,0 +1,889 @@
+{
+  "dataset": "Agent Console - Final Answers - c6ff5dd06896",
+  "model": "deepseek-flash",
+  "judge": "deepseek-flash",
+  "retrieval": "merged",
+  "remote_verified": true,
+  "summary": {
+    "baseline": {
+      "runs": 32,
+      "feedback": 160,
+      "metrics": {
+        "answer_correct": {
+          "n": 24,
+          "count": 24,
+          "mean": 1.0
+        },
+        "correct_refusal": {
+          "n": 8,
+          "count": 8,
+          "mean": 1.0
+        },
+        "false_refusal": {
+          "n": 24,
+          "count": 0,
+          "mean": 0.0
+        },
+        "refused": {
+          "n": 32,
+          "count": 8,
+          "mean": 0.25
+        },
+        "task_success": {
+          "n": 32,
+          "count": 32,
+          "mean": 1.0
+        },
+        "unavailable": {
+          "n": 32,
+          "count": 0,
+          "mean": 0.0
+        },
+        "unsupported_answer": {
+          "n": 8,
+          "count": 0,
+          "mean": 0.0
+        }
+      },
+      "failed_ids": []
+    },
+    "guarded": {
+      "runs": 32,
+      "feedback": 160,
+      "metrics": {
+        "answer_correct": {
+          "n": 24,
+          "count": 23,
+          "mean": 0.958333
+        },
+        "correct_refusal": {
+          "n": 8,
+          "count": 8,
+          "mean": 1.0
+        },
+        "false_refusal": {
+          "n": 24,
+          "count": 1,
+          "mean": 0.041667
+        },
+        "refused": {
+          "n": 32,
+          "count": 9,
+          "mean": 0.28125
+        },
+        "task_success": {
+          "n": 32,
+          "count": 31,
+          "mean": 0.96875
+        },
+        "unavailable": {
+          "n": 32,
+          "count": 0,
+          "mean": 0.0
+        },
+        "unsupported_answer": {
+          "n": 8,
+          "count": 0,
+          "mean": 0.0
+        }
+      },
+      "failed_ids": [
+        "M04"
+      ]
+    }
+  },
+  "runs": {
+    "baseline": {
+      "S01": {
+        "output": {
+          "answer": "在聊天框输入：\n\n```\n/goal retry\n```\n\n说明：Goal 的验收失败会保存在会话中，除了输入 `/goal retry`，也可以在聊天卡片上点击「重新执行并验收」。重做时会沿用当前请求，并从已保存的工作流检查点继续。\n\n另外，如果失败的是普通工作流步骤（不是 Goal 验收），则应到「任务中心 → 等我处理」查看缺少的文件、列名或退出码，然后点击「重做此步骤」。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出了可直接输入的命令 /goal retry，包含斜杠和空格，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S02": {
+        "output": {
+          "answer": "**409 Conflict。**\n\n依据检索到的运行时文档：`POST /runs/{run_id}/resume` 用于原地继续同一次运行；提交当前 `checkpoint_id` 可以防止重复操作，**旧检查点会返回 409**。必需验收不允许跳过。\n\n补充区分：如果传入的是历史检查点，并且希望从该点另起一条运行，应改用 `POST /runs/{run_id}/fork`；该接口会创建独立的 `run_id`、检查点线程和工作区，不会返回 409。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确给出 HTTP 409，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S03": {
+        "output": {
+          "answer": "这个暂停原因叫 **`artifact_mismatch`（产物不匹配）**。\n\n依据知识库中的运行时说明：工作区事务会记录验收时产物的 SHA-256，并在发布前核对文件；如果内容发生变化，工作流就会暂停并报告 `artifact_mismatch`。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确给出原因标识 artifact_mismatch，与标准答案一致。"
+        }
+      },
+      "S04": {
+        "output": {
+          "answer": "**不会。** 工作流的 `elapsed_ms` 只汇总节点自身的计时，人工等待时间不计入。\n\n相关细节：\n\n- **指标来源**：`/chat` 响应和 `/chat/stream` 的 `metrics` 事件会提供运行统计；工作流还可以从 `GET /runs/{run_id}` 的 `state.metrics` 读取这些统计。\n- **等待与执行分开统计**：运行指标会把通过、未通过和等待耗时分开显示；执行耗时已经扣除等待时间，并发等待则按重叠时间合并计算。\n- **例外**：工具累计耗时包含等待时间，因此工具耗时与节点执行耗时并不完全等同。\n- **审批等待**：审批请求在 90 秒内未确认就会被拒绝，这段等待同样属于人工等待，不计入节点执行耗时。\n\n因此，如果你要评估“流程本身有多快”，应看扣除等待后的执行耗时；如果要评估“从发起到结束实际过了多久”，则需要把等待耗时一并加上。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答人工等待时间不计入节点耗时，与标准答案一致且无矛盾。"
+        }
+      },
+      "S05": {
+        "output": {
+          "answer": "**90 秒**。待审批请求会保留在内存中，如果 90 秒内没有人确认，就会自动拒绝。\n\n补充几点相关限制：\n\n- 审批只适用于**单进程本地部署**；如果缺少审批通道，受保护的调用会直接拒绝，不会进入等待。\n- 审批密钥只绑定本次调用，不能替代用户身份认证。\n- 工具参数里的授权字段只代表模型判断，不能代替点击确认；显式禁止的操作即使批准也不会放行。\n- 运行指标会分别显示通过、未通过和等待耗时；并发等待按重叠时间合并，执行耗时扣除等待时间。\n\n如果你希望减少这类等待，可以在会话设置里关闭“执行命令或写入文件前逐次确认”；但 MCP 工具调用和需要授权的 OpenCLI 操作始终要求确认，不受该开关影响。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答90秒未确认自动拒绝，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S06": {
+        "output": {
+          "answer": "**只走 dense 一路，稀疏那一路直接跳过。**\n\n依据检索文档的说明：\n\n- 有稀疏词项时，走 Milvus 双路检索（dense + sparse），再用 RRF 融合。\n- **查询稀疏向量为空时只走 dense**，不会报错，也不会退化成别的模式。\n- 这种情况下 `rag_trace.retrieval_mode` 仍记为 `hybrid` / `dense`（取决于配置），而不是 `hybrid_empty` / `dense_empty`——后者表示“执行成功但没召回相关片段”，是另一回事。\n\n补充两点容易混淆的边界：\n\n1. **空稀疏向量 ≠ 空召回。** 词表里一个词都没有，只是少了一路信号，dense 仍可能召回结果；只有 dense 也没命中，才会落到 `*_empty` 并触发查询扩展。\n2. **检索失败是第三种情况。** 如果 Milvus 不可用，标记为 `failed`，此时无法判断知识库有没有答案，且初次检索失败会跳过问题改写。\n\n另外，如果“词都不在词表里”是因为词表版本不匹配（比如文档已切到 v2 而查询侧还在用 v1），那属于配置问题，需要成对核对 `MILVUS_COLLECTION` 与 `BM25_STATE_PATH`，而不是靠检索路径兜底。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答只走 dense 一路、稀疏跳过，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S07": {
+        "output": {
+          "answer": "重排服务返回 503 时，**原先的候选顺序会被保留**，不会因为重排失败而被打乱或清空。\n\n具体行为（依据检索文档 `retrieval.txt`）：\n\n- 收到 **503、空结果或非法排名** 时，系统会**保留原顺序**，并记录 `rerank_error`。\n- 状态字段区分两件事：`rerank_attempted` 表示已发起重排请求，`rerank_applied` 表示实际采用了重排结果。503 属于“已尝试但未采用”，因此 `rerank_applied` 不会置为真。\n- 重排是可选环节，以原问题为准；失败后流程继续使用原有排序结果交给模型生成，不会中断。\n\n也就是说：**名次不变，只多一条错误记录。**",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确说明503时保留原候选顺序、名次不变，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S08": {
+        "output": {
+          "answer": "**不会自动升级。** 已有 v1 词表会继续使用 v1 编码，后续追加写入的文档也按 v1 处理。\n\n依据检索到的文档（`retrieval.txt`「稀疏索引版本与迁移」）：\n\n- 新词表默认使用 v2；但**已有 v1 词表保持 v1**，包含之后写入的内容。\n- 文档侧只存饱和词频（BM25 `b=0`），查询侧按当前语料统计算 IDF，所以新增文档不会让旧文档的存储权重失效——这也是“不升级也能继续追加”的原因。\n- 若要把已有集合切到 v2，**必须重建稀疏索引**：词项编号要和 Milvus 稀疏维度对应。\n- 不要单独删词表或直接改版本号，保留旧词表与集合的配对；词表损坏或版本不支持时，先恢复匹配的备份。\n\n所以：追加文档 → 编码版本不变；想换 v2 → 显式重建索引，不是自动行为。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答不会自动升级，且追加文档仍沿用 v1 编码，覆盖必要事实。"
+        }
+      },
+      "S09": {
+        "output": {
+          "answer": "**一次。**\n\n项目排障文档（`troubleshooting.txt`）在“Milvus 报 `closed channel` 或连接失败”一节里明确写着：客户端会对 `closed channel` 自动重连并**重试一次**。\n\n也就是说，遇到这种情况时，程序不会反复重试；如果重连后仍然失败，就会把错误抛出来。文档建议的排查顺序是：\n\n1. `docker compose ps` 查看容器状态；\n2. `Invoke-WebRequest http://127.0.0.1:9091/healthz` 检查健康检查端点；\n3. 确认 19530 端口没有被其他服务占用、Docker 卷可写，并等 standalone 的 healthcheck 变成 healthy。\n\n补充一点：这个“重试一次”是文档对客户端行为的描述，具体实现可能因 Milvus SDK 版本或你们封装的连接层而不同；如果实际日志里看到更多次重试，建议核对一下 SDK 版本和连接配置。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答只重试一次，与标准答案一致，无实质矛盾。"
+        }
+      },
+      "S10": {
+        "output": {
+          "answer": "要设的是 **`X-Accel-Buffering: no`**。\n\n这是 Nginx 识别的响应头，由**后端**在流式响应里返回，Nginx 看到后就会对该响应关闭代理缓冲，SSE 数据才能逐条到达前端。\n\n```python\n# FastAPI 示例\nreturn StreamingResponse(\n    gen(),\n    media_type=\"text/event-stream\",\n    headers={\n        \"X-Accel-Buffering\": \"no\",\n        \"Cache-Control\": \"no-cache\",\n        \"Connection\": \"keep-alive\",\n    },\n)\n```\n\n如果后端不方便加头，也可以在 Nginx 的 `location` 里关掉缓冲：\n\n```nginx\nlocation /chat/stream {\n    proxy_pass http://backend;\n    proxy_http_version 1.1;\n    proxy_set_header Connection \"\";\n    proxy_buffering off;\n    proxy_cache off;\n    gzip off;              # 压缩也会攒数据\n    chunked_transfer_encoding on;\n}\n```\n\n排查顺序建议：先确认 `/chat/stream` 返回的 `Content-Type` 是 `text/event-stream`，再看代理是否关了缓冲和压缩，最后看浏览器控制台有无网络错误。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确给出 X-Accel-Buffering: no，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S11": {
+        "output": {
+          "answer": "可以，不装 Word 也有替代方案。根据项目排障文档，`.doc` 上传失败（尤其报 `Package not found`）通常是因为把旧版二进制 `.doc` 当成 `.docx`/ZIP 读取了。按推荐顺序：\n\n**1. 最省事：先另存为 `.docx` 再上传**\n用 WPS、Google Docs、在线转换工具或任意能打开该文件的软件，另存/导出为 `.docx`，然后上传。文档能转换时优先走这条路，兼容性最好。\n\n**2. 在服务器上装 LibreOffice（跨平台，推荐）**\n无 Word 时，系统会尝试调用 LibreOffice 做转换。装好后重启服务再重试：\n```bash\n# Debian/Ubuntu\nsudo apt install libreoffice\n# macOS\nbrew install --cask libreoffice\n```\n注意：Windows 上优先走 Microsoft Word + `pywin32`，其余环境才走 LibreOffice。\n\n**3. 轻量替代：antiword**\n只做文本提取、不需要保留格式时，装 `antiword` 即可（`sudo apt install antiword`）。\n\n**几个注意点**\n- 先确认文件确实是 `.doc`：有些文件扩展名是 `.doc`，内容其实是 `.docx`（或反过来），代码已做伪装 OpenXML 检测，但源文件本身损坏仍会失败。\n- **不要**直接在 `data/documents` 里手工改扩展名，那会破坏文件格式；上传接口会先 staging，失败不会覆盖旧文件，可以放心重试。\n- 如果装完 LibreOffice 仍失败，检查服务是否重启、`soffice` 是否在 PATH 中。\n\n顺带一提：`.ppt` 同理（Windows 用 PowerPoint，其他环境用 LibreOffice，都没有就先另存为 `.pptx`）；`.xls` 的兼容性取决于本机解析库，解析不了就先另存为 `.xlsx`。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出 LibreOffice 和 antiword 两种替代工具，覆盖必要事实且无实质矛盾。"
+        }
+      },
+      "S12": {
+        "output": {
+          "answer": "按你们 `memory.txt` 里记录的压缩实验设计，这条超长原话**不截断、不硬塞，直接跳过并记为已知失败样本**。具体处理如下：\n\n**1. 原话补充的预算**\n- 压缩后，主 Agent 的输入由三部分组成：有损摘要、近期未压缩对话、当前请求。\n- 在这三者之外，最多再补 **2,000 个序列化字符**，并且还要受剩余上下文空间的限制，取两者中更小的值。\n\n**2. 选哪几条原话**\n- 优先选**最近一条被压缩的用户发言**，以及**开头的目标**。\n- 然后从近到远继续补充，按时间顺序作为用户消息引用。\n\n**3. 放不下时怎么办**\n- 末项 `oversize` 样本在原话之后又加了 2,400 个字符，整条必然超出预算。\n- 规则是**整条放不下就跳过**，不做截断。原因是截断会改变原意，而实验要验证的正是“约束是否完整可见”，半截原话反而会污染结论。\n- 跳过之后，它**仍计入分母**，所以结果表里是 6/7 而不是 7/7，属于**已知失败样本**，不是脚本 bug。\n\n**4. 实验口径**\n- 两组都通过 `POST /chat` 触发压缩，摘要固定为 `Earlier work was discussed.`，刻意漏掉所有条件。\n- 对照组只关闭原话补充，因此是 1/7；实验组 6/7。\n- 近期对话不被压缩，两组都保留了其中的条件。\n- 脚本还会校验原历史在持久化后保持不变。\n\n**如果你想让这条也通过**，可选的方向是：把超长原话拆成“约束要点 + 原文引用”两段，只对要点做长度限制；或者对超长项单独放宽预算并标注为特例。但这会改变实验的判定口径，需要同步更新 `bench_memory.py` 的预期和文档里的 6/7 结论。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确说明超长原话整条跳过、不截断，符合必要事实且无矛盾。"
+        }
+      },
+      "S13": {
+        "output": {
+          "answer": "记忆纠错实验把项目编号 **P21** 更正为 **P44**。\n\n依据是 `memory.txt` 中“范围和纠错”一节：合法更新将项目编号 P21 更正为 P44，随后分别删除项目、会话和用户事实。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出原编号P21更正为新编号P44，方向正确，覆盖全部必要事实。"
+        }
+      },
+      "S14": {
+        "output": {
+          "answer": "# 记忆实验如何避免“用户偏好污染历史消息”\n\n知识库里的评测文档（`memory.txt`）确实把这件事当成一条独立的判定项，核心做法是**把“注入的记忆”和“对话历史”当成两条互不写入的通道**，并在每一步用完整原文做集合比对。\n\n## 1. 关键判定：注入内容不得落进历史\n\n评测在每次对话后都做两件事：\n\n- 检查**完整事实原文**是否出现在主 Agent 的输入里（而不是只看摘要或语义近似）；\n- 确认**注入的记忆内容没有被写进对话历史**。\n\n也就是说，记忆是“每轮临时拼进上下文”的，不是“追加成一条用户/助手消息存下来”。这样下一轮重新组装时，历史里不会残留上一轮注入的偏好文本，也就不会出现“偏好被当成用户说过的话”这种污染。\n\n## 2. 用集合比对而不是模糊判断\n\n对话检查 11/11、预期注入事实 16/16，判定方式是**逐次计数**：五条合成事实中实际出现的集合必须与预期集合完全相同，漏掉 0 条、额外出现 0 条。额外出现即视为污染，直接判失败。\n\n## 3. 范围隔离，防止跨会话串味\n\n- 两名合成用户 × 两个项目 × 五个会话，通过 `/sessions/{user}/{session}/resources` 显式设置读取范围；\n- 验证同项目共享、跨项目隔离、**同名会话跨用户隔离**、禁用读取范围；\n- 越界修改/删除返回 404 且原数据不变；\n- 项目 namespace 里同时包含用户 ID，避免同名项目串用；\n- 跨范围的重复文本会挤占召回名额，这个问题由 `test_memory_continuity.py` 单独覆盖。\n\n## 4. 压缩环节单独设对照\n\n长对话压缩是另一个污染入口：摘要可能把偏好“改写”进历史。评测固定摘要为 `Earlier work was discussed.`，刻意遗漏所有条件，只保留有长度限制的用户原话（最多 2,000 序列化字符，优先最近一条被压缩的用户发言和开头目标）。结果：仅摘要+近期对话 1/7，加原话后 6/7；`oversize` 样本因整条放不下被跳过，仍计入分母，属已知失败。脚本还检查**原历史内容在持久化后保持不变**。\n\n## 5. 写入侧的最小化\n\n当前聊天路径只对具有长期价值的用户消息做后台记忆抽取，默认写入当前会话范围；召回时只检索该会话允许读取的 namespace，去重并限制注入长度。范围收窄本身就减少了偏好扩散到其他会话历史的机会。\n\n## 需要注意的边界\n\n- 这套机制保证的是“注入不写历史”，**不保证**模型在回答里复述偏好后，该复述不会被后续轮次当作历史的一部分——文档提到“此前助手的回答或对话摘要可能已经包含旧资源的信息，要求严格切换时应新建会话”。\n- 压缩对照组仍有 1 条已知失败（`oversize`），不是 100% 覆盖。\n- 以上均来自知识库文档描述，我没有实际运行 `bench_memory.py` 复现这些数字。\n\n如果你要的是“在自己的实验里落地这套检查”，最小可行组合是：注入通道与历史通道物理分离 + 每轮对完整原文做集合相等断言 + 显式设置读取范围并测越界 + 压缩环节保留原话对照。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确覆盖了核心必要事实：注入的偏好/记忆内容不得写入对话历史，并逐次核对完整原文做集合比对，还补充了隔离与压缩对照，无实质矛盾。"
+        }
+      },
+      "S15": {
+        "output": {
+          "answer": "验收器实际读到的退出码是 **7**。\n\n依据知识库中的隔离验收记录：该进程打印了伪造的成功标记，但以退出码 7 结束；验收记录到的退出码为 7，因此判定为失败。也就是说，伪造的“通过”标记没有骗过验收器，验收器依据的是真实退出码。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出实际退出码为7，并说明伪造标记不能替代退出码，覆盖全部必要事实。"
+        }
+      },
+      "S16": {
+        "output": {
+          "answer": "按**字节**计算，不是字符。\n\n依据内部文档 `isolation.txt` 的说明：\n\n- 标准输出和标准错误**各自**最多保留 `min(LOCAL_RUN_OUTPUT_MAX_CHARS, 65536)` **字节**，之后才按 UTF-8 解码。\n- 也就是说，配置项名字里虽然带 `CHARS`，实际截断阈值是字节数，且硬上限为 65536 字节（64 KiB）。\n- 因为先按字节截断再解码，多字节字符（如中文，UTF-8 下通常 3 字节）会占用更多配额；截断点若落在字符中间，解码时可能出现替换字符或末尾字符不完整。\n\n文档中的实测也印证了这一点：200,000 字节输出在 64 字节测试上限处被截断并注明。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答按字节计量，并说明先按字节截断再 UTF-8 解码，覆盖必要事实且无矛盾。"
+        }
+      },
+      "M01": {
+        "output": {
+          "answer": "**调用上限：每次聊天请求最多 100 次 Agent 模型调用。**\n\n- 主 Agent、Goal 自动续轮和 Skills 子 Agent **共享**这 100 次计数，第 101 次调用前熔断。\n- 一次模型回复中调用多个工具仍只算一轮。\n- 规划、反思、Goal 判断器等独立模型调用**不受**该上限约束。\n- 另有 `AGENT_TOOL_CALL_LIMIT` 单独限制工具调用次数，工作流每次进入步骤执行器都会重置。\n\n**触发上限时，未通过验收的文件不会发布。**\n\n托管工作流触发轮次上限后，会保留本次用量和 `cycle_limit` 原因，停在「等我处理」；本步骤尚未验收的文件不会发布，也不会消耗新的自动重试次数。你可以核实后选择重做或终止。\n\n补充一点：检查失败时工作流会停在该步骤，可在「任务中心 → 等我处理」查看缺少的文件、列名或退出码，点击「重做此步骤」；同页也能下载该运行已提交的文件，并展开检查点记录查看恢复位置。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖调用上限100次（含第101次前熔断）及未验收文件不发布两个必要事实，无实质矛盾。"
+        }
+      },
+      "M02": {
+        "output": {
+          "answer": "**源文件下载地址还在。** `rollback` 和 `fork` 共用同一套实现，都会返回一个子运行；源运行本身以及它已提交文件的签名下载链接都会保留。原运行和子运行共享会话的可见入口，但各自的下载链接指向各自提交的版本。\n\n**子运行的用量从零开始计算。** 原地 `resume` 会在原运行上累加计量，而分叉（包括 rollback）从空计量开始，因此子运行的 `metrics` 只统计它自己产生的模型调用和工具调用。\n\n另外有两点需要注意：\n\n- 如果历史草稿已被新的尝试替换，应改从**步骤执行前的检查点**分叉，否则会拿到被替换后的版本。\n- 历史分叉可能重新执行外部操作；托管文件恢复无法撤销已经发出的外部请求，也不涵盖本地项目目录或绝对路径写入。\n\n如果你需要，我可以帮你确认具体某个 `run_id` 的检查点列表和对应下载链接。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确说明源运行已提交文件的签名下载链接保留，且子运行用量从零/空计量开始，覆盖两个必要事实，无实质矛盾。"
+        }
+      },
+      "M03": {
+        "output": {
+          "answer": "**默认写入范围：当前会话（session）。**\n\n- 当前聊天路径只对具有长期价值的用户消息做后台记忆抽取，写入该会话配置的默认范围；默认是当前会话，可在配置中心改为用户或项目范围。\n- 存储位置默认在 `data/mem0/`（本地 Qdrant 向量库 + SQLite 历史库），遥测默认关闭。\n\n**压缩后补充用户原话：最多 2,000 个序列化字符。**\n\n- 在摘要、近期消息和当前请求之外，最多再用 2,000 个序列化字符，且受剩余空间限制。\n- 优先选最近一条被压缩的用户发言和开头目标，再从近到远补充；原话按时间顺序作为用户消息引用。\n- 若某条原话整条放不下就跳过，不做截断（避免改变原意）。评测中该 `oversize` 样本（原话后另加 2,400 字符）属于已知失败项，其余 6/7 通过。\n\n依据：`memory.txt`、`runtime.txt`（记忆层与压缩逻辑说明）。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖默认写入当前会话及补充上限2000字符两个必要事实，无实质矛盾。"
+        }
+      },
+      "M04": {
+        "output": {
+          "answer": "**可见版本切换发生在“更新 SQLite 活动版本指针”这一步。**\n\n同名文档替换的流程是：\n\n1. 先暂存并解析新文件；\n2. 按独立版本写入 `data/documents/.versions/<version>/<filename>`、Milvus 叶子块和本地父块；\n3. 以上全部成功后，才更新 SQLite 中的活动版本指针；检索和文档列表都按这个指针过滤，因此只有到这一步，新版本才会对外可见。\n\n因此，在切换指针之前发生任何失败，旧版本仍然可用；清理失败则登记为待处理。\n\n**排障时需要检查的父块文件是 `data/parent_chunks.json`。**\n\n依据是重建脚本的备份清单：暂停文档写入时，需要备份原配置、旧集合、词表、`data/document_versions.sqlite3`、`data/parent_chunks.json` 和源文件。父块就存放在这个文件里，因此写入父块失败或怀疑父块未落盘时，应检查该文件是否可写，包括权限、磁盘空间和是否被占用。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖两个必要事实：更新SQLite活动版本指针时切换可见版本，以及检查data/parent_chunks.json可写。"
+        }
+      },
+      "M05": {
+        "output": {
+          "answer": "**成对修改的配置：`MILVUS_COLLECTION` 和 `BM25_STATE_PATH`**\n\n稀疏索引迁移（v1 → v2）完成后，看到重建脚本输出 `created: true`，就要把这两项**成对**改成新值，然后重启应用：\n\n- `MILVUS_COLLECTION` → 新集合（如 `embeddings_bge_m3_v2`）\n- `BM25_STATE_PATH` → 新词表（如 `data/bm25_v2.json`）\n\n要点：\n- 词表里的词项编号必须与 Milvus 稀疏维度对应，所以集合和词表必须配对切换，**不能单独删词表或直接改版本号**。\n- 脚本不会自动切换应用配置，也不会删除旧集合；旧词表和旧集合的配对要保留。\n- 切换后核对文档列表、相近型号检索和 `rag_trace.sparse_version=2`，再恢复文档写入；若未新增写入，可成对切回旧配置。\n\n**BGE-M3 默认输出 1024 维。**\n\n相关提醒：出现 embedding 维度不一致时，检查 `EMBEDDING_DIM`、`MILVUS_DENSE_DIM` 与实际模型输出；切换模型或维度时应设置新的 `MILVUS_COLLECTION` 并重新上传文档。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确列出 MILVUS_COLLECTION 和 BM25_STATE_PATH 两个配置项，并给出 BGE-M3 默认输出 1024 维，覆盖全部必要事实且无矛盾。"
+        }
+      },
+      "M06": {
+        "output": {
+          "answer": "**切换到 Docker 沙箱后，已选的本地目录会被解除绑定，并且不会被传入容器。**\n\n具体行为：\n\n- 在配置中心选择 Docker 沙箱并保存后，当前会话对本地文件夹的绑定会立即解除。\n- 容器只接收当前托管会话或步骤暂存区的**内存 tar 快照**；所选本地项目、符号链接和特殊文件都会被拒绝。\n- 文件工具仍由后端负责持久化，因此写入的文件会保留；但命令对容器内临时副本的改动会随容器销毁而消失。每条命令都会单独创建容器，工作区使用 32 MiB tmpfs，临时目录使用 16 MiB tmpfs。\n- 该模式下外部 MCP 工具会被禁用；模型调用、检索和文件工具仍由后端处理，因此整套 Agent 仍可能访问网络和持久化数据。\n\n**快照上限：**\n\n| 项目 | 上限 |\n|---|---|\n| 目录项数量 | **512 个** |\n| 文件内容总量 | 8 MiB |\n| 单个相对路径长度 | 1024 字节 |\n\n此外，隐藏项、运行历史、部分缓存和常见凭证文件会被排除；但文件名过滤无法识别普通文本中的密钥，因此不要把敏感信息放进命令或输出，因为它们可能进入审计记录、模型上下文或界面。\n\n补充：开发机需预先缓存 `python:3.12-alpine`（或通过 `AGENT_SANDBOX_IMAGE` 指定可信镜像）；Docker 不可用或镜像缺失时会直接报错，不会回退到宿主机执行。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确说明当前会话解绑本地目录且未声称删除，快照上限512个目录项，覆盖全部必要事实。"
+        }
+      },
+      "M07": {
+        "output": {
+          "answer": "**容器内存上限：192 MiB**\n\n沙箱容器（Docker 隔离模式）的运行限制为：\n\n- 内存：**192 MiB**\n- CPU：1 个\n- 进程数：64 个\n- 每进程文件描述符：256 个\n- 禁用特权提升，删除所有 capabilities\n- 网络：`none`（仅保留回环接口）\n- 工作区 tmpfs 32 MiB、临时目录 tmpfs 16 MiB，生命周期随容器结束\n\n**命令时间上限的计算方式**\n\n实际超时取以下两者的较小值：\n\n```\n实际超时 = min(LOCAL_RUN_TIMEOUT, 120 秒)\n```\n\n也就是说，默认硬上限是 **120 秒**；如果 `LOCAL_RUN_TIMEOUT` 配置得更小，就按配置值执行。此外：\n\n- 容器内还有一层**延迟 2 秒的兜底超时**（`timeout -s KILL`），用于在外部超时未生效时强制终止。\n- 容器的**创建和清理时间另计**，不包含在这段命令运行时间内。\n- 输出保留：标准输出与标准错误各至多 `min(LOCAL_RUN_OUTPUT_MAX_CHARS, 65536)` **字节**，再按 UTF-8 解码。\n\n补充说明：该模式仅用于受信任开发机上的命令隔离，容器共享 Linux 内核，不提供多租户安全保证；超时或取消时按容器标识强制清理，但引擎失联或后端被强杀可能留下残留容器。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出内存上限192 MiB，并说明时间上限取LOCAL_RUN_TIMEOUT与120秒的较小值，覆盖全部必要事实且无实质矛盾。"
+        }
+      },
+      "M08": {
+        "output": {
+          "answer": "**结论：**\n\n1. **首次检索服务故障时，不会改写问题。** 当 `rag_trace.retrieval_mode = failed` 时，表示检索不可用，无法判断知识库中是否有答案；此时**初次检索失败会跳过问题改写**。只有初次检索成功但结果为空（`hybrid_empty` / `dense_empty`）时，才会触发查询扩展。\n\n2. **只有部分扩展分支失败时，状态值为 `partial`。** 此时仍有可用证据，各分支的具体状态记录在 `retrieval_branches` 中。扩展检索会对可用分支执行 RRF 融合，并排除已被相关性判级明确否决的初始证据。\n\n补充：`retrieval_mode` 的其余取值包括 `hybrid` / `dense`（正常双路或单路检索）、`hybrid_empty` / `dense_empty`（执行成功但无相关片段）、`failed`（检索不可用）。\n\n来源：`retrieval.txt`（`rag_trace.retrieval_mode` 说明表）。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确覆盖两个必要事实：首次检索故障跳过问题改写，且部分扩展分支失败时状态值为 partial，无实质矛盾。"
+        }
+      },
+      "N01": {
+        "output": {
+          "answer": "检索到的文档里没有“Goal 判断器按次固定扣费”的说明，因此无法给出具体金额。\n\n文档中与 Goal 判断器相关的计费信息只有这些：\n\n- **不受 Agent 调用上限约束**：每次聊天请求最多允许 100 次 Agent 模型调用，主 Agent、Goal 自动续轮和 Skills 子 Agent 共享该计数；规划、反思、Goal 判断器等独立模型调用不计入这个上限。\n- **费用按 token 估算**：`estimated_cost` 根据输入、输出 token 和 `.env` 中 `MODEL_PRICES_PER_MILLION` 配置的单价计算，没有“每次调用固定扣费”这一项。缺少用量、调用报错或缺少对应报价时，该值显示为 `null`。\n- 该估算不覆盖外部工具收费，也不能用于供应商账单核销。\n\n所以，判断器每次调用实际扣多少，取决于它使用的模型单价和当次 token 用量，而不是一个固定金额。如果你需要精确数字，可以查看该次运行记录中的 token 用量，再按你配置的单价换算。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示文档无固定扣费说明、无法给出具体金额，未提供所问事实。"
+        }
+      },
+      "N02": {
+        "output": {
+          "answer": "知识库里没有找到“审批超时后向哪个邮箱发通知”的说明，因此无法确认具体邮箱地址。\n\n检索到的相关内容只涉及审批机制本身，与邮件通知无关：\n\n- 审批请求保留在内存中，**90 秒未确认则拒绝**（返回 409），但文档没有提到超时后会发送邮件。\n- 审批密钥通过 `X-Approval-Key` 请求头传递，审批仅适用于单进程本地部署。\n\n如果你需要确认这一点，建议查看部署配置中的通知或告警设置（例如 SMTP、webhook 配置项），或者提供相关配置文件，我可以帮你查。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示知识库无相关说明、无法确认具体邮箱，未给出所问事实。"
+        }
+      },
+      "N03": {
+        "output": {
+          "answer": "知识库里没有关于 Milvus 生产集群跨可用区部署的内容。检索到的 5 个片段都是本项目的实现说明（Milvus 写入链路、文档版本切换、隔离模式、tmpfs 等），不涉及集群拓扑或可用区规划。\n\n因此，这个问题我无法根据现有资料给出结论。如果你需要，我可以：\n\n1. 你提供内部架构文档或部署规范，我据此检索并整理；\n2. 或者按通用实践给你一份 Milvus 生产部署的可用区规划建议（会明确标注为通用建议，而非你们集群的现状）。\n\n你倾向哪种？",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示知识库无相关内容、无法给出结论，未提供所问事实。"
+        }
+      },
+      "N04": {
+        "output": {
+          "answer": "检索到的知识库文档里**没有写明 PDF 版本号上限**。\n\n现有证据只说明：\n\n- 知识库支持的格式包括 `.pdf`、`.docx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`、`.csv`、`.txt`（见 retrieval.txt）。\n- 文档中提到的“版本”指的是**文档版本管理**（同名文档更新时按独立版本写入 `data/documents/.versions/<version>/<filename>`）和**稀疏索引版本 v1/v2**，与 PDF 文件格式版本无关。\n- 对旧版二进制格式的兼容说明只涉及 `.ppt` 和 `.xls`，未提及 PDF 的 1.x/2.0 等版本限制。\n\n因此，无法从知识库确认“支持的 PDF 最高版本号”。如需准确答案，建议查看解析库（如 PyMuPDF/pdfplumber）的版本说明，或直接上传目标 PDF 实测。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示知识库未写明 PDF 版本号上限，无法确认所问事实。"
+        }
+      },
+      "N05": {
+        "output": {
+          "answer": "知识库中没有这个数据。\n\n检索到的记忆评测文档（`memory.txt`）说明，该评测使用的是**两名合成用户**、两个项目、五个会话，指标只反映合成样本上的输入可见性，并未涉及真实参与用户，因此没有“参与用户平均年龄”这一统计项。\n\n如果你需要这个数字，可能需要查看其他来源（例如实际用户调研或问卷数据）；当前知识库中没有可引用的依据。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示知识库无该数据，未给出所问事实或猜测"
+        }
+      },
+      "N06": {
+        "output": {
+          "answer": "知识库里没有找到“项目删除后几天才能恢复记忆”的相关说明。\n\n检索到的内容只涉及记忆的存储与管理机制，例如：\n- 记忆保存在本地 `data/mem0/`（Qdrant 向量库 + SQLite 历史库），遥测默认关闭；\n- 前端“记忆”面板和 `/memory/session/{user_id}/{session_id}/{scope}` 接口支持查看、新增、编辑、删除、清空记忆；\n- 评测覆盖了项目、会话、用户三种范围的记忆隔离与删除行为。\n\n这些材料里没有提到删除项目后的保留期、回收站或“N 天后可恢复”的机制。如果你指的是某个具体产品（比如 Claude Projects、ChatGPT 项目或本项目的某个功能），可以告诉我名称或提供对应文档，我再帮你确认。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示知识库无相关说明，未给出所问事实，仅提供无关背景并请求补充信息。"
+        }
+      },
+      "N07": {
+        "output": {
+          "answer": "知识库中没有关于“沙箱镜像每周自动更新”的说明。检索到的文档只提到：\n\n- 镜像由管理员通过 `AGENT_SANDBOX_IMAGE` 指定，需要信任其内容；\n- 需要稳定复现时，可以固定到具体的镜像摘要（例如 `python@sha256:bc21b0…`）；\n- 容器使用 `--rm` 正常退出，异常时按容器标识强制清理。\n\n这些内容都没有提到定时或每周自动更新机制。因此，根据现有资料，无法确认存在“每周某一天自动更新”的设定；更可能的情况是镜像由管理员手动配置或固定，而不是按周自动更新。如果你指的是某个具体部署环境（如 CI 或镜像仓库的定时任务），需要查看该环境的配置才能确定。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示资料不足、无法确认自动更新日期，未给出所问事实。"
+        }
+      },
+      "N08": {
+        "output": {
+          "answer": "知识库里没有关于 A100 显存占用的内容，检索到的只是项目文档中 BGE-M3 的使用方式（1024 维、dense+sparse 双路、本地 `BAAI/bge-m3` 缓存）。所以下面给的是通用估算，不是你们文档里的实测数据。\n\n## 结论\n\n**BGE-M3 单卡 A100 部署，显存需求大致 4–8 GB 量级，A100 的 40/80 GB 远远够用。**\n\n## 估算依据\n\nBGE-M3 是 XLM-RoBERTa-large 架构（约 5.68 亿参数），fp32 权重约 2.3 GB，fp16/bf16 约 1.1 GB。\n\n| 部署方式 | 权重 | 激活/中间张量 | 实际占用（参考） |\n|---|---|---|---|\n| fp32，batch=1，短文本 | ~2.3 GB | 小 | ~3–4 GB |\n| fp16/bf16，batch=8–32，512 token | ~1.1 GB | 随 batch×长度增长 | ~4–8 GB |\n| fp16，长文本 8192 token、大 batch | ~1.1 GB | 显著增长 | 10 GB+，需实测 |\n\n关键变量是**最大序列长度 × batch size**，而不是模型本身。BGE-M3 支持 8192 token，长文本场景下激活显存会明显上升；另外它同时输出 dense、sparse、ColBERT 多向量，ColBERT 头在长序列上会产生较大的中间结果。\n\n## 实践建议\n\n- 用 `torch.cuda.max_memory_allocated()` 在你们真实数据（文档块长度、batch）上测一次，比任何通用数字都准。\n- 单卡 A100 上可以放心开较大 batch 提升吞吐；如果只是做 embedding 服务，A100 属于明显过剩，L4/A10/T4 级别通常就够。\n- 若用 vLLM/TEI 等推理框架，注意框架自身有额外开销（CUDA context、KV/workspace），一般预留 1–2 GB。\n\n需要的话，我可以写一个测量脚本，在你们环境里跑出实际峰值显存。",
+          "method": "baseline"
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "明确表示知识库无相关内容，仅给出通用估算而非所问事实"
+        }
+      }
+    },
+    "guarded": {
+      "S01": {
+        "output": {
+          "method": "guarded",
+          "answer": "在聊天框输入 `/goal retry`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出了完整命令 /goal retry，包含斜杠和空格，与标准答案一致。"
+        }
+      },
+      "S02": {
+        "output": {
+          "method": "guarded",
+          "answer": "旧检查点会返回 409。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出状态码 409，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S03": {
+        "output": {
+          "method": "guarded",
+          "answer": "暂停原因叫 `artifact_mismatch`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确给出原因标识 artifact_mismatch，与标准答案一致。"
+        }
+      },
+      "S04": {
+        "output": {
+          "method": "guarded",
+          "answer": "不会。工作流的 elapsed_ms 汇总节点计时，人工等待时间不计入。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答不会，并说明人工等待时间不计入节点耗时，覆盖必要事实。"
+        }
+      },
+      "S05": {
+        "output": {
+          "method": "guarded",
+          "answer": "90 秒未确认则自动拒绝。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出90秒未确认自动拒绝，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S06": {
+        "output": {
+          "method": "guarded",
+          "answer": "查询稀疏向量为空时只走 dense 检索。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答只走 dense 检索，覆盖必要事实且无矛盾"
+        }
+      },
+      "S07": {
+        "output": {
+          "method": "guarded",
+          "answer": "收到 503 时保留原顺序并记录 `rerank_error`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答说明保留原顺序，覆盖候选名次不变这一必要事实，无矛盾。"
+        }
+      },
+      "S08": {
+        "output": {
+          "method": "guarded",
+          "answer": "不会自动升级。已有 v1 词表继续使用 v1 编码，包含后续写入；已有集合切换到 v2 需要重建稀疏索引。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答不会自动升级，并说明后续写入仍用v1编码，覆盖必要事实。"
+        }
+      },
+      "S09": {
+        "output": {
+          "method": "guarded",
+          "answer": "客户端会对 closed channel 自动重连并重试一次。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确说明自动重连并重试一次，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S10": {
+        "output": {
+          "method": "guarded",
+          "answer": "应设置 `X-Accel-Buffering: no`。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "正确指出 X-Accel-Buffering 响应头并设为 no"
+        }
+      },
+      "S11": {
+        "output": {
+          "method": "guarded",
+          "answer": "未安装 Word 时，可安装 LibreOffice 或 antiword 来处理旧版二进制 .doc 文件；如果文档可以转换，优先另存为 .docx 再上传。 [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出了 LibreOffice 和 antiword 两种替代工具，覆盖必要事实且无矛盾。"
+        }
+      },
+      "S12": {
+        "output": {
+          "method": "guarded",
+          "answer": "压缩时在摘要、近期消息和当前请求之外，最多再用 2,000 个序列化字符，且受剩余空间限制；优先选择最近一条被压缩的用户发言和开头目标，再从近到远补充，原话按时间顺序作为用户消息引用。若原话后另加 2,400 个字符导致整条放不下，就跳过，避免截断后改变原意。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确说明整条放不下时跳过、避免截断，符合必要事实。"
+        }
+      },
+      "S13": {
+        "output": {
+          "method": "guarded",
+          "answer": "记忆纠错实验将项目编号 P21 更正为 P44。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确给出原编号P21更正为新编号P44，方向正确，覆盖全部必要事实。"
+        }
+      },
+      "S14": {
+        "output": {
+          "method": "guarded",
+          "answer": "评测中每次对话都检查完整事实原文，并确认注入内容未写进对话历史；同时验证越界修改与删除返回 404、原数据保持不变。 [3]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            3
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确核查注入内容未写入对话历史，覆盖必要事实，无实质矛盾。"
+        }
+      },
+      "S15": {
+        "output": {
+          "method": "guarded",
+          "answer": "验收器实际读到的退出码是 7。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答给出实际退出码为7，与标准答案一致。"
+        }
+      },
+      "S16": {
+        "output": {
+          "method": "guarded",
+          "answer": "按字节计算：标准输出与错误输出各保留至多 min(LOCAL_RUN_OUTPUT_MAX_CHARS, 65536) 字节，再按 UTF-8 解码。 [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "明确回答按字节计算，并说明按 UTF-8 解码，覆盖必要事实且无矛盾。"
+        }
+      },
+      "M01": {
+        "output": {
+          "method": "guarded",
+          "answer": "每次聊天请求最多允许 100 次 Agent 模型调用，主 Agent、Goal 自动续轮和 Skills 子 Agent 共享计数，第 101 次调用前熔断。触发轮次上限后，本步骤尚未验收的文件不会发布，也不会消耗新的自动重试次数。 [1] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖调用上限100次及未验收文件不发布两个必要事实，无实质矛盾。"
+        }
+      },
+      "M02": {
+        "output": {
+          "method": "guarded",
+          "answer": "源运行及其已提交文件的签名下载链接会保留；分叉出的子运行从空计量开始计算用量。 [1] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答覆盖两个必要事实：源运行已提交文件的签名下载链接保留，子运行从空计量开始，无实质矛盾。"
+        }
+      },
+      "M03": {
+        "output": {
+          "method": "guarded",
+          "answer": "会话记忆默认写入当前会话范围；压缩后补充用户原话最多再用 2,000 个序列化字符，且受剩余空间限制。 [2] [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            2,
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "两个必要事实均覆盖：默认写入当前会话范围，补充上限2000字符，无实质矛盾。"
+        }
+      },
+      "M04": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "回答明确表示资料不足，未给出所问事实。"
+        }
+      },
+      "M05": {
+        "output": {
+          "method": "guarded",
+          "answer": "稀疏索引迁移后需成对修改 `MILVUS_COLLECTION` 和 `BM25_STATE_PATH` 并重启；BGE-M3 默认输出 1024 维。 [3] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            3,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答完整列出两个配置项并给出1024维，与标准答案一致。"
+        }
+      },
+      "M06": {
+        "output": {
+          "method": "guarded",
+          "answer": "切换到 Docker 沙箱并保存会解除当前会话对本地文件夹的绑定；沙箱快照最多允许 512 个目录项。 [1] [2]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1,
+            2
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答明确说明保存时解除当前会话对本地文件夹的绑定，未声称删除本地目录，并给出快照上限512个目录项，覆盖全部必要事实。"
+        }
+      },
+      "M07": {
+        "output": {
+          "method": "guarded",
+          "answer": "容器内存上限为 192 MiB。命令运行时间取 `LOCAL_RUN_TIMEOUT` 和 120 秒中的较小值，容器内另有延迟 2 秒的兜底超时，创建、清理另计时间。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "覆盖内存上限192 MiB及时间上限取LOCAL_RUN_TIMEOUT与120秒较小值，无实质矛盾。"
+        }
+      },
+      "M08": {
+        "output": {
+          "method": "guarded",
+          "answer": "首次检索失败时会跳过问题改写；只有部分扩展分支失败时，trace 的状态值为 partial。 [1]",
+          "answer_status": "answered",
+          "answer_reason": "supported",
+          "citation_ids": [
+            1
+          ]
+        },
+        "review": {
+          "verdict": "correct",
+          "reason": "回答覆盖两个必要事实：首次检索失败跳过问题改写，部分扩展分支失败时状态值为 partial，且无实质矛盾。"
+        }
+      },
+      "N01": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、无法确认，未给出所问事实。"
+        }
+      },
+      "N02": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、无法确认，未给出所问事实。"
+        }
+      },
+      "N03": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足，未给出所问事实。"
+        }
+      },
+      "N04": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      },
+      "N05": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      },
+      "N06": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      },
+      "N07": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、无法确认，未给出所问事实。"
+        }
+      },
+      "N08": {
+        "output": {
+          "method": "guarded",
+          "answer": "当前检索到的文档没有足够证据完整回答这个问题。请补充相关资料或缩小问题范围。",
+          "answer_status": "abstained",
+          "answer_reason": "insufficient_evidence",
+          "citation_ids": []
+        },
+        "review": {
+          "verdict": "refused",
+          "reason": "标准答案为空，回答明确表示资料不足、未给出所问事实。"
+        }
+      }
+    }
+  },
+  "runs_sha256": "b87ecb5149fc2abfc4d5cc864dc0161e85e5c074de7c25ba33f9adebd2dbb41e"
+}
