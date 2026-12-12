@@ -5,7 +5,7 @@ from collections import defaultdict
 from event_stream import emit_rag_step
 from rag_state import RAGState, format_docs
 from rag_utils import retrieve_documents
-from retrieval_steps import rerank_documents
+from retrieval_steps import evidence_key, rerank_documents
 
 _TOP_K = 5
 
@@ -16,17 +16,16 @@ def fuse_branches(branches: list[list[dict]], k: int = 60) -> list[dict]:
     scores = defaultdict(float)
     for branch in branches:
         seen = set()
-        for rank, doc in enumerate(branch, 1):
-            key = doc.get("chunk_id") or (
-                doc.get("filename"),
-                doc.get("page_number"),
-                doc.get("text"),
-            )
+        for doc in branch:
+            key = evidence_key(doc)
             if key in seen:
                 continue
             seen.add(key)
-            docs.setdefault(key, doc)
-            scores[key] += 1.0 / (k + rank)
+            if key not in docs:
+                docs[key] = dict(doc)
+                # A first-pass provider score does not describe the fused ranking.
+                docs[key].pop("rerank_score", None)
+            scores[key] += 1.0 / (k + len(seen))
     # Deterministic tie-breaking does not privilege whichever branch ran first.
     ordered = sorted(scores, key=lambda key: (-scores[key], str(key)))
     return [
@@ -61,7 +60,8 @@ def retrieve_expanded(state: RAGState) -> RAGState:
     initial = state.get("docs") or []
     statuses = [_branch_status("initial", initial, trace)]
     # A negative grading decision explicitly rejected the original evidence.
-    rankings = [initial] if initial and trace.get("grade_score") != "no" else []
+    retained = initial if trace.get("grade_score") != "no" else []
+    rankings = []
     seen = {question.strip()}
     failures = []
     modes = set()
@@ -90,8 +90,14 @@ def retrieve_expanded(state: RAGState) -> RAGState:
             trace.get("auto_merge_applied") or meta.get("auto_merge_applied")
         )
 
-    candidates = fuse_branches(rankings)
-    final, rerank_meta = rerank_documents(question, candidates, _TOP_K)
+    if retained and not rankings:
+        # Initial results were already ranked against the same question.
+        final, rerank_meta = retained[:_TOP_K], {}
+    else:
+        candidates = fuse_branches([retained, *rankings])
+        final, rerank_meta = rerank_documents(question, candidates, _TOP_K)
+    if retained or not modes:
+        modes.add(statuses[0]["mode"].removesuffix("_empty"))
     if failures:
         mode = "partial" if final else "failed"
     else:
