@@ -1,0 +1,113 @@
+## Goal 模式与循环熔断
+
+在聊天框输入 `/goal 完成条件` 即可设定当前会话的目标并立即开始执行。例如：`/goal 修复登录测试，直到 pytest tests/auth 的退出码为 0`。主 Agent 完成一轮后，独立、无工具的判断器查看该轮对话和工具结果；条件未满足时，将缺口反馈给 Agent 继续执行。Goal 模式直接使用主 Agent，不经过 Plan-and-Execute 工作流。
+
+输入 `/goal` 查看当前条件、状态、判断次数和最近原因；输入 `/goal clear` 清除。目标保存在会话元数据中，完成、无法完成或熔断后停止自动续轮。判断器出错时也会停止本次自动续轮，并保留目标供用户查看或继续。
+
+在对话顶部展开「验收条件」即可为当次请求添加检查。`/chat` 和 `/chat/stream` 也接受可选的 `acceptance_checks` 数组。
+
+| 条件 | 请求示例 | 通过标准 |
+| --- | --- | --- |
+| 文件可读取 | `{"kind":"file_exists","path":"report.md"}` | 在当前工作目录的 `deliverables/` 下打开并读取指定文件。 |
+| 文件非空 | `{"kind":"file_nonempty","path":"report.md"}` | 至少 1 字节。只写空格也会通过。 |
+| 表格包含列 | `{"kind":"table_columns","path":"results.csv","columns":["name","total"]}` | UTF-8 CSV、TSV 的表头，或 XLSX 首个工作表的首行，包含所有指定列名。 |
+| 表格数据 | `{"kind":"table_data","path":"rows.csv","columns":["id","value"],"min_rows":2,"unique_by":"id"}` | 检查指定列与可选唯一键存在、表头无歧义、数据单元格非空。跳过全空行，`min_rows` 默认 1，最多扫描 100,000 行数据。 |
+| 测试通过 | `{"kind":"test_exit_code","command":"pytest tests/test_report.py"}` | 验收器在步骤工作目录中按会话命令权限执行指定测试，取得退出码 0。 |
+
+请求明确写出「生成 report.md」这类具名文件时，会自动添加 `file_exists`。API 显式传入数组时采用所列条件，空数组可关闭本次自动识别。工作流把检查分配到涉及该文件或测试的最后一个步骤，其余检查在最后一步执行。后续步骤提交前会复验先前已通过的条件。表格结构合格仍可能出现错误数值或合计，需用独立程序验证业务结果。
+
+检查失败时，工作流停在该步骤。打开「任务中心 → 等我处理」，查看缺少的文件、列名或退出码，点击「重做此步骤」。同页可下载该运行已提交的文件，展开检查点记录查看恢复位置。Goal 的验收失败会保存在会话中，可在聊天卡片点击「重新执行并验收」，也可输入 `/goal retry`。执行仍使用当前请求，重新打开页面后可从已保存的工作流检查点继续。
+
+每次聊天请求最多允许 **100 次 Agent 模型调用**，主 Agent、Goal 自动续轮和 Skills 子 Agent 共享计数。第 101 次调用前熔断。一次模型回复中调用多个工具仍只算一轮。规划、反思、Goal 判断器等独立模型调用不受该上限约束。`AGENT_TOOL_CALL_LIMIT` 单独限制工具调用次数，工作流每次进入步骤执行器都会重置。
+
+托管工作流触发轮次上限后会保留本次用量和 `cycle_limit` 原因，停在“等我处理”。本步骤尚未验收的文件不会发布，也不会消耗新的自动重试次数。用户可以核实后重做或终止。
+
+## 工具重试与历史分叉
+
+| 操作 | 运行与文件如何变化 |
+| --- | --- |
+| `POST /runs/{run_id}/resume` | 原地继续同一次运行。提交当前 `checkpoint_id` 可防止重复操作，旧检查点返回 409。必需验收不允许跳过。 |
+| `POST /runs/{run_id}/fork` | 传入历史 `checkpoint_id`，创建独立的 `run_id`、检查点线程和工作区，记录 `parent_run_id` 与 `fork_checkpoint_id`。创建时会把分叉起点发布为当前会话可见版本。`continue_run` 默认 `false`，设为 `true` 可继续执行后续节点。 |
+| `POST /runs/{run_id}/rollback` | 与 `fork` 共用实现，同样返回子运行。源运行及其已提交文件的签名下载链接保留。 |
+
+[工具封装](backend/tool_instrumentation.py)为每次调用生成独立的 `call_id`。托管步骤内的写操作按运行、步骤、工具名、规范化参数摘要及本次尝试中相同操作的出现次数查找持久回执。重试时插入读取不会改变写入的匹配位置，同一次尝试中两次相同写入仍会分别执行。`read_file`、`glob`、知识库检索等读取重新执行，避免复用旧数据。
+
+工具已返回成功、随后模型超时，可以重放成功回执。若上次写入状态为 `started` 或 `unknown`，工作流会暂停并提示核对外部系统。**只有确认操作未发生后才点「核对后重试」**，API 需显式传 `{"action":"retry","checkpoint_id":"当前检查点 ID"}`。已执行或无法确认时应终止并人工对账。此时禁止用改写步骤、跳过或分叉绕开确认。
+
+[工作区事务](backend/workspace_transaction.py)记录验收时的产物 SHA-256，发布前核对文件，内容变化时暂停并报告 `artifact_mismatch`。历史草稿若已被新尝试替换，应改从步骤执行前的检查点分叉。原运行和子运行共享会话的可见入口，各自的下载链接指向对应的提交版本。历史分叉可能重新执行外部操作。托管文件恢复无法撤销已发出的外部请求，也不涵盖本地项目目录或绝对路径写入。
+
+## 运行指标与费用估算
+
+`/chat` 响应与 `/chat/stream` 的 `metrics` 事件提供运行统计，工作流还可在 `GET /runs/{run_id}` 的 `state.metrics` 读取。任务中心展示模型与工具用量、重放次数及节点明细。新工作流的 `prepare_context` 包含图执行前的历史压缩。原地恢复累加，分叉从空计量开始。节点明细保留最近 128 条，总计覆盖已记录的所有节点。工作流的 `elapsed_ms` 汇总节点计时，人工等待时间不计入。
+
+[计量模块](backend/run_metrics.py)通过模型回调和工具事件计数。`model_calls` 是跟踪到的模型调用，`reported_calls` 是提供有效 token 用量的调用。`tool_calls` 统计实际开始事件，成功回执重放单列为 `replayed`。这些指标不包含原始提示和工具参数。工具轨迹、会话历史和回执可能含敏感数据，分享前需脱敏。
+
+按模型名在 `.env` 配置每百万输入和输出 token 单价，所有模型使用同一币种。下列数字为**虚构示例**，使用前请替换成实际报价。
+
+```dotenv
+MODEL_PRICES_PER_MILLION='{"deepseek-v4-flash":{"input":1.23,"output":4.56}}'
+```
+
+`estimated_cost` 按输入、输出 token 和对应单价估算。无模型调用、缺少用量、调用报错导致用量未知或缺少相应报价时显示 `null`。该值不覆盖外部工具收费，也不能用于供应商账单核销。
+
+## 长期记忆（mem0）
+
+**两种向量存储各自负责什么？** 上传的文档由 `milvus_writer.py` 写入 Milvus，`rag_utils.py` 读取文档向量与稀疏索引。跨会话偏好和事实由 `memory_service.py` 交给 mem0，使用 `MEM0_DIR/qdrant` 下的本地 Qdrant 和 `history.db`。本地记忆无需单独运行 Qdrant 容器。两条链路复用 BGE-M3，但文件、索引和备份各自独立。
+
+主 Agent 通过 `backend/memory_service.py` 接入 mem0 记忆层。每个会话可以独立选择可读范围和默认写入范围：
+
+- **分层上下文**：同一 `session_id` 下的真实对话历史持续加载，多步工作流也会携带该历史；历史过长时摘要早期内容，无需依赖长期记忆来串起当前对话。
+- **轮后写入**：当前聊天路径只对具有长期价值的用户消息做后台记忆抽取，写入该会话配置的默认范围；默认是当前会话。用户可以在配置中心改为用户或项目范围。
+- **上下文召回**：新一轮对话开始前，仅检索当前会话允许读取的用户、项目、会话 namespace，去重并限制注入长度；项目 namespace 同时包含用户 ID，避免同名项目串用。
+- **本地化存储**：全部落在 `data/mem0/`（默认），包括本地 Qdrant 向量库与 SQLite 历史库；不依赖外部服务，模型使用项目已有的 `BAAI/bge-m3` 本地嵌入，DeepSeek 负责事实抽取。遥测默认关闭（`MEM0_TELEMETRY=False`）。
+- **手动管理**：前端“记忆”面板可按当前会话允许的范围查看、新增、编辑、删除或清空记忆。原有 `/memory/{user_id}` 接口仍管理用户范围。
+
+记忆配置已有代码默认值，通常不需要写入 `.env`。如需要覆盖，可使用 `MEMORY_ENABLED`、`MEM0_DIR`、`MEM0_MODEL` 和 `MEM0_TOP_K`。
+
+> 安装说明：mem0 及其本地 Qdrant 依赖已纳入 `pyproject.toml` 和 `uv.lock`，使用 `uv sync --frozen` 即可按锁定版本安装。
+
+## 会话资源隔离
+
+`backend/session_resources.py` 持久化会话资源配置。`skill_resolver.py` 计算本轮可见的 Skill，`memory_scope.py` 计算 mem0 namespace，`resource_context.py` 组装本轮模型上下文。对话历史仍由 `ConversationStorage` 按 `user_id/session_id` 保存。
+
+会话配置保存在 `data/session_resources.json`。配置中心可设置项目 ID、会话 Skill 清单、记忆读取范围和默认写入范围。`skills: null` 表示继承安装目录及用户/项目默认绑定，空数组表示禁用全部 Skill。用户与项目的 Skill 覆盖规则保存在 `data/skill_bindings.json`；按用户 → 项目 → 会话的顺序解析，项目绑定使用同一用户内的项目 ID。Skill 正文仍在调用 `load_skill` 时才加载，`read_skill_resource` 也会再次检查当前会话的可见清单。切换会话配置后，下一轮从持久化的用户/助手消息重新组装资源上下文；工作流检查点只保留原始会话历史，规划和执行步骤会重新解析资源。此前助手的回答或对话摘要可能已经包含旧资源的信息，要求严格切换时应新建会话。
+
+主要 API：
+
+| 操作 | 路径 |
+| --- | --- |
+| 查看/替换会话资源配置 | `GET/PUT /sessions/{user_id}/{session_id}/resources` |
+| 查看/替换用户 Skill 默认绑定 | `GET/PUT /skill-bindings/{user_id}` |
+| 查看/替换项目 Skill 默认绑定 | `GET/PUT /skill-bindings/{user_id}/projects/{project_id}` |
+| 管理当前会话授权范围的记忆 | `GET/POST/DELETE /memory/session/{user_id}/{session_id}/{scope}` |
+| 编辑或删除范围内的一条记忆 | `PUT/DELETE /memory/session/{user_id}/{session_id}/{scope}/{memory_id}` |
+
+`PUT /sessions/.../resources` 示例：
+
+```json
+{"project_id":"crm","skills":["pdf"],"memory_read_scopes":["user","project","session"],"memory_write_scope":"session"}
+```
+
+同一接口支持 `workspace_dir`、`permission_mode` 和 `approve_local_tools`。文件夹为已存在的绝对目录，传 `null` 或空白字符串使用托管会话目录。路径不影响记忆的 `project_id`。旧配置沿用宽松权限，未开启可选审批。
+
+### 运行模式和一次性审批
+
+| 模式 | 文件与命令行为 |
+|---|---|
+| `relaxed`（默认） | 允许访问本地路径并在主机上运行常规命令，仅用于可信任务。 |
+| `restricted` | 文件工具检查工作目录，命令采用白名单，仍在主机上运行。 |
+| `sandbox` | 仅托管目录，禁止外部 MCP 工具调用。命令和测试退出码验收使用一次性 Linux 容器，无宿主目录挂载，无外部网络。Docker 不可用时直接失败。 |
+
+在配置中心选择 Docker 沙箱并保存会解除当前会话对本地文件夹的绑定。文件工具负责持久化，命令对临时副本的更改随容器销毁。开发机需预先缓存 `python:3.12-alpine`，自定义可信镜像可配置 `AGENT_SANDBOX_IMAGE`。详见[镜像、预算与验证方法](evals/ISOLATION.md)。
+
+勾选“执行命令或写入文件前逐次确认”后，`bash`、写入和编辑工具会等待决策。MCP 工具调用和需要授权的 OpenCLI 操作始终要求确认。显式禁止的操作也不能通过审批放行。工具参数中的授权字段只表示模型判断，无法代替点击确认。浏览器会展示工具、会话、工作区及参数。请检查命令和文件内容，避免把凭据写进工具参数。常见密钥字段会在审批预览中隐藏，命令文本和其它工具日志可能包含明文。
+
+API 客户端应为每次聊天或恢复生成新的随机 32 字节密钥，编码为 64 个小写十六进制字符。只通过 `X-Approval-Key` 请求头传递，避免写进 URL、持久化存储或访问日志。
+
+1. 向 `POST /chat`、`POST /chat/stream` 或 `POST /runs/{run_id}/resume` 发起带该头的请求。
+2. 并发请求 `GET /sessions/{user_id}/{session_id}/approvals`，使用相同请求头，核对返回的 `pending`。
+3. 向 `POST /sessions/{user_id}/{session_id}/approvals/{id}` 发送同一请求头和 `{"approve":true}` 或 `{"approve":false}`。一次决策仅对应一个待执行调用。过期、串会话、通道不匹配或重复决策返回 409。
+
+审批仅适用于单进程本地部署。待处理请求保留在内存中，90 秒未确认则拒绝。缺少通道时受保护的调用直接拒绝。审批密钥只绑定本次调用，无法替代用户身份认证。运行指标分开显示通过、未通过和等待耗时。并发等待按重叠时间合并，执行耗时扣除等待，工具累计耗时包含等待。
+
+项目 Skill 绑定示例：`{"bindings":{"pdf":false,"code-review":true}}`。这仍是面向本地可信环境的逻辑隔离；`user_id` 来自请求参数，部署到多用户环境前必须增加身份认证，并由服务端确定用户和项目归属。

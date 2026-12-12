@@ -1,0 +1,54 @@
+### RAG/知识库流程
+
+```mermaid
+flowchart TD
+  Upload[上传文件 <= 50MB] --> Stage[临时文件 staging]
+  Stage --> Parse[DocumentLoader 解析]
+  Parse --> Split[L1/L2/L3 分层切块]
+  Split --> Parent[L1/L2 -> parent_chunks.json]
+  Split --> Leaf[L3 叶子块]
+  Leaf --> Dense[BGE-M3 dense]
+  Leaf --> Sparse[BM25 sparse]
+  Dense --> Write[MilvusWriter]
+  Sparse --> Write
+
+  Query[用户问题] --> Hybrid[Milvus dense+sparse hybrid search]
+  Hybrid -->|检索失败| Unavailable[报告不可用]
+  Hybrid --> RRF[RRF 融合]
+  RRF --> Merge[auto-merging: L3 -> L2 -> L1]
+  Merge --> Rerank[可选 rerank]
+  Rerank --> Grade[相关性评分]
+  Grade -->|通过| Answer[交给模型生成]
+  Grade -->|不足/无结果| Expand[Step-back / HyDE / complex]
+  Expand --> Fusion[扩展召回与跨分支 RRF]
+  Fusion --> Original[按原问题可选重排后交给模型]
+```
+
+同名文档更新时，先暂存并解析，按独立版本写入 `data/documents/.versions/<version>/<filename>`、Milvus 叶子块和本地父块。成功后更新 SQLite 活动版本指针，检索与文档列表按该指针过滤。切换前失败仍能使用旧版本，清理失败会登记为待处理。支持格式为 `.pdf`、`.docx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`、`.csv`、`.txt`。
+
+`rag_trace.retrieval_mode` 可以区分下面几种情况。
+
+| 标记 | 含义与处理 |
+| --- | --- |
+| `hybrid` / `dense` | 有稀疏词项时走 Milvus 双路检索并用 RRF 融合。查询稀疏向量为空时只走 dense。 |
+| `hybrid_empty` / `dense_empty` | 查询执行成功但没有相关片段，初次空召回可触发查询扩展。 |
+| `failed` | 检索不可用，无法判断知识库是否有答案。初次检索失败时跳过问题改写。 |
+| `partial` | 部分扩展分支出错，仍有可用证据。`retrieval_branches` 记录各分支状态。 |
+
+扩展检索对可用分支执行 RRF，排除已被相关性判级明确否决的初始证据。可选重排以原问题为准。`rerank_attempted` 表示发起请求，`rerank_applied` 表示实际采用结果。收到 503、空结果或非法排名时保留原顺序并记录 `rerank_error`。
+
+### 稀疏索引版本与迁移
+
+[稀疏编码](backend/embedding.py)在新词表上默认使用 v2，保留 `E1001`、`STM32F103` 和 `v1.2.3` 等完整标识。文档侧只存饱和词频（BM25 的 `b=0`），查询侧按当前语料统计计算一次 IDF。新增文档后，旧文档的存储权重不依赖原批次的语料统计。已有 v1 词表继续使用 v1 编码，包含后续写入。若词表损坏或版本不支持，先恢复匹配的备份。
+
+**已有集合切换到 v2 需要重建稀疏索引。** 词表中的词项编号必须与 Milvus 稀疏维度对应。保留旧词表和集合的配对，避免单独删除词表或直接改版本号。
+
+使用[重建脚本](backend/rag_reindex.py)可复用原有 dense 向量。保持现有源库配置，在仓库根目录先预检。目标集合和词表路径均须尚未创建。
+
+```powershell
+.\.venv\Scripts\python.exe backend/rag_reindex.py --target-collection embeddings_bge_m3_v2 --target-state data/bm25_v2.json
+```
+
+1. 核对输出的源集合、目标、向量维度和 `active_leaf_count`。暂停文档写入，备份原配置、旧集合、词表、`data/document_versions.sqlite3`、`data/parent_chunks.json` 和源文件。
+2. 在同一命令末尾加 `--apply`。脚本复制活动叶块并重建稀疏向量，核对数量和活动版本，再发布词表。失败时请保留旧配置，检查目标是否已部分写入。
+3. 看到 `created: true` 后，按输出成对修改 `MILVUS_COLLECTION` 和 `BM25_STATE_PATH` 并重启。核对文档列表、相近型号检索和 `rag_trace.sparse_version=2` 后恢复写入。未新增写入时可成对切回旧配置。脚本不会自动切换应用或删除旧集合。

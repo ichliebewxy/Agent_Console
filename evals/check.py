@@ -12,8 +12,9 @@ from datetime import date
 from pathlib import Path
 
 if __package__:
-    from . import verify_snapshots
+    from . import manual_scoring, verify_snapshots
 else:
+    import manual_scoring
     import verify_snapshots
 
 require = verify_snapshots.require
@@ -114,6 +115,8 @@ def regression(files, milvus, docker=False):
                 HERE / "bench_retrieval.py", "--output", tmp / "retrieval.json", env=env
             )
             verify_retrieval(tmp / "retrieval.json")
+            run(HERE / "bench_manuals.py", "--output", tmp / "manuals.json", env=env)
+            manual_scoring.check_run(manual_scoring.verify(tmp / "manuals.json"))
             run(HERE / "bench_memory.py", "--output", tmp / "memory.json", env=env)
 
 
@@ -191,6 +194,12 @@ def main():
     verify_live(HERE / "live_results.json")
     verify_retrieval(HERE / "retrieval_results.json")
     run(HERE / "export_retrieval.py", "--check")
+    run(HERE / "manual_report.py", "--check")
+    manuals = manual_scoring.verify(manual_scoring.DATA / "results.json")
+    print(
+        "Document retrieval full coverage",
+        {k: v["all_at_5"] for k, v in manuals["summary"].items()},
+    )
     run(HERE / "bench_memory.py", "--verify", HERE / "memory_results.json")
     verify_candidates()
     run(ROOT / "docs/interviews/verify_nowcoder.py")

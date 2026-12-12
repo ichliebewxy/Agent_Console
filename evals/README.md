@@ -13,7 +13,8 @@
 | 请求、下载、计时和异常脱敏 | [delivery_http.py](delivery_http.py) |
 | 任务去重、判分、统计与报告 | [delivery_scoring.py](delivery_scoring.py) |
 | 记忆实验和独立计分 | [bench_memory.py](bench_memory.py) · [memory_scoring.py](memory_scoring.py) |
-| 检索消融 | [bench_retrieval.py](bench_retrieval.py) |
+| 短句检索消融 | [bench_retrieval.py](bench_retrieval.py) |
+| 技术文档上传、检索和证据覆盖 | [bench_manuals.py](bench_manuals.py) · [manual_scoring.py](manual_scoring.py) · [manual_report.py](manual_report.py) |
 | 快照复算、按变更选择测试 | [verify_snapshots.py](verify_snapshots.py) · [check.py](check.py) |
 
 ## 真实模型配对试验
@@ -93,6 +94,12 @@ $py = ".\.venv\Scripts\python.exe"
 
 **浏览器演示**　在不选本地文件夹的会话中添加“表格数据校验”，填写 `results.csv`、`id,value`、最少 2 行、唯一列 `id`。本次用隔离服务和脚本化模型先写表头，再重做写入两行。聊天和任务中心均能查看验收结果及累计用量。直接用真实模型时输出有随机性。
 
+## 技术文档检索与证据完整性
+
+[五份技术文档与复现步骤](manuals/README.md) · [32 道题的逐段证据和排名](manuals/RANKS.md)
+
+通过实际上传接口建库，比较纯向量、混合检索和混合加父块。三种方法的 Hit@5 均为 24/24，但跨段问题找齐两条证据的题数分别为 5/8、6/8、7/8。按文件、页码和完整正文去重后，混合检索前五名中出现重复区间的题数从 2 降到 0。
+
 ## 本地 Milvus 检索消融
 
 **[逐题看 60 个问题、60 段原文与检索排名](retrieval/README.md)** · [问题 CSV](retrieval/questions.csv) · [语料 TXT](retrieval/synthetic.txt)
@@ -149,7 +156,7 @@ python -B evals/export_retrieval.py --check
 & $py -B evals/check.py --all --milvus --docker
 ```
 
-默认核对样本哈希、逐题证据命中、分母、汇总和面经索引。加 `--changed` 时检查相对 HEAD 的变更及新增文件，前端触发 npm 测试，后端及评测变更触发临时项目测试与 120 次离线回放。`--all` 忽略差异执行两端。加 `--milvus` 需本地 19530 端口可用且预先缓存 BGE-M3，再执行真实集成、检索与[记忆评测](MEMORY.md)。`--docker` 运行[容器集成](ISOLATION.md)，需本地缓存 `python:3.12-alpine`。评测只创建临时集合，在退出时清理。新跑结果写到临时目录，仓库内的历史数据保留不动。
+默认核对样本哈希、逐题证据命中、分母、汇总和面经索引。加 `--changed` 时检查相对 HEAD 的变更及新增文件，前端触发 npm 测试，后端及评测变更触发临时项目测试与 120 次离线回放。`--all` 忽略差异执行两端。加 `--milvus` 需本地 19530 端口可用且预先缓存 BGE-M3，再执行真实集成、短句检索、[技术文档上传与检索](manuals/README.md)和[记忆评测](MEMORY.md)。`--docker` 运行[容器集成](ISOLATION.md)，需本地缓存 `python:3.12-alpine`。评测只创建临时集合，在退出时清理。新跑结果写到临时目录，仓库内的历史数据保留不动。
 
 [用量记录](../backend/run_metrics.py)覆盖由项目统一模型工厂产生并触发回调的调用，按节点累加，保留最近 128 条明细。执行耗时排除等待人工确认的时间。Token 只累加上报值，费用要求每个模型都上报用量且已在 `MODEL_PRICES_PER_MILLION` 配置同币种单价。缺失时为未知。计量字段不保存提示词和工具参数。外部服务、向量化、独立记忆服务和供应商实际结算另计。
 
