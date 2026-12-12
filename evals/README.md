@@ -4,6 +4,19 @@
 
 这里把[真实模型配对试验](#真实模型配对试验)、[固定候选回放](#验收策略对照)、[本地检索](#本地-milvus-检索消融)、[上下文与记忆](MEMORY.md)、[命令隔离](ISOLATION.md)和[工具审批](../backend/tests/test_tool_approvals.py)分开报告。常规检查复算已保存记录，不会发起付费请求。
 
+## 修改评测代码时从哪里开始
+
+| 要改的内容 | 对应文件 |
+|---|---|
+| 选择路径、循环运行、命令行参数 | [bench_agent.py](bench_agent.py) |
+| 隔离环境、模型预算和写入观测 | [delivery_runtime.py](delivery_runtime.py) |
+| 请求、下载、计时和异常脱敏 | [delivery_http.py](delivery_http.py) |
+| 任务去重、判分、统计与报告 | [delivery_scoring.py](delivery_scoring.py) |
+| 记忆实验和独立计分 | [bench_memory.py](bench_memory.py) · [memory_scoring.py](memory_scoring.py) |
+| 短句检索消融 | [bench_retrieval.py](bench_retrieval.py) |
+| 技术文档上传、检索和证据覆盖 | [bench_manuals.py](bench_manuals.py) · [manual_scoring.py](manual_scoring.py) · [manual_report.py](manual_report.py) |
+| 快照复算、按变更选择测试 | [verify_snapshots.py](verify_snapshots.py) · [check.py](check.py) |
+
 ## 真实模型配对试验
 
 [完整的 48 次记录](live_results.json) · [合成任务](agent_cases.json) · [执行与评分](bench_agent.py)
@@ -81,9 +94,17 @@ $py = ".\.venv\Scripts\python.exe"
 
 **浏览器演示**　在不选本地文件夹的会话中添加“表格数据校验”，填写 `results.csv`、`id,value`、最少 2 行、唯一列 `id`。本次用隔离服务和脚本化模型先写表头，再重做写入两行。聊天和任务中心均能查看验收结果及累计用量。直接用真实模型时输出有随机性。
 
+## 技术文档检索与证据完整性
+
+[五份技术文档与复现步骤](manuals/README.md) · [32 道题的逐段证据和排名](manuals/RANKS.md)
+
+通过实际上传接口建库，比较纯向量、混合检索和混合加父块。三种方法的 Hit@5 均为 24/24，但跨段问题找齐两条证据的题数分别为 5/8、6/8、7/8。按文件、页码和完整正文去重后，混合检索前五名中出现重复区间的题数从 2 降到 0。
+
 ## 本地 Milvus 检索消融
 
-[60 条合成查询与证据](retrieval_cases.json) · [评测脚本](bench_retrieval.py) · [逐题前五名和耗时](retrieval_results.json)
+**[逐题看 60 个问题、60 段原文与检索排名](retrieval/README.md)** · [问题 CSV](retrieval/questions.csv) · [语料 TXT](retrieval/synthetic.txt)
+
+[原始标注 JSON](retrieval_cases.json) · [评测脚本](bench_retrieval.py) · [逐题前五名和耗时](retrieval_results.json)
 
 本地 Docker Milvus 2.5.14，BGE-M3 在 CPU 上离线编码，1024 维，60 段合成证据。每种方法对同一批输入预热后轮换查询次序。v1 和 v2 均一次拟合全库，复用相同向量。混合模式按 RRF（k=60）融合，关闭扩写、父块合并与重排。Hit@5 指前五名出现任一正确证据。无答案题另列。
 
@@ -98,6 +119,23 @@ $py = ".\.venv\Scripts\python.exe"
 [稀疏编码 v2](../backend/embedding.py)保留编号和版本，查询时忽略未知词且只计算一次 IDF。文档端采用 BM25 的 b=0 变体，按局部词频做饱和，牺牲长度归一化来避免追加后旧文档权重过时。此实验同时改变了分词与计分，单独因素的贡献尚未分离。
 
 在这组小语料下，纯向量最强。混合 v2 相对混合 v1 多命中 2 道，不能直接推断真实语料增益。15 道无答案题里，纯向量和混合 v2 均有 15 道返回了候选，未测试最终回答是否拒答。报告中的 P95 只含本地检索调用，不含向量化和回答生成。扩展检索分支融合与故障降级另由[单元测试](../backend/tests/test_rag_reliability.py)验证。
+
+### 从原文核对结果
+
+- **编号匹配**　[ID08](retrieval/README.md#标识符) 问“AG-1008 表示什么问题？”[原文](retrieval/synthetic.txt#L8)给出并发编辑冲突及处理方式。稀疏 v1 和混合 v1 都没在前五名找到它，两个 v2 都把它排在第一。
+- **混合检索漏召回**　[SEM05](retrieval/README.md#语义改写) 问“上传了很多条记录，怎么找出哪些条目有问题？”纯向量第一名就是[下载错误清单](retrieval/synthetic.txt#L20)。混合 v2 第一名是[单次提交上限](retrieval/synthetic.txt#L37)，前五名都没找到错误清单。
+- **同一段材料能回答哪些问题**　[MULTI01 和 NEG03](retrieval/README.md#怎么读排名) 都召回了[归档时间和保留期](retrieval/synthetic.txt#L31-L32)。材料能回答几点开始、留多久，没写压缩算法。
+
+### 复现检索
+
+在仓库根目录运行。第一条命令只需 Python 标准库，检查公开样本与原始输入、归档排名是否一致。第二条使用项目 Python 环境、本机端口 19530 的 Milvus 和已缓存的 BGE-M3。新结果写入临时目录，保留仓库中的历史结果。
+
+```powershell
+python -B evals/export_retrieval.py --check
+.\.venv\Scripts\python.exe -B evals/bench_retrieval.py --output "$env:TEMP/agent-console-retrieval.json"
+```
+
+[评测脚本](bench_retrieval.py)从 JSON 读取每题的 `evidence`，把每段作为独立片段写入同一套语料。编号由题号和段落序号组成。上传 TXT 到产品页面时会经过文档解析和切块，可能改变片段边界。要复现原实验，请使用上面的脚本。更新原始样本及结果后，运行 `python evals/export_retrieval.py` 重新生成公开文件。
 
 ### 旧索引迁移
 
@@ -118,7 +156,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -B evals/check.py --all --milvus --docker
 ```
 
-默认核对样本哈希、逐题证据命中、分母、汇总和面经索引。加 `--changed` 时检查相对 HEAD 的变更及新增文件，前端触发 npm 测试，后端及评测变更触发临时项目测试与 120 次离线回放。`--all` 忽略差异执行两端。加 `--milvus` 需本地 19530 端口可用且预先缓存 BGE-M3，再执行真实集成、检索与[记忆评测](MEMORY.md)。`--docker` 运行[容器集成](ISOLATION.md)，需本地缓存 `python:3.12-alpine`。评测只创建临时集合，在退出时清理。新跑结果写到临时目录，仓库内的历史数据保留不动。
+默认核对样本哈希、逐题证据命中、分母、汇总和面经索引。加 `--changed` 时检查相对 HEAD 的变更及新增文件，前端触发 npm 测试，后端及评测变更触发临时项目测试与 120 次离线回放。`--all` 忽略差异执行两端。加 `--milvus` 需本地 19530 端口可用且预先缓存 BGE-M3，再执行真实集成、短句检索、[技术文档上传与检索](manuals/README.md)和[记忆评测](MEMORY.md)。`--docker` 运行[容器集成](ISOLATION.md)，需本地缓存 `python:3.12-alpine`。评测只创建临时集合，在退出时清理。新跑结果写到临时目录，仓库内的历史数据保留不动。
 
 [用量记录](../backend/run_metrics.py)覆盖由项目统一模型工厂产生并触发回调的调用，按节点累加，保留最近 128 条明细。执行耗时排除等待人工确认的时间。Token 只累加上报值，费用要求每个模型都上报用量且已在 `MODEL_PRICES_PER_MILLION` 配置同币种单价。缺失时为未知。计量字段不保存提示词和工具参数。外部服务、向量化、独立记忆服务和供应商实际结算另计。
 

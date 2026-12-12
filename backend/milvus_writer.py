@@ -17,6 +17,8 @@ class MilvusWriter:
         self.milvus_manager = milvus_manager or MilvusManager()
 
     def write_documents(self, documents: list[dict], batch_size: int = 50):
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
         if not documents:
             return
 
@@ -47,7 +49,7 @@ class MilvusWriter:
                         "chunk_level": doc.get("chunk_level", 0),
                         "document_version": doc.get("document_version", ""),
                     }
-                    for doc, dense_emb, sparse_emb in zip(batch, dense_embeddings, sparse_embeddings)
+                    for doc, dense_emb, sparse_emb in zip(batch, dense_embeddings, sparse_embeddings, strict=True)
                 ]
                 self.milvus_manager.insert(insert_data)
             except Exception:

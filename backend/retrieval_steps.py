@@ -62,6 +62,8 @@ def auto_merge_documents(docs: list[dict], top_k: int) -> tuple[list[dict], dict
         "auto_merge_replaced_chunks": 0,
         "auto_merge_steps": 0,
     }
+    # A repeated leaf must neither count towards a merge nor occupy a second slot.
+    docs = dedupe_retrieved_docs(docs)
     if not AUTO_MERGE_ENABLED or not docs:
         return docs[:top_k], meta
 
@@ -136,15 +138,23 @@ def rerank_documents(
     return docs_with_rank[:top_k], meta
 
 
+def evidence_key(item: dict):
+    """Overlapping parents can generate distinct IDs for the exact same page text."""
+    source = item.get("filename")
+    page = item.get("page_number")
+    text = item.get("text")
+    if source and page is not None and text:
+        return source, item.get("document_version"), page, text
+    return item.get("chunk_id") or (source, page, text)
+
+
 def dedupe_retrieved_docs(docs: list[dict]) -> list[dict]:
     deduped = []
     seen = set()
     for item in docs:
-        key = item.get("chunk_id") or (item.get("filename"), item.get("page_number"), item.get("text"))
+        key = evidence_key(item)
         if key in seen:
             continue
         seen.add(key)
-        deduped.append(item)
-    for idx, item in enumerate(deduped, 1):
-        item["rrf_rank"] = idx
+        deduped.append({**item, "rrf_rank": len(deduped) + 1})
     return deduped

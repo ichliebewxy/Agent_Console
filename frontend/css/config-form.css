@@ -1,0 +1,166 @@
+/* ── 运行配置统计卡 ─────────────────────────────────── */
+.config-view {
+  padding-bottom: 40px;
+}
+
+.config-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.config-stats article,
+.config-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.config-stats article {
+  padding: 17px 18px;
+  display: grid;
+  gap: 6px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.config-stats article:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.config-stats small,
+.config-item small {
+  color: var(--muted);
+}
+
+.config-stats small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.config-stats strong {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.config-stats .config-time {
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* ── 配置卡片与表单 ─────────────────────────────────── */
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.config-card {
+  padding: 20px;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.config-card > header h4,
+.config-card > header p {
+  margin: 0;
+}
+
+.config-card > header h4 {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+
+.config-card > header p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.config-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+.config-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.config-form .wide,
+.config-form .check-line,
+.config-form button {
+  grid-column: 1 / -1;
+}
+
+.config-form input,
+.config-form select,
+.config-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-weight: 400;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.config-form input:focus,
+.config-form select:focus,
+.config-form textarea:focus {
+  outline: 0;
+  border-color: color-mix(in oklch, var(--green) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--green) 15%, transparent);
+}
+
+.config-form textarea {
+  resize: vertical;
+  min-height: 70px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.check-line {
+  display: flex !important;
+  grid-template-columns: none;
+  align-items: center;
+  gap: 8px !important;
+  cursor: pointer;
+}
+
+.check-line input {
+  width: auto;
+  accent-color: var(--green);
+}
+
+.config-form .primary-action {
+  justify-self: start;
+}

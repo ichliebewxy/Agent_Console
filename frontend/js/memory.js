@@ -1,8 +1,4 @@
 Object.assign(window.NebulaNestApp.methods, {
-  memoryTypeLabel(type) {
-    return ({ profile: "用户信息", preference: "偏好", project: "长期项目", feedback: "反馈纠正" })[type] || type;
-  },
-
   async watchMemoryExtraction(jobId) {
     if (!jobId) return;
     for (let attempt = 0; attempt < 45; attempt += 1) {

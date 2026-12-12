@@ -1,0 +1,203 @@
+/* ── 消息条目 ───────────────────────────────────────── */
+.message {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  animation: msg-in 0.38s cubic-bezier(0.21, 0.86, 0.36, 1) both;
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.from-user {
+  justify-items: end;
+}
+
+.from-agent {
+  justify-items: start;
+}
+
+.message-role {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.message-role::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+.from-agent .message-role::before {
+  background: var(--accent-gradient);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--teal) 55%, transparent);
+}
+
+.from-user .message-role {
+  justify-content: flex-end;
+}
+
+.message-role button,
+.icon-danger,
+.history-drawer header button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease,
+    transform 0.16s ease;
+}
+
+/* ── 气泡 ───────────────────────────────────────────── */
+.message-bubble {
+  max-width: 78ch;
+  padding: 2px 0;
+  line-height: 1.78;
+  font-size: 0.97rem;
+  overflow-wrap: anywhere;
+}
+
+.from-agent > .message-bubble:not(.thinking) {
+  width: 100%;
+  max-width: 78ch;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow-sm);
+}
+
+.from-user .message-bubble {
+  width: fit-content;
+  max-width: min(76%, 620px);
+  padding: 12px 18px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--accent-gradient);
+  color: oklch(99% 0.005 160);
+  line-height: 1.65;
+  box-shadow: 0 10px 24px rgba(22, 122, 98, 0.18),
+    inset 0 1px 0 color-mix(in oklch, white 22%, transparent);
+}
+
+.message-bubble p {
+  margin: 0 0 10px;
+}
+
+.message-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Markdown 排版 ──────────────────────────────────── */
+.message-bubble h1,
+.message-bubble h2,
+.message-bubble h3,
+.message-bubble h4 {
+  margin: 1em 0 0.45em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.message-bubble > :first-child {
+  margin-top: 0;
+}
+
+.message-bubble ul,
+.message-bubble ol {
+  margin: 0 0 10px;
+  padding-left: 1.35em;
+}
+
+.message-bubble li + li {
+  margin-top: 4px;
+}
+
+.message-bubble blockquote {
+  margin: 10px 0;
+  padding: 4px 14px;
+  border-left: 3px solid color-mix(in oklch, var(--green) 45%, var(--line));
+  color: var(--muted);
+}
+
+.message-bubble a {
+  color: var(--green-dark);
+  text-underline-offset: 3px;
+}
+
+.message-bubble hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 16px 0;
+}
+
+.message-bubble table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.message-bubble th,
+.message-bubble td {
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.message-bubble th {
+  background: var(--surface-soft);
+  font-weight: 600;
+}
+
+.message-bubble img {
+  max-width: 100%;
+  border-radius: var(--radius);
+}
+
+.message-bubble :not(pre) > code {
+  padding: 2.5px 7px;
+  border-radius: 7px;
+  background: color-mix(in oklch, var(--green) 9%, var(--surface-soft));
+  color: var(--green-dark);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+}
+
+.from-user .message-bubble :not(pre) > code {
+  background: color-mix(in oklch, white 18%, transparent);
+  color: oklch(99% 0.005 160);
+}
+
+/* ── 代码块（深色卡片，配合 github-dark 主题） ────────── */
+.message-bubble pre {
+  margin: 14px 0;
+  padding: 15px 17px;
+  overflow-x: auto;
+  border: 1px solid oklch(31% 0.02 205);
+  border-radius: var(--radius-lg);
+  background: var(--code-bg);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 color-mix(in oklch, white 5%, transparent);
+}
+
+.message-bubble pre code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  /* 深色代码底上显式用浅色文字，避免未高亮时代码继承深色 --ink 导致「字底同色」 */
+  color: oklch(94% 0.012 155);
+  background: transparent;
+}

@@ -25,7 +25,9 @@ const context = vm.createContext({
   hljs,
 });
 dom.window.DOMPurify = purifier;
-vm.runInContext(fs.readFileSync(path.join(frontend, "js/app-core.js"), "utf8"), context);
+for (const file of ["app-core.js", "markdown.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(frontend, "js", file), "utf8"), context);
+}
 const methods = dom.window.NebulaNestApp.methods;
 methods.configureMarked();
 const instance = { escapeHtml: methods.escapeHtml };

@@ -14,8 +14,8 @@ from event_stream import emit_tool_step
 from langchain_core.tools import StructuredTool
 from runtime_context import current_permission_mode, current_runtime_context
 from settings import AGENT_TOOL_CALL_LIMIT
+from tool_receipts import load_tool_receipt, save_tool_receipt
 from tool_result import is_error_result
-from workspace_transaction import load_tool_receipt, save_tool_receipt
 
 _REPLAY_SAFE_TOOLS = {
     "read_file",
@@ -209,12 +209,12 @@ def _finish(tool_name, call_id, kwargs, target, result, *, raised=False):
     status = "error" if failed else "completed"
     if failed and target:
         # MCP adapters may return a string instead of raising on a timeout.
-        from workflow_graph import _is_transient_error
+        from workflow_validation import is_transient_error
 
         if (
             raised
             or "UNKNOWN_EFFECT:" in str(result)
-            or _is_transient_error(str(result))
+            or is_transient_error(str(result))
         ):
             status = "unknown"
             result = (

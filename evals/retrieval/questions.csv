@@ -1,0 +1,61 @@
+id,group,query,gold_chunk_ids,gold_lines
+ID01,identifier,出现 AG-1001 应当怎样处理？,ID01-1,1
+ID02,identifier,看到 AG-1002 时下一步做什么？,ID02-1,2
+ID03,identifier,请解释 AG-1003。,ID03-1,3
+ID04,identifier,日志中的 AG-1004 是什么含义？,ID04-1,4
+ID05,identifier,AG-1005 的处理方式是什么？,ID05-1,5
+ID06,identifier,请查 AG-1006 的说明。,ID06-1,6
+ID07,identifier,AG-1007 如何解决？,ID07-1,7
+ID08,identifier,AG-1008 表示什么问题？,ID08-1,8
+ID09,identifier,返回 MX2071 该怎么办？,ID09-1,9
+ID10,identifier,MX2072 是什么意思？,ID10-1,10
+ID11,identifier,帮我找一下 MX2073 对应的原因。,ID11-1,11
+ID12,identifier,MX2074 应如何处理？,ID12-1,12
+ID13,identifier,MX2075 的具体含义是什么？,ID13-1,13
+ID14,identifier,请查阅 MX2076 对应的处理建议。,ID14-1,14
+ID15,identifier,MX2077 如何处理？,ID15-1,15
+SEM01,semantic,不小心关掉网页，之前做了一半的活还能接着跑吗？,SEM01-1,16
+SEM02,semantic,团队里谁有权调整其他人的权限级别？,SEM02-1,17
+SEM03,semantic,聊得太久装不下了，系统会怎么腾出空间？,SEM03-1,18
+SEM04,semantic,我想核对助手给出的说法，去哪里看出处？,SEM04-1,19
+SEM05,semantic,上传了很多条记录，怎么找出哪些条目有问题？,SEM05-1,20
+SEM06,semantic,误删了一份资料，还有多长时间能找回来？,SEM06-1,21
+SEM07,semantic,表格做好以后，系统怎么告诉我去哪里取？,SEM07-1,22
+SEM08,semantic,想知道昨晚接口是不是变慢了，应该看哪里？,SEM08-1,23
+SEM09,semantic,刚才按错了满意度又改了一遍，两次都会算进去吗？,SEM09-1,24
+SEM10,semantic,只想回听某个参会者说过的话，有什么快捷方法？,SEM10-1,25
+SEM11,semantic,程序上线时如果引用的模块没装全会怎样？,SEM11-1,26
+SEM12,semantic,把菜单切成英文会连以前写的笔记也翻译掉吗？,SEM12-1,27
+SEM13,semantic,还没有发出去的文字暂时存在哪里？,SEM13-1,28
+SEM14,semantic,我不希望被日常通知打断，紧急情况还会收到提示吗？,SEM14-1,29
+SEM15,semantic,一份材料同时属于好几个主题，怎样整理更方便？,SEM15-1,30
+MULTI01,multi_evidence,夜间归档几点开始，归档副本会留多久？,MULTI01-1 MULTI01-2,31 32
+MULTI02,multi_evidence,谁能生成团队邀请链接，邀请发出后多久过期？,MULTI02-1 MULTI02-2,33 34
+MULTI03,multi_evidence,离线报告是哪种文件，到哪个位置下载？,MULTI03-1 MULTI03-2,35 36
+MULTI04,multi_evidence,批处理一次能交多少条，同时最多跑几个作业？,MULTI04-1 MULTI04-2,37 38
+MULTI05,multi_evidence,知识库索引多久会刷新，谁有权重建？,MULTI05-1 MULTI05-2,39 40
+MULTI06,multi_evidence,导出日志会遮住哪些信息，一次能覆盖几天？,MULTI06-1 MULTI06-2,41 42
+MULTI07,multi_evidence,共享看板由谁授予编辑权，多少分钟更新一次？,MULTI07-1 MULTI07-2,43 44
+MULTI08,multi_evidence,同步任务失败会再试几次，还是不成功通知谁？,MULTI08-1 MULTI08-2,45 46
+MULTI09,multi_evidence,访客账号可以看什么，可以用几天？,MULTI09-1 MULTI09-2,47 48
+MULTI10,multi_evidence,录音转写支持哪些格式，最长能处理多久？,MULTI10-1 MULTI10-2,49 50
+MULTI11,multi_evidence,审批提醒什么时候发，通过什么渠道接收？,MULTI11-1 MULTI11-2,51 52
+MULTI12,multi_evidence,图片预览能做哪些操作，有什么大小限制？,MULTI12-1 MULTI12-2,53 54
+MULTI13,multi_evidence,谁能改公共模板，还能查到几版历史？,MULTI13-1 MULTI13-2,55 56
+MULTI14,multi_evidence,测试环境何时维护，届时可进行哪些操作？,MULTI14-1 MULTI14-2,57 58
+MULTI15,multi_evidence,消息订阅可以按什么条件过滤，摘要几点送达？,MULTI15-1 MULTI15-2,59 60
+NEG01,unanswerable,AG-1099 对应的错误原因是什么？,,
+NEG02,unanswerable,MX3077 返回后需要采取什么行动？,,
+NEG03,unanswerable,夜间归档采用哪种压缩算法？,,
+NEG04,unanswerable,访客账号能否绑定多个手机号码？,,
+NEG05,unanswerable,音频转写每分钟收取多少钱？,,
+NEG06,unanswerable,离线报告能否使用公司自定义字体？,,
+NEG07,unanswerable,批处理作业由哪台物理服务器运行？,,
+NEG08,unanswerable,日志导出结果存储在哪个城市？,,
+NEG09,unanswerable,团队邀请邮件的发件域名是什么？,,
+NEG10,unanswerable,共享看板允许配置哪些主题颜色？,,
+NEG11,unanswerable,员工每年的带薪休假天数是多少？,,
+NEG12,unanswerable,总部会议室的投影仪如何预约？,,
+NEG13,unanswerable,差旅报销的住宿费用上限是多少？,,
+NEG14,unanswerable,食堂本周三提供什么菜品？,,
+NEG15,unanswerable,何时开放下一季度的校园招聘？,,

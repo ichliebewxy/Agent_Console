@@ -1,0 +1,54 @@
+## 常见问题与排障
+
+### 服务启动时报 embedding 维度不一致
+
+检查 `EMBEDDING_DIM`、`MILVUS_DENSE_DIM` 和实际模型输出。BGE-M3 默认 1024 维；切换模型或维度时应设置新的 `MILVUS_COLLECTION` 并重新上传文档。
+
+### Milvus 报 `closed channel` 或连接失败
+
+```powershell
+docker compose ps
+Invoke-WebRequest http://127.0.0.1:9091/healthz
+```
+
+确认 19530 没有被其他服务占用、Docker 卷可写，并等待 standalone 的 healthcheck 变为 healthy。客户端会对 `closed channel` 自动重连并重试一次。
+
+### MCP 发现失败
+
+检查 `DASHSCOPE_MCP_API_KEY`、`backend/mcp_servers.json` 的 `transport/url`、网络连通性和服务商开通状态。失败只影响该 MCP，不会阻止其他 Agent 能力启动；具体错误可看配置中心的脱敏摘要和 `data/tool_failures.json`。
+
+### OpenCLI 返回 `OPENCLI_ERROR`
+
+先运行 `opencli doctor`，再检查 daemon、Browser Bridge 扩展、`OPENCLI_BIN`、`OPENCLI_SESSION` 以及当前网页是否需要登录/验证码/权限确认。不要用同一失败参数无限重试。
+
+### `.doc` 上传失败或提示 Package not found
+
+`Package not found` 通常表示把旧版二进制 `.doc` 当成 `.docx`/ZIP 读取。当前代码已按扩展名分流并检测伪装的 OpenXML：
+
+- Windows 安装 Microsoft Word 和 `pywin32`，重启服务后重试。
+- 无 Word 时安装 LibreOffice 或 antiword。
+- 确认上传内容确实是 `.doc`，若文档可以转换，优先另存为 `.docx`。
+- 不要直接在 `data/documents` 中手工改名破坏文件格式；上传接口会先 staging，失败不会覆盖旧文件。
+
+旧版二进制 `.ppt` 上传时会先转换为 `.pptx`：Windows 优先调用已安装的 Microsoft PowerPoint 和 `pywin32`，其余环境尝试 LibreOffice。若两者均不可用，请先另存为 `.pptx` 再上传。旧版 `.xls` 的兼容性仍取决于本机解析库和文件内容；无法解析时请先另存为 `.xlsx`。
+
+### 上传成功但检索不到
+
+检查 BGE 模型是否加载成功、Milvus 是否健康、上传响应中的叶子 chunk 数是否大于 0、`MILVUS_COLLECTION` 是否正确，以及 `data/parent_chunks.json` 是否可写。若切换过向量模型，创建新 collection 并重新入库。
+
+### Windows 出现 `gbk codec can't encode`
+
+设置 UTF-8 输出后重新启动：
+
+```powershell
+$env:PYTHONIOENCODING="utf-8"
+uv run uvicorn backend.app:app --host 127.0.0.1 --port 8080
+```
+
+### 前端收不到 SSE
+
+检查后端是否正常、`/chat/stream` 是否返回 `text/event-stream`、浏览器控制台是否有网络错误，以及反向代理是否关闭响应缓冲/压缩。Nginx 等代理应转发 `Connection: keep-alive` 并设置 `X-Accel-Buffering: no`。
+
+### 端口冲突
+
+FastAPI 默认 8080，Milvus 19530/9091，Attu 8083，MinIO 9008/9081。可以修改宿主端口映射，但 `.env` 中的 `MILVUS_PORT` 必须与实际暴露的 gRPC 端口一致。

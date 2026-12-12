@@ -13,7 +13,7 @@ const context = {
   encodeURIComponent,
 };
 vm.createContext(context);
-for (const filename of ["app-core.js", "chat.js"]) {
+for (const filename of ["app-core.js", "session-history.js"]) {
   vm.runInContext(fs.readFileSync(path.join(frontend, "js", filename), "utf8"), context);
 }
 

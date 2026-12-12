@@ -1,11 +1,12 @@
 """Reviewed Bash tool inspired by learn-claude-code s03_permission."""
+
 import re
 from dataclasses import dataclass
 from typing import Literal
 
-from langchain_core.tools import tool
-
+from command_syntax import opencli_needs_authorization, unquoted_shell_control
 from config_service import CONFIG_STORE
+from langchain_core.tools import tool
 from local_runtime_service import run_local_command
 from ops_store import record_bash_audit
 from runtime_context import current_permission_mode, current_runtime_context
@@ -20,113 +21,6 @@ class PermissionDecision:
     reason: str
 
 
-_OPENCLI_SAFE_COMMANDS = {
-    "version",
-    "help",
-    "list",
-    "validate",
-    "verify",
-    "skills",
-    "doctor",
-    "state",
-    "find",
-    "get",
-    "extract",
-    "search",
-    "query",
-    "top",
-    "hot",
-    "trending",
-    "current",
-    "weather",
-    "geo",
-    "info",
-    "detail",
-    "read",
-    "history",
-    "projects",
-    "status",
-    "title",
-    "url",
-    "text",
-    "value",
-    "html",
-    "attributes",
-    "network",
-    "download",
-    "export",
-    "screenshot",
-    "open",
-    "bind",
-    "unbind",
-    "close",
-    "back",
-    "scroll",
-    "tab",
-    "wait",
-}
-
-
-def _command_words(command: str) -> list[str]:
-    return re.findall(r"[^\s\"']+", command)
-
-
-def _opencli_needs_authorization(command: str) -> bool:
-    words = [word.lower() for word in _command_words(command)]
-    if not words or words[0] != "opencli":
-        return False
-    words = words[1:]
-    if not words:
-        return False
-    if words[0].startswith("-"):
-        return words[0] not in {"--version", "--help", "-h"}
-    top_level_read = {"list", "validate", "verify", "skills", "doctor", "completion"}
-    if words[0] in top_level_read:
-        return False
-    if words[0] == "browser":
-        # browser <session> <command>; a missing command is help/discovery.
-        operation = words[2] if len(words) > 2 else "help"
-        return operation not in _OPENCLI_SAFE_COMMANDS
-    if words[0] in {"plugin", "adapter", "profile", "daemon", "external", "auth"}:
-        operation = words[1] if len(words) > 1 else "help"
-        return operation not in {"help", "list", "status", "read"}
-    operation = words[1] if len(words) > 1 else words[0]
-    return operation not in _OPENCLI_SAFE_COMMANDS
-
-
-def _unquoted_shell_control(command: str) -> str | None:
-    """Return shell syntax that could introduce a second command."""
-    single = False
-    double = False
-    escaped = False
-    for index, character in enumerate(command):
-        if character in "\r\n":
-            return "newline"
-        if escaped:
-            escaped = False
-            continue
-        if character == "\\" and (single or double):
-            escaped = True
-            continue
-        if character == "'" and not double:
-            single = not single
-            continue
-        if character == '"' and not single:
-            double = not double
-            continue
-        if single:
-            continue
-        if character == "`":
-            return "backtick"
-        if character == "^":
-            return "cmd-caret"
-        if character == "$" and index + 1 < len(command) and command[index + 1] == "(":
-            return "command-substitution"
-        if not double and character in ";&|":
-            return character
-    return None
-
-
 def review_bash_command(
     command: str,
     *,
@@ -138,11 +32,15 @@ def review_bash_command(
     if not command:
         return PermissionDecision("deny", "invalid-empty", "命令不能为空")
     if "\x00" in command or len(command) > LOCAL_RUN_COMMAND_MAX_CHARS:
-        return PermissionDecision("deny", "invalid-command", "命令包含 NUL 或超过长度限制")
+        return PermissionDecision(
+            "deny", "invalid-command", "命令包含 NUL 或超过长度限制"
+        )
     relaxed = current_permission_mode() == "relaxed"
-    shell_control = _unquoted_shell_control(command)
+    shell_control = unquoted_shell_control(command)
     # Keep dynamic external operations individually reviewable in either mode.
-    if shell_control and (not relaxed or re.search(r"\bopencli\b", command, re.IGNORECASE)):
+    if shell_control and (
+        not relaxed or re.search(r"\bopencli\b", command, re.IGNORECASE)
+    ):
         return PermissionDecision(
             "deny",
             "deny-shell-chaining",
@@ -172,7 +70,9 @@ def review_bash_command(
                     if not user_authorized_side_effect:
                         return PermissionDecision(
                             "deny",
-                            str(rule.get("id") or "explicit-user-authorization-required"),
+                            str(
+                                rule.get("id") or "explicit-user-authorization-required"
+                            ),
                             str(
                                 rule.get("description")
                                 or "该外部副作用需要用户在当前任务中明确要求"
@@ -190,7 +90,7 @@ def review_bash_command(
             "OpenCLI registry marks this command P4; execution is disabled by policy",
         )
 
-    if _opencli_needs_authorization(command):
+    if opencli_needs_authorization(command):
         if opencli_access == "read":
             authorization_rule = {
                 "id": "allow-opencli-registry-read",
@@ -237,7 +137,8 @@ def review_bash_command(
 
     if relaxed:
         return PermissionDecision(
-            "allow", "relaxed-local-command",
+            "allow",
+            "relaxed-local-command",
             "当前会话使用宽松权限，允许本地命令、绝对路径和 shell 组合命令。",
         )
 
@@ -271,8 +172,12 @@ async def bash(
         # Model-provided authorization and access flags are hints. Determine
         # the need for human review again without trusting either flag.
         needs_review = review_bash_command(command).behavior == "deny"
-        if denied := await request_approval("bash", {"command": command}, required=needs_review):
-            decision = PermissionDecision("deny", "human-approval", denied.removeprefix("PERMISSION_DENIED: "))
+        if denied := await request_approval(
+            "bash", {"command": command}, required=needs_review
+        ):
+            decision = PermissionDecision(
+                "deny", "human-approval", denied.removeprefix("PERMISSION_DENIED: ")
+            )
     if decision.behavior == "deny":
         record_bash_audit(
             behavior="deny",
