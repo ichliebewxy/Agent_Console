@@ -1,0 +1,1500 @@
+[
+  {
+    "date": "2026-12-09",
+    "company": "小红书",
+    "role": "AI 全栈面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-6864/",
+    "original": "https://www.nowcoder.com/feed/main/detail/f9d0229e8501404aa71d86e1e8b282e7",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {},
+    "fingerprint": "9b89625ef6e3f58e"
+  },
+  {
+    "date": "2026-12-07",
+    "company": "小红书",
+    "role": "AI 全栈开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-4395/",
+    "original": "https://www.nowcoder.com/feed/main/detail/5ddbd5aeac5a444c8df4c187e7eb140a",
+    "basis": "关联题",
+    "count": 3,
+    "tags": {
+      "规划与协作": [
+        "Q-37310",
+        "Q-37311"
+      ]
+    },
+    "fingerprint": "de7edbb5f363eec2"
+  },
+  {
+    "date": "2026-12-07",
+    "company": "公司未注明",
+    "role": "AI 开发实习面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-3656/",
+    "original": "https://www.nowcoder.com/feed/main/detail/75553ff2dea9406ab30a5bfc863da213",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "检索与证据": [
+        "Q-29894"
+      ],
+      "规划与协作": [
+        "Q-29895"
+      ]
+    },
+    "fingerprint": "f7cf9f29abfa6fcc"
+  },
+  {
+    "date": "2026-12-06",
+    "company": "公司未注明",
+    "role": "AI 应用岗面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2810/",
+    "original": "https://www.nowcoder.com/discuss/959131488123994112",
+    "basis": "关联题",
+    "count": 14,
+    "tags": {
+      "检索与证据": [
+        "Q-18088",
+        "Q-0972",
+        "Q-0171",
+        "Q-0488",
+        "Q-1441",
+        "Q-3402",
+        "Q-18883",
+        "Q-3976",
+        "Q-5301"
+      ],
+      "规划与协作": [
+        "Q-4048",
+        "Q-3901",
+        "Q-3902"
+      ],
+      "评测与回归": [
+        "Q-18883",
+        "Q-25141",
+        "Q-3976"
+      ]
+    },
+    "fingerprint": "edb6501d958f4c6e"
+  },
+  {
+    "date": "2026-12-05",
+    "company": "蚂蚁集团",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2789/",
+    "original": "https://www.nowcoder.com/feed/main/detail/f8e19f0ec3aa4143a6bcf2ced44a3ae2",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "工具与协议": [
+        "Q-0359",
+        "Q-11394"
+      ],
+      "规划与协作": [
+        "Q-2537"
+      ],
+      "评测与回归": [
+        "Q-11212"
+      ],
+      "记忆与上下文": [
+        "Q-3735",
+        "Q-7196"
+      ]
+    },
+    "fingerprint": "c2897fdba1891676"
+  },
+  {
+    "date": "2026-12-04",
+    "company": "万兴科技",
+    "role": "AI 应用开发实习生（多模态方向）面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2793/",
+    "original": "https://www.nowcoder.com/feed/main/detail/8740a3d8bf8644b7991b87dd7035e23f",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "检索与证据": [
+        "Q-0282",
+        "Q-1290"
+      ],
+      "评测与回归": [
+        "Q-1290"
+      ],
+      "记忆与上下文": [
+        "Q-3348"
+      ]
+    },
+    "fingerprint": "c2377a62ed32b74c"
+  },
+  {
+    "date": "2026-12-04",
+    "company": "小红书",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2661/",
+    "original": "https://www.nowcoder.com/feed/main/detail/1ecc830387e1424c89b41fb131bdc267",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "工具与协议": [
+        "Q-7719"
+      ],
+      "检索与证据": [
+        "Q-0720"
+      ],
+      "规划与协作": [
+        "Q-23353"
+      ],
+      "记忆与上下文": [
+        "Q-7719",
+        "Q-0720"
+      ]
+    },
+    "fingerprint": "4aa923c4746a7054"
+  },
+  {
+    "date": "2026-12-03",
+    "company": "恒生聚源",
+    "role": "Agent 应用开发实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2653/",
+    "original": "https://www.nowcoder.com/discuss/958057148020240384",
+    "basis": "关联题",
+    "count": 16,
+    "tags": {
+      "工具与协议": [
+        "Q-1905",
+        "Q-11944",
+        "Q-2992"
+      ],
+      "隔离与权限": [
+        "Q-2470",
+        "Q-1565"
+      ]
+    },
+    "fingerprint": "c9a3235ef22d2fae"
+  },
+  {
+    "date": "2026-12-03",
+    "company": "欢乐互娱",
+    "role": "AI应用后端开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2654/",
+    "original": "https://www.nowcoder.com/feed/main/detail/00fa216bdbce4b32ae4f6a89dffe67c9",
+    "basis": "关联题",
+    "count": 11,
+    "tags": {
+      "检索与证据": [
+        "Q-4467",
+        "Q-2747"
+      ],
+      "记忆与上下文": [
+        "Q-0051"
+      ],
+      "失败与恢复": [
+        "Q-11162",
+        "Q-23230"
+      ]
+    },
+    "fingerprint": "c635f3426aca427f"
+  },
+  {
+    "date": "2026-12-03",
+    "company": "公司未注明",
+    "role": "面经合集",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2644/",
+    "original": "https://www.nowcoder.com/discuss/957942430106423296",
+    "basis": "关联题",
+    "count": 34,
+    "tags": {
+      "记忆与上下文": [
+        "Q-23021"
+      ],
+      "失败与恢复": [
+        "Q-4025",
+        "Q-0685",
+        "Q-18728",
+        "Q-1070"
+      ],
+      "性能与成本": [
+        "Q-6937",
+        "Q-18510"
+      ],
+      "隔离与权限": [
+        "Q-1078",
+        "Q-12005"
+      ]
+    },
+    "fingerprint": "370bcdab328acad6"
+  },
+  {
+    "date": "2026-12-02",
+    "company": "字节跳动",
+    "role": "AI 应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2638/",
+    "original": "https://www.nowcoder.com/feed/main/detail/69d8aa465048412e9d16d2765aecbcba",
+    "basis": "关联题",
+    "count": 8,
+    "tags": {
+      "工具与协议": [
+        "Q-11944",
+        "Q-2254"
+      ],
+      "性能与成本": [
+        "Q-3358"
+      ]
+    },
+    "fingerprint": "66bf65ac2a3d47ab"
+  },
+  {
+    "date": "2026-12-02",
+    "company": "公司未注明",
+    "role": "AI 应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2646/",
+    "original": "https://www.nowcoder.com/feed/main/detail/85615b2c48904018985d7a2b7eaa81b0",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {},
+    "fingerprint": "ed1dcb9c745bcc90"
+  },
+  {
+    "date": "2026-12-02",
+    "company": "VAST",
+    "role": "开发实习生（前端与 AI 应用方向）面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2639/",
+    "original": "https://www.nowcoder.com/feed/main/detail/d01c8eb5e73341a18c367483cfd44fbe",
+    "basis": "关联题",
+    "count": 8,
+    "tags": {
+      "工具与协议": [
+        "Q-22902",
+        "Q-2495"
+      ],
+      "规划与协作": [
+        "Q-22901"
+      ]
+    },
+    "fingerprint": "efc45107efa5e530"
+  },
+  {
+    "date": "2026-12-02",
+    "company": "公司未注明",
+    "role": "AI 应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2645/",
+    "original": "https://www.nowcoder.com/discuss/957646394792120320",
+    "basis": "关联题",
+    "count": 8,
+    "tags": {
+      "检索与证据": [
+        "Q-0642",
+        "Q-0713",
+        "Q-23101",
+        "Q-1891"
+      ],
+      "性能与成本": [
+        "Q-23102"
+      ]
+    },
+    "fingerprint": "2a3b79cacb4b5302"
+  },
+  {
+    "date": "2026-12-02",
+    "company": "卓尔摄影",
+    "role": "AI 全栈开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2642/",
+    "original": "https://www.nowcoder.com/discuss/957607560478035968",
+    "basis": "关联题",
+    "count": 12,
+    "tags": {
+      "隔离与权限": [
+        "Q-0391"
+      ]
+    },
+    "fingerprint": "f632dfaaa741a8cc"
+  },
+  {
+    "date": "2026-12-01",
+    "company": "南威软件、兜乐科技",
+    "role": "南威软件、兜乐科技 · 面经合集",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2626/",
+    "original": "https://www.nowcoder.com/feed/main/detail/d91f417fcc5d4e73973cccf0be1af11c",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {},
+    "fingerprint": "8f0fbf2cc8ccf90c"
+  },
+  {
+    "date": "2026-12-01",
+    "company": "腾讯",
+    "role": "Agent 开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2620/",
+    "original": "https://www.nowcoder.com/feed/main/detail/41d30b472f9047d19092caafc3016e3c",
+    "basis": "关联题",
+    "count": 8,
+    "tags": {
+      "规划与协作": [
+        "Q-0933"
+      ]
+    },
+    "fingerprint": "5be506b3395dc6fb"
+  },
+  {
+    "date": "2026-12-01",
+    "company": "度小满",
+    "role": "Agent 应用研发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2631/",
+    "original": "https://www.nowcoder.com/discuss/957293317790629888",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "失败与恢复": [
+        "Q-11947"
+      ]
+    },
+    "fingerprint": "276b4ed105988ca7"
+  },
+  {
+    "date": "2026-12-01",
+    "company": "美团",
+    "role": "大模型应用实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2634/",
+    "original": "https://www.nowcoder.com/discuss/957231950148685824",
+    "basis": "关联题",
+    "count": 3,
+    "tags": {},
+    "fingerprint": "43fd2cb7fff94db4"
+  },
+  {
+    "date": "2026-11-30",
+    "company": "字节跳动",
+    "role": "Agent 实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2624/",
+    "original": "https://www.nowcoder.com/feed/main/detail/a49818dd5bed4747b8eca12584706502",
+    "basis": "关联题",
+    "count": 12,
+    "tags": {
+      "工具与协议": [
+        "Q-0359"
+      ],
+      "规划与协作": [
+        "Q-10511"
+      ],
+      "评测与回归": [
+        "Q-16982"
+      ]
+    },
+    "fingerprint": "b782c1b296d2d812"
+  },
+  {
+    "date": "2026-11-30",
+    "company": "公司未注明",
+    "role": "Agent 实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2618/",
+    "original": "https://www.nowcoder.com/feed/main/detail/0c1ce2157965452aa4298ed6e03b3197",
+    "basis": "关联题",
+    "count": 9,
+    "tags": {
+      "检索与证据": [
+        "Q-7956",
+        "Q-1290",
+        "Q-22593"
+      ],
+      "规划与协作": [
+        "Q-0158",
+        "Q-2140"
+      ],
+      "评测与回归": [
+        "Q-22591",
+        "Q-1290",
+        "Q-22593"
+      ]
+    },
+    "fingerprint": "417a2e716549a3f6"
+  },
+  {
+    "date": "2026-11-30",
+    "company": "字节跳动",
+    "role": "Agent 开发岗面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2619/",
+    "original": "https://www.nowcoder.com/feed/main/detail/55b818da8aea49879f5d52451b671015",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "规划与协作": [
+        "Q-2102"
+      ],
+      "失败与恢复": [
+        "Q-0832"
+      ],
+      "性能与成本": [
+        "Q-0832"
+      ]
+    },
+    "fingerprint": "d16593ed584412bb"
+  },
+  {
+    "date": "2026-11-29",
+    "company": "实在智能",
+    "role": "Agent 开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2617/",
+    "original": "https://www.nowcoder.com/feed/main/detail/2d328870cf574f55af48171c297077d3",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "工具与协议": [
+        "Q-0416",
+        "Q-0359"
+      ],
+      "检索与证据": [
+        "Q-12713"
+      ],
+      "评测与回归": [
+        "Q-13811"
+      ]
+    },
+    "fingerprint": "8491c269d0e51d02"
+  },
+  {
+    "date": "2026-11-29",
+    "company": "实在智能",
+    "role": "Agent 开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2616/",
+    "original": "https://www.nowcoder.com/feed/main/detail/e998622b234540228866a0432ec1bee0",
+    "basis": "关联题",
+    "count": 5,
+    "tags": {
+      "检索与证据": [
+        "Q-2897"
+      ],
+      "评测与回归": [
+        "Q-13811",
+        "Q-22541"
+      ]
+    },
+    "fingerprint": "3c0101c58f876e3e"
+  },
+  {
+    "date": "2026-11-28",
+    "company": "青岛青炬智能科技",
+    "role": "AI 应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2612/",
+    "original": "https://www.nowcoder.com/feed/main/detail/aa552bb68ae14b2aa66da1f6e45a601b",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "记忆与上下文": [
+        "Q-18043",
+        "Q-18679"
+      ],
+      "性能与成本": [
+        "Q-18043",
+        "Q-22411"
+      ]
+    },
+    "fingerprint": "15fc000049f5d17c"
+  },
+  {
+    "date": "2026-11-28",
+    "company": "公司未注明",
+    "role": "面经合集",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2607/",
+    "original": "https://www.nowcoder.com/discuss/956136694514778112",
+    "basis": "关联题",
+    "count": 63,
+    "tags": {
+      "工具与协议": [
+        "Q-1036"
+      ],
+      "评测与回归": [
+        "Q-1001"
+      ],
+      "记忆与上下文": [
+        "Q-1250"
+      ],
+      "失败与恢复": [
+        "Q-0685",
+        "Q-0832",
+        "Q-1001",
+        "Q-2284"
+      ],
+      "性能与成本": [
+        "Q-1250",
+        "Q-8697",
+        "Q-1951",
+        "Q-0832",
+        "Q-4340",
+        "Q-2284"
+      ],
+      "隔离与权限": [
+        "Q-0801",
+        "Q-0229",
+        "Q-18255",
+        "Q-8946"
+      ]
+    },
+    "fingerprint": "9b575b134ea510a7"
+  },
+  {
+    "date": "2026-11-27",
+    "company": "小红书",
+    "role": "AI 全栈开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2584/",
+    "original": "https://www.nowcoder.com/discuss/955965385369452544",
+    "basis": "关联题",
+    "count": 4,
+    "tags": {},
+    "fingerprint": "166ef5eb116766d0"
+  },
+  {
+    "date": "2026-11-27",
+    "company": "小红书",
+    "role": "AI 全栈面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2604/",
+    "original": "https://www.nowcoder.com/discuss/955964419811311616",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {},
+    "fingerprint": "bcddd08764c58502"
+  },
+  {
+    "date": "2026-11-27",
+    "company": "小红书",
+    "role": "AI 全栈面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2596/",
+    "original": "https://www.nowcoder.com/discuss/955962726310780928",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "规划与协作": [
+        "Q-0933"
+      ]
+    },
+    "fingerprint": "e0fc7d4ccceceb45"
+  },
+  {
+    "date": "2026-11-27",
+    "company": "字节跳动",
+    "role": "Agent 开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2588/",
+    "original": "https://www.nowcoder.com/feed/main/detail/15088f2c0fd545b9bc37bd9becf58c90",
+    "basis": "关联题",
+    "count": 12,
+    "tags": {
+      "工具与协议": [
+        "Q-2241",
+        "Q-2355",
+        "Q-18796"
+      ],
+      "检索与证据": [
+        "Q-17829"
+      ],
+      "评测与回归": [
+        "Q-2265"
+      ],
+      "记忆与上下文": [
+        "Q-18219",
+        "Q-0516",
+        "Q-3396",
+        "Q-17829"
+      ],
+      "隔离与权限": [
+        "Q-17829"
+      ]
+    },
+    "fingerprint": "bf6056d24578d89c"
+  },
+  {
+    "date": "2026-11-26",
+    "company": "字节跳动",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2493/",
+    "original": "https://www.nowcoder.com/feed/main/detail/aa8cc4a7185b48d49ba092932aaa782a",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "工具与协议": [
+        "Q-2141"
+      ]
+    },
+    "fingerprint": "a4db1e234d320f87"
+  },
+  {
+    "date": "2026-11-26",
+    "company": "宏旺",
+    "role": "AI 应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2606/",
+    "original": "https://www.nowcoder.com/feed/main/detail/35a443ea2a134cdda9472c72970f91a2",
+    "basis": "关联题",
+    "count": 11,
+    "tags": {},
+    "fingerprint": "b62638756b86bbe5"
+  },
+  {
+    "date": "2026-11-26",
+    "company": "字节跳动",
+    "role": "Agent开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2497/",
+    "original": "https://www.nowcoder.com/feed/main/detail/969f6111a30e477ca30e1823b1a399e7",
+    "basis": "关联题",
+    "count": 9,
+    "tags": {
+      "记忆与上下文": [
+        "Q-3740"
+      ],
+      "性能与成本": [
+        "Q-2424"
+      ]
+    },
+    "fingerprint": "f445402eaf5a01cd"
+  },
+  {
+    "date": "2026-11-26",
+    "company": "小红书",
+    "role": "AI全栈开发实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2498/",
+    "original": "https://www.nowcoder.com/feed/main/detail/20083992a8f1493b9d7c11c876e6679d",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "检索与证据": [
+        "Q-1699"
+      ]
+    },
+    "fingerprint": "6d4c1d1c4b61d464"
+  },
+  {
+    "date": "2026-11-26",
+    "company": "快手",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2500/",
+    "original": "https://www.nowcoder.com/discuss/955480505846091776",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "规划与协作": [
+        "Q-10121"
+      ]
+    },
+    "fingerprint": "6dbc5d049f09efe5"
+  },
+  {
+    "date": "2026-11-26",
+    "company": "大疆",
+    "role": "AI全栈开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2501/",
+    "original": "https://www.nowcoder.com/feed/main/detail/3f358c64eb5a4daaab07071e14a91bf1",
+    "basis": "关联题",
+    "count": 4,
+    "tags": {
+      "检索与证据": [
+        "Q-0328"
+      ],
+      "规划与协作": [
+        "Q-2102"
+      ],
+      "评测与回归": [
+        "Q-0328",
+        "Q-0731"
+      ],
+      "失败与恢复": [
+        "Q-4017"
+      ],
+      "性能与成本": [
+        "Q-0328"
+      ]
+    },
+    "fingerprint": "6097a258517c4e4e"
+  },
+  {
+    "date": "2026-11-25",
+    "company": "阿里巴巴",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2507/",
+    "original": "https://www.nowcoder.com/feed/main/detail/531e51eb636e43c68aa4aa1c59b36265",
+    "basis": "关联题",
+    "count": 11,
+    "tags": {
+      "规划与协作": [
+        "Q-2034"
+      ],
+      "评测与回归": [
+        "Q-0467"
+      ],
+      "性能与成本": [
+        "Q-20901",
+        "Q-9134"
+      ]
+    },
+    "fingerprint": "2458563a396c99d1"
+  },
+  {
+    "date": "2026-11-24",
+    "company": "阿里巴巴",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2512/",
+    "original": "https://www.nowcoder.com/feed/main/detail/b1f629fad7044f55bae2f18ee4d72383",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {},
+    "fingerprint": "3b7c05ffbffa054c"
+  },
+  {
+    "date": "2026-11-24",
+    "company": "多益网络",
+    "role": "AI应用开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2513/",
+    "original": "https://www.nowcoder.com/discuss/954797826817458176",
+    "basis": "关联题",
+    "count": 11,
+    "tags": {
+      "检索与证据": [
+        "Q-1699"
+      ],
+      "规划与协作": [
+        "Q-0022",
+        "Q-3691",
+        "Q-8789",
+        "Q-2234"
+      ],
+      "评测与回归": [
+        "Q-3691"
+      ],
+      "记忆与上下文": [
+        "Q-2234",
+        "Q-0051"
+      ],
+      "失败与恢复": [
+        "Q-8789"
+      ],
+      "隔离与权限": [
+        "Q-2234"
+      ]
+    },
+    "fingerprint": "6e5208895b703da4"
+  },
+  {
+    "date": "2026-11-24",
+    "company": "公司未注明",
+    "role": "Agent开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2561/",
+    "original": "https://www.nowcoder.com/feed/main/detail/a8088d4704bc42c7b735383949961e09",
+    "basis": "关联题",
+    "count": 1,
+    "tags": {},
+    "fingerprint": "6e9bbd6c17c4a9e8"
+  },
+  {
+    "date": "2026-11-24",
+    "company": "启云方",
+    "role": "AI应用工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2515/",
+    "original": "https://www.nowcoder.com/feed/main/detail/cb99092e6c43469c848a1b3e68061622",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {},
+    "fingerprint": "19ef0ff2edbd9aa7"
+  },
+  {
+    "date": "2026-11-24",
+    "company": "超聚变",
+    "role": "AI实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2530/",
+    "original": "https://www.nowcoder.com/feed/main/detail/19861a677f314407a006b13e2df011ca",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "检索与证据": [
+        "Q-11167",
+        "Q-3692"
+      ],
+      "失败与恢复": [
+        "Q-9141"
+      ]
+    },
+    "fingerprint": "1af5474d960c8c3c"
+  },
+  {
+    "date": "2026-11-23",
+    "company": "汇川技术",
+    "role": "AI全栈工程师实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2531/",
+    "original": "https://www.nowcoder.com/discuss/954451244314042368",
+    "basis": "关联题",
+    "count": 33,
+    "tags": {
+      "检索与证据": [
+        "Q-1290",
+        "Q-10879",
+        "Q-5223",
+        "Q-2300",
+        "Q-14247"
+      ],
+      "评测与回归": [
+        "Q-1290",
+        "Q-5223",
+        "Q-8953",
+        "Q-3734"
+      ],
+      "记忆与上下文": [
+        "Q-14247",
+        "Q-4663"
+      ],
+      "隔离与权限": [
+        "Q-1492"
+      ]
+    },
+    "fingerprint": "f9db0b3bb561f54e"
+  },
+  {
+    "date": "2026-11-23",
+    "company": "华为",
+    "role": "华为 · 面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2562/",
+    "original": "https://www.nowcoder.com/discuss/954440790246227968",
+    "basis": "关联题",
+    "count": 4,
+    "tags": {},
+    "fingerprint": "016969d39044d989"
+  },
+  {
+    "date": "2026-11-23",
+    "company": "河南星序元",
+    "role": "AI 全栈面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-4994/",
+    "original": "https://www.nowcoder.com/feed/main/detail/e06f7ac71e3349678bc3efb24e30b423",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "检索与证据": [
+        "Q-35132",
+        "Q-43501",
+        "Q-43502"
+      ]
+    },
+    "fingerprint": "9580940f07ddc747"
+  },
+  {
+    "date": "2026-11-23",
+    "company": "华宇信息",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2517/",
+    "original": "https://www.nowcoder.com/discuss/954409502395138048",
+    "basis": "关联题",
+    "count": 12,
+    "tags": {},
+    "fingerprint": "9453f6a695a2b455"
+  },
+  {
+    "date": "2026-11-22",
+    "company": "米哈游",
+    "role": "Agent 方向面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2546/",
+    "original": "https://www.nowcoder.com/feed/main/detail/925738d51a77467d9f546aec46de588a",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "工具与协议": [
+        "Q-10463"
+      ],
+      "规划与协作": [
+        "Q-19294",
+        "Q-21224"
+      ],
+      "评测与回归": [
+        "Q-0059",
+        "Q-21224"
+      ]
+    },
+    "fingerprint": "d6dfc8193921e073"
+  },
+  {
+    "date": "2026-11-22",
+    "company": "华为",
+    "role": "AI模型工程师-Agent技术面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2587/",
+    "original": "https://www.nowcoder.com/feed/main/detail/39e4c3f69257404fb1186032541a4ab1",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "工具与协议": [
+        "Q-0210"
+      ],
+      "检索与证据": [
+        "Q-1907"
+      ],
+      "记忆与上下文": [
+        "Q-0060",
+        "Q-1907",
+        "Q-0210"
+      ]
+    },
+    "fingerprint": "2620a327f71c2e57"
+  },
+  {
+    "date": "2026-11-22",
+    "company": "快手",
+    "role": "AI Agent 开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2548/",
+    "original": "https://www.nowcoder.com/discuss/954012052081606656",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "检索与证据": [
+        "Q-21436",
+        "Q-21437"
+      ]
+    },
+    "fingerprint": "ff21fc1307ce95ee"
+  },
+  {
+    "date": "2026-11-22",
+    "company": "公司未注明",
+    "role": "大模型算法岗面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2520/",
+    "original": "https://www.nowcoder.com/feed/main/detail/a21e7f5fd44d4b328ec48f6a613cd397",
+    "basis": "关联题",
+    "count": 9,
+    "tags": {
+      "工具与协议": [
+        "Q-21228",
+        "Q-0272"
+      ],
+      "规划与协作": [
+        "Q-18070"
+      ],
+      "记忆与上下文": [
+        "Q-0051",
+        "Q-0052"
+      ],
+      "失败与恢复": [
+        "Q-0272"
+      ],
+      "性能与成本": [
+        "Q-12771"
+      ],
+      "隔离与权限": [
+        "Q-21228"
+      ]
+    },
+    "fingerprint": "4d6f2be1b4b08f69"
+  },
+  {
+    "date": "2026-11-21",
+    "company": "蚂蚁集团",
+    "role": "Agent 应用方向面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2549/",
+    "original": "https://www.nowcoder.com/feed/main/detail/94b9da3ece204c8396942853fd5b9a33",
+    "basis": "关联题",
+    "count": 4,
+    "tags": {
+      "规划与协作": [
+        "Q-19294",
+        "Q-0140"
+      ]
+    },
+    "fingerprint": "2289d8a5acbc48d0"
+  },
+  {
+    "date": "2026-11-21",
+    "company": "华为",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2534/",
+    "original": "https://www.nowcoder.com/feed/main/detail/6003e1c10fc14b82a8c4a759983784d2",
+    "basis": "关联题",
+    "count": 12,
+    "tags": {
+      "记忆与上下文": [
+        "Q-0641"
+      ],
+      "性能与成本": [
+        "Q-16519"
+      ]
+    },
+    "fingerprint": "e9e38d13ac9a051e"
+  },
+  {
+    "date": "2026-11-21",
+    "company": "vivo",
+    "role": "Agent开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2572/",
+    "original": "https://www.nowcoder.com/discuss/953777276263333888",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "工具与协议": [
+        "Q-21140"
+      ],
+      "规划与协作": [
+        "Q-21140",
+        "Q-7106"
+      ]
+    },
+    "fingerprint": "5d379ac8eb5d31ce"
+  },
+  {
+    "date": "2026-11-21",
+    "company": "华为",
+    "role": "AI 应用面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2550/",
+    "original": "https://www.nowcoder.com/feed/main/detail/a7dc754c8dda42c6baba7b9d30b4c38c",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "检索与证据": [
+        "Q-0047"
+      ],
+      "规划与协作": [
+        "Q-0215"
+      ],
+      "评测与回归": [
+        "Q-5376"
+      ],
+      "记忆与上下文": [
+        "Q-0060"
+      ]
+    },
+    "fingerprint": "3e7de6dd5224575a"
+  },
+  {
+    "date": "2026-11-21",
+    "company": "字节跳动",
+    "role": "AI 应用开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2551/",
+    "original": "https://www.nowcoder.com/feed/main/detail/5b615567138b4c6495fb7b5c8060249b",
+    "basis": "关联题",
+    "count": 5,
+    "tags": {
+      "规划与协作": [
+        "Q-2102"
+      ]
+    },
+    "fingerprint": "c404896cedf66443"
+  },
+  {
+    "date": "2026-11-21",
+    "company": "华为",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2535/",
+    "original": "https://www.nowcoder.com/feed/main/detail/7b44dd2283784075b0c060119de05805",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "规划与协作": [
+        "Q-21060",
+        "Q-18070"
+      ],
+      "评测与回归": [
+        "Q-8953"
+      ]
+    },
+    "fingerprint": "2222d27f211325bd"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "公司未注明",
+    "role": "Agent开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2577/",
+    "original": "https://www.nowcoder.com/discuss/953382799631777792",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "规划与协作": [
+        "Q-8710"
+      ],
+      "性能与成本": [
+        "Q-9273"
+      ]
+    },
+    "fingerprint": "852579e06dbffd4c"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "通联数据",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2574/",
+    "original": "https://www.nowcoder.com/feed/main/detail/3c3aa9c2e44f4861a496c04b70cc4c21",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "检索与证据": [
+        "Q-0370",
+        "Q-3402",
+        "Q-3836"
+      ]
+    },
+    "fingerprint": "8fe012119ac5699a"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "京东",
+    "role": "AI应用开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2573/",
+    "original": "https://www.nowcoder.com/feed/main/detail/0e63a9a42aff4ab0833f2d5a2b1de3e6",
+    "basis": "关联题",
+    "count": 9,
+    "tags": {
+      "规划与协作": [
+        "Q-0352"
+      ],
+      "性能与成本": [
+        "Q-16519"
+      ]
+    },
+    "fingerprint": "e65fb8e4e4b8896c"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "vivo",
+    "role": "Agent开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2579/",
+    "original": "https://www.nowcoder.com/discuss/953318284886122496",
+    "basis": "关联题",
+    "count": 5,
+    "tags": {
+      "工具与协议": [
+        "Q-21298",
+        "Q-21297",
+        "Q-4836",
+        "Q-3776"
+      ]
+    },
+    "fingerprint": "4963e22313b9d7d2"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "芒开科技",
+    "role": "Agent开发实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2575/",
+    "original": "https://www.nowcoder.com/feed/main/detail/df36e0d187ef491e9ddc4b29b48b473b",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "隔离与权限": [
+        "Q-3616"
+      ]
+    },
+    "fingerprint": "9b17d22b64e3db3d"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "科大讯飞",
+    "role": "Agent开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2523/",
+    "original": "https://www.nowcoder.com/feed/main/detail/0d53d7c1b74744ce9446d91a1fe6ddcf",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "检索与证据": [
+        "Q-3465"
+      ],
+      "规划与协作": [
+        "Q-8710"
+      ],
+      "记忆与上下文": [
+        "Q-5147",
+        "Q-1303"
+      ]
+    },
+    "fingerprint": "1232ad11835785d4"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "拼多多",
+    "role": "Agent开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2564/",
+    "original": "https://www.nowcoder.com/feed/main/detail/cb4a34cb15a7431c85f754ef8460f322",
+    "basis": "关联题",
+    "count": 8,
+    "tags": {},
+    "fingerprint": "b395f8002bed166f"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "公司未注明",
+    "role": "Agent开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2565/",
+    "original": "https://www.nowcoder.com/feed/main/detail/8d5aa7aa71b247ba9d5ee7205b43d3c1",
+    "basis": "关联题",
+    "count": 5,
+    "tags": {
+      "工具与协议": [
+        "Q-11699",
+        "Q-2407"
+      ],
+      "检索与证据": [
+        "Q-17881"
+      ],
+      "规划与协作": [
+        "Q-17881"
+      ],
+      "记忆与上下文": [
+        "Q-0051"
+      ],
+      "失败与恢复": [
+        "Q-11699"
+      ],
+      "隔离与权限": [
+        "Q-2407"
+      ]
+    },
+    "fingerprint": "37b254d4f17d58b2"
+  },
+  {
+    "date": "2026-11-20",
+    "company": "华为",
+    "role": "AI应用方向面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2524/",
+    "original": "https://www.nowcoder.com/feed/main/detail/dc5adbfe1fda4a53a6229acba2fe113e",
+    "basis": "关联题",
+    "count": 5,
+    "tags": {},
+    "fingerprint": "3a810fb0182c8a51"
+  },
+  {
+    "date": "2026-11-19",
+    "company": "字节跳动",
+    "role": "AI Agent 开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2553/",
+    "original": "https://www.nowcoder.com/discuss/953075892136259584",
+    "basis": "关联题",
+    "count": 4,
+    "tags": {
+      "评测与回归": [
+        "Q-21453"
+      ]
+    },
+    "fingerprint": "e468b5a407c01860"
+  },
+  {
+    "date": "2026-11-19",
+    "company": "字节跳动",
+    "role": "AI全栈实习生面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2566/",
+    "original": "https://www.nowcoder.com/feed/main/detail/406c2c0d878f4e2fb354b63d9a701bb8",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "评测与回归": [
+        "Q-8711"
+      ],
+      "性能与成本": [
+        "Q-21120"
+      ]
+    },
+    "fingerprint": "9dfa55192dd0d5b2"
+  },
+  {
+    "date": "2026-11-19",
+    "company": "公司未注明",
+    "role": "AI开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2567/",
+    "original": "https://www.nowcoder.com/feed/main/detail/97eb0b2940674af1966c594228bf6c07",
+    "basis": "关联题",
+    "count": 2,
+    "tags": {
+      "工具与协议": [
+        "Q-1489"
+      ]
+    },
+    "fingerprint": "d37b39f9335c1bf9"
+  },
+  {
+    "date": "2026-11-19",
+    "company": "科大讯飞",
+    "role": "AI应用开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2478/",
+    "original": "https://www.nowcoder.com/feed/main/detail/f42d0f8b3a264cb98bd07e55dc1a9e78",
+    "basis": "关联题",
+    "count": 10,
+    "tags": {
+      "工具与协议": [
+        "Q-3905",
+        "Q-11699"
+      ],
+      "失败与恢复": [
+        "Q-11699"
+      ],
+      "性能与成本": [
+        "Q-3750",
+        "Q-2424"
+      ],
+      "隔离与权限": [
+        "Q-3905",
+        "Q-6313"
+      ]
+    },
+    "fingerprint": "33ac1532bbfe2864"
+  },
+  {
+    "date": "2026-11-19",
+    "company": "科大讯飞",
+    "role": "AI应用开发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2479/",
+    "original": "https://www.nowcoder.com/feed/main/detail/36f79403b25b4ae8afa08de37625bba5",
+    "basis": "关联题",
+    "count": 11,
+    "tags": {
+      "工具与协议": [
+        "Q-0272"
+      ],
+      "检索与证据": [
+        "Q-0488",
+        "Q-1891"
+      ],
+      "记忆与上下文": [
+        "Q-5152"
+      ],
+      "失败与恢复": [
+        "Q-0272",
+        "Q-2225"
+      ]
+    },
+    "fingerprint": "eb2d038a70dfdd5f"
+  },
+  {
+    "date": "2026-11-19",
+    "company": "华为",
+    "role": "华为 · 面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2483/",
+    "original": "https://www.nowcoder.com/discuss/952889528929329152",
+    "basis": "关联题",
+    "count": 7,
+    "tags": {
+      "工具与协议": [
+        "Q-20501"
+      ]
+    },
+    "fingerprint": "79210dff057b4da3"
+  },
+  {
+    "date": "2026-11-18",
+    "company": "启云方",
+    "role": "AI应用工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2488/",
+    "original": "https://www.nowcoder.com/feed/main/detail/a46abe372e4445bc8c16c3b6def34e56",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {},
+    "fingerprint": "f2d0ad495fd97ab2"
+  },
+  {
+    "date": "2026-11-18",
+    "company": "字节跳动",
+    "role": "AI 研发实习面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2458/",
+    "original": "https://www.nowcoder.com/feed/main/detail/186c14e6a41d4ff0aa51c629b9033489",
+    "basis": "关联题",
+    "count": 1,
+    "tags": {},
+    "fingerprint": "80e6184cf1422be2"
+  },
+  {
+    "date": "2026-11-17",
+    "company": "绿盟科技",
+    "role": "AI研发工程师面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2450/",
+    "original": "https://www.nowcoder.com/feed/main/detail/02005c06ed934bd293e40eda31517b4b",
+    "basis": "关联题",
+    "count": 18,
+    "tags": {
+      "工具与协议": [
+        "Q-0102"
+      ],
+      "检索与证据": [
+        "Q-0047",
+        "Q-4467",
+        "Q-5155"
+      ]
+    },
+    "fingerprint": "597b45af8a263c01"
+  },
+  {
+    "date": "2026-11-17",
+    "company": "公司未注明",
+    "role": "AI相关岗位面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2452/",
+    "original": "https://www.nowcoder.com/discuss/952128712667901952",
+    "basis": "关联题",
+    "count": 14,
+    "tags": {
+      "检索与证据": [
+        "Q-15853",
+        "Q-14726"
+      ],
+      "记忆与上下文": [
+        "Q-0051",
+        "Q-16927",
+        "Q-4427"
+      ],
+      "性能与成本": [
+        "Q-16927"
+      ]
+    },
+    "fingerprint": "77695620fec83c9f"
+  },
+  {
+    "date": "2026-11-17",
+    "company": "数字政通",
+    "role": "Agent 研发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2463/",
+    "original": "https://www.nowcoder.com/feed/main/detail/87ccbe8787ba4656ab3a61b2509e2b73",
+    "basis": "关联题",
+    "count": 6,
+    "tags": {
+      "隔离与权限": [
+        "Q-20053",
+        "Q-2975"
+      ]
+    },
+    "fingerprint": "0b4096cdaf5859a4"
+  },
+  {
+    "date": "2026-11-16",
+    "company": "用友、美团、快手",
+    "role": "用友、美团、快手 · 面经合集",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2475/",
+    "original": "https://www.nowcoder.com/feed/main/detail/a229f1c65f154d0cb9d5d9ce06cfdbd1",
+    "basis": "关联题",
+    "count": 9,
+    "tags": {
+      "规划与协作": [
+        "Q-0140"
+      ]
+    },
+    "fingerprint": "557f680d45851fc5"
+  },
+  {
+    "date": "2026-11-16",
+    "company": "小红书",
+    "role": "AI 研发工具开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2461/",
+    "original": "https://www.nowcoder.com/feed/main/detail/ac7f568525c349e29b308af571744332",
+    "basis": "关联题",
+    "count": 19,
+    "tags": {
+      "工具与协议": [
+        "Q-2665"
+      ],
+      "评测与回归": [
+        "Q-5573",
+        "Q-10632",
+        "Q-11439",
+        "Q-16376",
+        "Q-0731",
+        "Q-20065",
+        "Q-1118"
+      ],
+      "记忆与上下文": [
+        "Q-2666"
+      ]
+    },
+    "fingerprint": "534f318018379873"
+  },
+  {
+    "date": "2026-11-16",
+    "company": "科大讯飞",
+    "role": "后端/Agent 开发面经",
+    "source": "https://mianstack.com/interview/mj-nc-2026-2442/",
+    "original": "https://www.nowcoder.com/feed/main/detail/745d905b852a4e6a9a236e533fa62995",
+    "basis": "关联题",
+    "count": 15,
+    "tags": {},
+    "fingerprint": "65283cbd512f8ab9"
+  }
+]
