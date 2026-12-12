@@ -190,6 +190,7 @@ def main():
     verify_delivery(HERE / "agent_results.json")
     verify_live(HERE / "live_results.json")
     verify_retrieval(HERE / "retrieval_results.json")
+    run(HERE / "export_retrieval.py", "--check")
     run(HERE / "bench_memory.py", "--verify", HERE / "memory_results.json")
     verify_candidates()
     run(ROOT / "docs/interviews/verify_nowcoder.py")

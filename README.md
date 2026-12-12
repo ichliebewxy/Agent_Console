@@ -13,7 +13,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 | 同一批任务是否值得拆步骤？ | 24 组短任务配对，直接执行正确交付 22 次，工作流 20 次。两条路径 P50 分别为 1.51 秒和 10.70 秒。 | [模型评测](evals/README.md#真实模型配对试验) |
 | 早期约束和跨会话记忆仍然可见吗？ | 有损摘要下的原文可见数从 1/7 提高到 6/7，本地记忆注入符合预期 11/11。 | [记忆实验](evals/MEMORY.md) |
 | 模型能否自行批准一次外部操作？ | 需要审批的工具在没有有效通道时拒绝执行，Docker 模式禁用 MCP 并对命令使用临时副本。 | [审批测试](backend/tests/test_tool_approvals.py) · [容器实验](evals/ISOLATION.md) |
-| 稀疏编码升级带来多大变化？ | 本地 BGE-M3 和 Milvus，45 道有答案的合成题中，Hit@5 稀疏单路 23 → 36，混合 42 → 44，dense 单路 45。 | [逐题证据与排名](evals/retrieval_results.json) |
+| 稀疏编码升级带来多大变化？ | 本地 BGE-M3 和 Milvus，45 道有答案的合成题中，Hit@5 稀疏单路 23 → 36，混合 42 → 44，dense 单路 45。 | [60 道原题、入库原文与排名](evals/retrieval/README.md) · [问题 CSV](evals/retrieval/questions.csv) · [语料 TXT](evals/retrieval/synthetic.txt) |
 
 交付实验使用固定候选衡量规则的拦截能力。检索实验只判断前五名中是否出现标注证据。两组数据都无法推算真实用户任务成功率。
 
