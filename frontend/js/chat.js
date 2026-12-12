@@ -72,12 +72,15 @@ Object.assign(window.NebulaNestApp.methods, {
     } catch (error) {
       if (fromComposer && !accepted && !this.userInput) this.userInput = text;
       const botMessage = this.activeAssistantMessage(botMsgIdx);
-      botMessage.isThinking = false;
-      botMessage.text = error.name === "AbortError"
-        ? (botMessage.text || "已终止本次回答。")
-        : `请求失败：${error.message}\n\n已保留当前状态，你可以稍后重试。`;
+      if (error.name === "AbortError") {
+        botMessage.text ||= "已终止本次回答。";
+      } else {
+        const failure = `请求失败：${error.message}\n\n已保留当前状态，你可以稍后重试。`;
+        botMessage.text = botMessage.text ? botMessage.text + "\n\n" + failure : failure;
+      }
     } finally {
       watch?.stop();
+      this.activeAssistantMessage(botMsgIdx).isThinking = false;
       this.isLoading = false;
       this.abortController = null;
       this.persistState();

@@ -4,24 +4,40 @@ Object.assign(window.NebulaNestApp.methods, {
     const reader = body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let eventEndIndex;
-      while ((eventEndIndex = buffer.indexOf("\n\n")) !== -1) {
-        const eventStr = buffer.slice(0, eventEndIndex);
-        buffer = buffer.slice(eventEndIndex + 2);
-        this.consumeSseEvent(eventStr, botMsgIdx);
+    let serverError = false;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) {
+          // Route errors may close the stream immediately after the error frame.
+          if (serverError) return;
+          throw new Error("流式连接提前结束，回答可能不完整。");
+        }
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = frames.pop();
+        for (const frame of frames) {
+          const kind = this.consumeSseEvent(frame, botMsgIdx);
+          if (kind === "[DONE]") {
+            // The response is complete even if the transport stays open.
+            reader.cancel().catch(() => {});
+            return;
+          }
+          if (kind === "error") serverError = true;
+        }
+        if (frames.length) this.$nextTick(() => this.scrollToBottom());
       }
-      this.$nextTick(() => this.scrollToBottom());
+    } finally {
+      reader.releaseLock();
     }
   },
 
   consumeSseEvent(eventStr, botMsgIdx) {
-    if (!eventStr.startsWith("data: ")) return;
-    const dataStr = eventStr.slice(6);
-    if (dataStr === "[DONE]") return;
+    const dataStr = eventStr.split(/\r?\n/)
+      .filter(line => line.startsWith("data:"))
+      .map(line => line.replace(/^data: ?/, ""))
+      .join("\n");
+    if (!dataStr || dataStr === "[DONE]") return dataStr;
     try {
       const data = JSON.parse(dataStr);
       if (data.type === "content_boundary") {
@@ -102,6 +118,7 @@ Object.assign(window.NebulaNestApp.methods, {
         botMessage.text += `\n\n工具或模型返回错误：${data.content}`;
       }
       this.persistState();
+      return data.type;
     } catch (error) {
       console.warn("SSE parse error", error);
     }
@@ -138,15 +155,12 @@ Object.assign(window.NebulaNestApp.methods, {
       if (target) target.ragTrace = ragTrace;
       return;
     }
-    for (let index = botMsgIdx; index < this.messages.length; index += 1) {
-      const message = this.messages[index];
-      if (message === target || message.streamGroupId !== root.streamGroupId) continue;
-      target.ragSteps.push(...(message.ragSteps || []));
-      target.toolSteps.push(...(message.toolSteps || []));
-      target.flowSteps.push(...(message.flowSteps || []));
-      message.ragSteps = [];
-      message.toolSteps = [];
-      message.flowSteps = [];
+    const group = this.messages.slice(botMsgIdx).filter(msg => msg.streamGroupId === root.streamGroupId);
+    for (const key of ["ragSteps", "toolSteps", "flowSteps"]) {
+      target[key] = group.flatMap(msg => msg[key] || []);
+      for (const msg of group) {
+        if (msg !== target) msg[key] = [];
+      }
     }
     target.ragTrace = ragTrace;
   },
