@@ -56,7 +56,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 [分叉脚本](probe_fork.py)从 `baseline` 开始，父运行写入 `new-1`，再从该步骤执行前的检查点分叉并写入 `new-2`。旧实现复用原运行的已提交事务，导致验收显示通过、回复为 `new-2`，当前文件却是 `baseline`，新链接也返回 `new-1`。
 
-[检查点服务](../../backend/checkpoint_service.py)现在为分叉分配新的 `run_id`，保存父运行和来源检查点。[工作区事务](../../backend/workspace_transaction.py)按检查点准备独立草稿或已提交快照，核对交付物哈希后发布。`/rollback` 复用分叉逻辑。当前会话的可见文件会切换，原链接仍指向原提交版本。[回归测试](../../backend/tests/test_fork_transactions.py)覆盖延后恢复、执行后分叉、草稿被修改及子运行写盘失败。
+[检查点服务](../../backend/checkpoint_service.py)现在为分叉分配新的 `run_id`，保存父运行和来源检查点。[工作区分叉](../../backend/workspace_fork.py)按检查点准备独立草稿或已提交快照，核对交付物哈希后发布。`/rollback` 复用分叉逻辑。当前会话的可见文件会切换，原链接仍指向原提交版本。[回归测试](../../backend/tests/test_fork_transactions.py)覆盖延后恢复、执行后分叉、草稿被修改及子运行写盘失败。
 
 **为什么不用 LangGraph 检查点解决全部问题？** 检查点保存图状态，文件版本、提交回执和外部系统需要分别处理。选定本地项目目录时直接写入，托管事务只保护受管工作区，无法撤销已发出的外部请求。
 
@@ -64,7 +64,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 ### 验收减少了什么错误？
 
-[固定样本](../../evals/agent_cases.json)含文本、表格和组合交付各 10 组。脚本通过 ASGI 调用 `/chat`，写入并下载文件，由[独立评分器](../../evals/bench_agent.py)比对文件名集合以及规范化后的文本或 CSV 单元格。以下数字在直接执行、工作流两条路径分别成立。
+[固定样本](../../evals/agent_cases.json)含文本、表格和组合交付各 10 组。脚本通过 ASGI 调用 `/chat`，写入并下载文件，由[独立评分器](../../evals/delivery_scoring.py)比对文件名集合以及规范化后的文本或 CSV 单元格。以下数字在直接执行、工作流两条路径分别成立。
 
 | 每条路径的 30 组候选 | 可读文件与表头 | 文件非空与表格数据 |
 | --- | ---: | ---: |

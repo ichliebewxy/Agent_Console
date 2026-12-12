@@ -6,7 +6,7 @@
 
 **站内检索记录**　12 月 12 日在已登录的 Edge 中搜索[牛客 Agent 面经](https://www.nowcoder.com/search/all?query=Agent+%E9%9D%A2%E7%BB%8F&type=all&subType=818)，选择“面经”和“最新”，另查[Agent 面经话题](https://www.nowcoder.com/creation/subject/bdbbe1dc5f2d4396b09a261d2871ad01)。搜索结果第 7 页进入 11 月 12 日及更早的记录，继续核对第 8 页。前 8 页共读取 159 张带正文链接的卡片，按显示日保留 140 个不同的原帖链接。候选清单保存页码、卡片序号、显示日期和链接，未保存账号信息。显示日期可能为编辑日，结果还包括弱相关岗位和重复发布。候选清单与下文逐篇核验有重合，不参与加总。搜索结果会随时间和排序变化，不能证明已穷尽站内所有文章。
 
-**一个由面经触发的改动**　[蔚森智能两轮面试复盘](https://www.nowcoder.com/feed/main/detail/9885ed76dc5f46b0aee12f98cb2ea8aa)提到循环无法结束以及错误结果的发布控制。现在工作流触发 Agent 轮次上限后，任务中心能显示等待处理的步骤和 `cycle_limit`，已写入暂存区的文件不会提前发布。可运行[普通与流式接口回归](../../backend/tests/test_delivery_acceptance.py)，检查人工恢复后的下载结果。
+**一个由面经触发的改动**　[蔚森智能两轮面试复盘](https://www.nowcoder.com/feed/main/detail/9885ed76dc5f46b0aee12f98cb2ea8aa)提到循环无法结束以及错误结果的发布控制。现在工作流触发 Agent 轮次上限后，任务中心能显示等待处理的步骤和 `cycle_limit`，已写入暂存区的文件不会提前发布。可运行[普通与流式接口回归](../../backend/tests/test_delivery_recovery.py)，检查人工恢复后的下载结果。
 
 **怎么筛选候选清单**　CSV 中的 `topic` 是题目概括，`display_date` 为卡片显示日，`verified_publish_date` 仅填逐篇核实的首发日。按 `coverage` 可筛出 33 条仅在逐篇整理中出现的记录、22 条两边都有的记录、9 条仅在面栈索引中的记录，以及 76 条只作检索线索的记录。55 条逐篇核实的站内候选里有 5 条显示日与首发日不同。下文另有 11 条逐篇核实记录来自其他检索途径。
 

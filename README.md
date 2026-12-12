@@ -115,6 +115,8 @@ MODEL_PRICES_PER_MILLION='{"deepseek-v4-flash":{"input":1.23,"output":4.56}}'
 
 ## 长期记忆（mem0）
 
+**两种向量存储各自负责什么？** 上传的文档由 `milvus_writer.py` 写入 Milvus，`rag_utils.py` 读取文档向量与稀疏索引。跨会话偏好和事实由 `memory_service.py` 交给 mem0，使用 `MEM0_DIR/qdrant` 下的本地 Qdrant 和 `history.db`。本地记忆无需单独运行 Qdrant 容器。两条链路复用 BGE-M3，但文件、索引和备份各自独立。
+
 主 Agent 通过 `backend/memory_service.py` 接入 mem0 记忆层。每个会话可以独立选择可读范围和默认写入范围：
 
 - **分层上下文**：同一 `session_id` 下的真实对话历史持续加载，多步工作流也会携带该历史；历史过长时摘要早期内容，无需依赖长期记忆来串起当前对话。
@@ -506,19 +508,38 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 
 | 路径 | 作用 |
 | --- | --- |
-| `backend/agent.py` | 创建主 Agent、加载历史、同步/流式调用、SSE 事件编排、响应持久化和 250 次工具上限的 recursion limit。 |
+| `backend/agent.py` | 维护主 Agent 生命周期与会话锁，选择运行路径，共用普通和流式聊天的准备、收尾流程。 |
+| `backend/agent_factory.py` | 装配模型、工具、中间件和规划器可见的工具目录。 |
+| `backend/chat_turn.py` | 保存单轮输入和结果，执行直接调用、Goal 及工作流步骤，聚合验收证据。 |
+| `backend/chat_stream.py` | 将模型片段、工具进度及工作流更新转成 SSE，连接结束时回收后台任务。 |
+| `backend/chat_history.py` | 转换消息角色、写入原始历史与回复元数据，异步提交长期记忆。 |
+| `backend/goal_commands.py`、`goal_evaluation.py`、`goal_mode.py` | 分别处理目标指令和状态、独立判分、续轮与熔断。 |
+| `backend/context_budget.py`、`context_compaction.py`、`tool_result_compaction.py` | 分别负责长度计算和分批摘要、历史压缩与约束引用、工具输出归档与模型重试。 |
 | `backend/chat_models.py` | 统一的 DeepSeek LangChain 聊天模型工厂，主 Agent、RAG 评分/路由与查询扩展共用。 |
 | `backend/agent_prompt.py` | 主 Agent 和 Skills subagent 的系统提示词、委派原则、工具使用规范和安全要求。 |
 | `backend/core_tools.py` | 主 Agent 固定工具：`bash`、`read_file`、`write_file`、`edit_file`、`glob`，以及只审查不执行的 `review`。 |
 | `backend/workspace_tools.py` | 旧工作区工具兼容层：列出、读取和写入会话目录文件。新代码优先使用 `core_tools.py`。 |
+| `backend/command_syntax.py` | 识别命令分隔符和 OpenCLI 操作类型，供执行前权限判断使用。 |
 | `backend/bash_tool.py` | Bash 权限判定和执行入口；实现 deny/authorize/allow/default-deny、OpenCLI 访问级别和审计。 |
 | `backend/local_runtime_service.py` | 在会话临时目录启动单条本地命令，设置 TMP/TEMP、超时、输出长度和环境变量过滤。 |
 | `backend/runtime_context.py` | 当前 user/session 上下文、会话目录键、异步锁和会话目录删除。 |
-| `backend/workflow_graph.py` | 可持久化的规划、步骤事务、验证、补偿、人工恢复和结束状态图。 |
+| `backend/plan_execute.py` | 调用规划与反思模型，解析结构化响应。 |
+| `backend/plan_routing.py`、`plan_prompts.py`、`plan_steps.py` | 分别判断多步任务、生成模型提示和步骤指令、管理计划数据和变更。 |
+| `backend/workflow_graph.py` | 注册图节点和边，衔接事务边界与重试调度。 |
+| `backend/workflow_execution.py` | 执行计划、选择步骤、调用执行器并处理反思。 |
+| `backend/workflow_validation.py` | 判断错误能否重试，检查工具结果和交付物。 |
+| `backend/workflow_effects.py` | 将步骤开始、提交和补偿结果转成图状态更新。 |
+| `backend/workflow_recovery.py` | 控制人工恢复选项及工作流起止状态。 |
+| `backend/acceptance_schemas.py` | 校验对话入口接收的文件路径、表格列、行数、唯一键及测试命令。 |
 | `backend/acceptance.py` | 解析和执行文件、表格和测试检查，供直接执行、工作流及 Goal 复用。 |
 | `backend/run_metrics.py` | 请求级及节点级模型与工具计量、费用估算、工作流累计。 |
-| `backend/checkpoint_service.py` | 管理 SQLite checkpointer、run 索引、状态历史、恢复和 time travel。 |
-| `backend/workspace_transaction.py` | 步骤级暂存、快照、提交、分叉、文件哈希和工具回执。 |
+| `backend/checkpoint_service.py` | 管理 SQLite 检查点生命周期、状态查询、恢复与分叉。 |
+| `backend/checkpoint_snapshot.py` | 把内部检查点转换成公开响应，约束分叉时允许修改的字段。 |
+| `backend/run_index.py` | 串行更新任务中心使用的持久化运行索引。 |
+| `backend/workspace_transaction.py` | 管理步骤暂存、提交、回滚和中断恢复。 |
+| `backend/workspace_versions.py` | 核对文件哈希、复制目录、原子写入元数据。 |
+| `backend/workspace_fork.py` | 按检查点重建子运行目录，在子运行持久化后发布独立文件版本。 |
+| `backend/tool_receipts.py` | 读写工具操作记录，兼容旧键，处理核对后重试。 |
 | `backend/subagents.py` | 懒加载 `skills_specialist`，提供 `load_subagent` 和 `delegate_to_skill_agent` 两个主 Agent 网关。 |
 | `backend/tool_instrumentation.py` | 为工具增加调用开始/结果/错误/上限事件，并把事件推送给 SSE。 |
 | `backend/search_tool.py` | `search_knowledge_base` 知识库检索工具与检索状态格式化。 |
@@ -556,22 +577,33 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 
 ### 前端
 
-前端是 Vue 3 CDN 单页应用，不需要单独的 Node 构建步骤。
+前端是 Vue 3 CDN 单页应用，不需要单独的 Node 构建步骤。静态脚本按 `index.html` 中的顺序加载，在 `script.js` 挂载前完成组件注册。页面和组件测试使用相同的 Vue 3.5.47。
 
 | 路径 | 作用 |
 | --- | --- |
-| `frontend/index.html` | 页面骨架、导航、聊天/知识库/配置中心/历史抽屉模板和 CDN 依赖。 |
+| `frontend/index.html` | 页面骨架、导航、输入栏、验收表单、审批对话框和脚本顺序。 |
 | `frontend/script.js` | 将 `window.NebulaNestApp` 挂载到 `#app`。 |
 | `frontend/js/app-core.js` | Vue 状态、视图切换、localStorage、会话初始化、基础 UI 方法。 |
-| `frontend/js/chat.js` | 发送消息、读取 SSE、消息分段、停止请求、历史会话加载。 |
-| `frontend/js/tasks.js` | 任务中心、节点用量、验收和恢复操作。 |
-| `frontend/js/knowledge.js` | 文件选择、扩展名/50MB 前端校验、上传、刷新和删除文档。 |
+| `frontend/js/chat.js` | 提交聊天请求、管理输入状态与取消操作。 |
+| `frontend/js/chat-stream.js` | 读取 SSE，合并消息分段和进度事件。 |
+| `frontend/js/session-history.js` | 加载、切换和删除历史会话。 |
+| `frontend/js/tasks.js` | 任务查询、验收编辑、状态刷新与恢复请求。 |
+| `frontend/js/components/chat-message.js` | 展示消息、工具与引用，发送重做和恢复事件。 |
+| `frontend/js/components/run-details.js` | 聊天和任务中心共享的验收、指标与恢复控件。 |
+| `frontend/js/components/run-context.js`、`task-center.js` | 分别显示当前任务上下文、跨会话任务列表及详情。 |
+| `frontend/js/components/runtime-config.js`、`memory-panel.js` | 运行配置和记忆管理的表单、列表与交互事件。 |
+| `frontend/js/knowledge.js`、`components/knowledge-panel.js` | 前者查询和删除文档，后者校验文件、上传并展示进度。 |
 | `frontend/js/config.js` | MCP/Skill 配置中心、刷新 catalog、添加/删除配置。 |
-| `frontend/js/formatters.js` | Markdown、代码高亮、来源信息、工具调用分组、文件图标和大小格式化。 |
+| `frontend/js/markdown.js` | 渲染 Markdown、净化 HTML 与高亮代码。 |
+| `frontend/js/formatters.js` | 整理来源、工具调用分组、文件图标和大小。 |
 | `frontend/style.css` | 样式入口，通过 `@import` 引入拆分后的 CSS。 |
 | `frontend/css/base.css` | 全局变量、字体、基础控件和通用样式。 |
 | `frontend/css/workspace.css` | 页面外壳、侧栏、顶部栏和工作区布局。 |
-| `frontend/css/chat.css` | 消息、输入框、流式回答和聊天列表。 |
+| `frontend/css/chat.css`、`messages.css`、`thinking.css` | 聊天排版、消息气泡和思考进度。 |
+| `frontend/css/execution-plan.css`、`tool-calls.css`、`artifacts.css` | 计划状态、工具结果和交付物展示。 |
+| `frontend/css/navigation.css`、`context-details.css` | 导航区域与上下文详情。 |
+| `frontend/css/config-form.css`、`config-catalog.css`、`memory.css` | 配置表单、工具目录及记忆面板。 |
+| `frontend/demo-agent-console.html`、`frontend/demo/` | 独立演示页及其样式和交互。复制演示页时一并保留同级 `demo/`。 |
 | `frontend/css/trace-composer.css` | RAG/工具步骤、引用和 trace 卡片。 |
 | `frontend/css/context.css` | 对话页右侧任务进度、引用来源和运行指标面板。 |
 | `frontend/css/panels.css` | 知识库、配置中心、表格和卡片面板。 |
@@ -1001,11 +1033,11 @@ FastAPI 默认 8080，Milvus 19530/9091，Attu 8083，MinIO 9008/9081。可以�
 
 ```powershell
 uv run python -m compileall backend
-node --check frontend/js/app-core.js
-node --check frontend/js/chat.js
-node --check frontend/js/knowledge.js
-node --check frontend/js/config.js
-node --check frontend/js/formatters.js
+node --check frontend/script.js
+Get-ChildItem frontend/js, frontend/demo, frontend/tests -Recurse -File -Include *.js, *.cjs | ForEach-Object {
+    node --check $_.FullName
+    if ($LASTEXITCODE) { throw "语法检查失败 $($_.FullName)" }
+}
 ```
 
 ### 运行测试
