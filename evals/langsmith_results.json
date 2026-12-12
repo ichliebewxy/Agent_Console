@@ -1,0 +1,109 @@
+{
+  "dataset": "Agent Console - RAG Manuals - bf0ac8d25698",
+  "source": "milvus",
+  "remote_verified": true,
+  "experiments": {
+    "dense": {
+      "runs": 32,
+      "feedback": 144,
+      "missing_evidence": [
+        "M02",
+        "M04",
+        "M06"
+      ],
+      "metrics": {
+        "all_at_5": {
+          "n": 24,
+          "mean": 0.875
+        },
+        "context_chars": {
+          "n": 32,
+          "mean": 968.0
+        },
+        "distinct_top5": {
+          "n": 32,
+          "mean": 1.0
+        },
+        "evidence_recall_at_5": {
+          "n": 24,
+          "mean": 0.9375
+        },
+        "hit_at_5": {
+          "n": 24,
+          "mean": 1.0
+        },
+        "negative_has_candidates": {
+          "n": 8,
+          "mean": 1.0
+        }
+      }
+    },
+    "hybrid": {
+      "runs": 32,
+      "feedback": 144,
+      "missing_evidence": [
+        "M04",
+        "M07"
+      ],
+      "metrics": {
+        "all_at_5": {
+          "n": 24,
+          "mean": 0.916667
+        },
+        "context_chars": {
+          "n": 32,
+          "mean": 1079.90625
+        },
+        "distinct_top5": {
+          "n": 32,
+          "mean": 1.0
+        },
+        "evidence_recall_at_5": {
+          "n": 24,
+          "mean": 0.958333
+        },
+        "hit_at_5": {
+          "n": 24,
+          "mean": 1.0
+        },
+        "negative_has_candidates": {
+          "n": 8,
+          "mean": 1.0
+        }
+      }
+    },
+    "merged": {
+      "runs": 32,
+      "feedback": 144,
+      "missing_evidence": [
+        "M04"
+      ],
+      "metrics": {
+        "all_at_5": {
+          "n": 24,
+          "mean": 0.958333
+        },
+        "context_chars": {
+          "n": 32,
+          "mean": 1831.1875
+        },
+        "distinct_top5": {
+          "n": 32,
+          "mean": 1.0
+        },
+        "evidence_recall_at_5": {
+          "n": 24,
+          "mean": 0.979167
+        },
+        "hit_at_5": {
+          "n": 24,
+          "mean": 1.0
+        },
+        "negative_has_candidates": {
+          "n": 8,
+          "mean": 1.0
+        }
+      }
+    }
+  }
+}

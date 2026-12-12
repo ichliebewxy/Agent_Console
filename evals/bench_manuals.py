@@ -4,7 +4,7 @@ import argparse
 import asyncio
 import json
 import os
-from contextlib import ExitStack, chdir
+from contextlib import ExitStack, chdir, contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -47,38 +47,43 @@ def location(doc, sources):
     return [name, start, start + len(text), doc["chunk_level"]]
 
 
-def search(query):
+def search_mode(query, mode):
+    """Run one strategy in an isolated, single-threaded benchmark."""
     from unittest.mock import patch
 
     import rag_utils
     import retrieval_steps
     from embedding import embedding_service
 
-    active = rag_utils._document_versions.active_filter()
-    dense = rag_utils._milvus_manager.dense_retrieve(
-        embedding_service.get_query_embeddings([query])[0],
-        top_k=15,
-        filter_expr=f"chunk_level == 3 and ({active})",
-    )
-    results = {"dense": retrieval_steps.dedupe_retrieved_docs(dense)[:5]}
-    for method in ("hybrid", "merged"):
-        with patch.object(retrieval_steps, "AUTO_MERGE_ENABLED", method == "merged"):
-            found = rag_utils.retrieve_documents(query, top_k=5, rerank=False)
-        if found["meta"]["retrieval_mode"] != "hybrid":
-            raise RuntimeError(
-                f"Expected hybrid search: {found['meta']['retrieval_mode']}"
-            )
-        results[method] = found["docs"]
-    return results
+    if mode == "dense":
+        active = rag_utils._document_versions.active_filter()
+        dense = rag_utils._milvus_manager.dense_retrieve(
+            embedding_service.get_query_embeddings([query])[0],
+            top_k=15,
+            filter_expr=f"chunk_level == 3 and ({active})",
+        )
+        return retrieval_steps.dedupe_retrieved_docs(dense)[:5]
+    if mode not in ("hybrid", "merged"):
+        raise ValueError("Unknown retrieval mode")
+    with patch.object(retrieval_steps, "AUTO_MERGE_ENABLED", mode == "merged"):
+        found = rag_utils.retrieve_documents(query, top_k=5, rerank=False)
+    if found["meta"]["retrieval_mode"] != "hybrid":
+        raise RuntimeError(f"Expected hybrid search: {found['meta']['retrieval_mode']}")
+    return found["docs"]
 
 
-def benchmark():
+def search(query):
+    return {mode: search_mode(query, mode) for mode in scoring.MODES}
+
+
+@contextmanager
+def manual_index(sources):
+    """Build a private temporary index. Use once in a fresh CLI process."""
     if __package__:
         from .delivery_runtime import isolated_backend
     else:
         from delivery_runtime import isolated_backend
 
-    samples, sources = scoring.inputs()
     name = "eval_agent_manuals_" + uuid4().hex
     with isolated_backend(False), ExitStack() as stack:
         os.environ.update(
@@ -110,7 +115,12 @@ def benchmark():
         writer.init_collection(require_new=True)
         # Drop through the most recently active client before either one closes.
         stack.callback(reader._call, lambda c: c.drop_collection(name))
-        counts = asyncio.run(upload(sources))
+        yield asyncio.run(upload(sources))
+
+
+def benchmark():
+    samples, sources = scoring.inputs()
+    with manual_index(sources) as counts:
         rows = {}
         for item in samples:
             hits = search(item["query"])

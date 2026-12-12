@@ -6,6 +6,7 @@ on:
       - "backend/**"
       - "frontend/**"
       - "evals/**"
+      - "README.md"
       - "docs/agent-review/**"
       - "docs/interviews/**"
       - "agent_workspace/skills/**"
@@ -30,10 +31,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install the offline scoring dependencies
-        run: python -m pip install httpx==0.28.1 langchain-core==1.2.20 pytest==9.1.1 pytest-asyncio==1.4.0
+        run: python -m pip install httpx==0.28.1 langchain-core==1.2.20 langsmith==0.7.22 python-dotenv==1.2.2 pytest==9.1.1 pytest-asyncio==1.4.0
       - name: Recalculate saved results and check interview indexes
         run: python -B evals/check.py
-      - name: Test the scorer with simulated HTTP responses
+      - name: Test offline scorers and replay LangSmith feedback
         run: python -B -m pytest -q evals
 
   frontend:
