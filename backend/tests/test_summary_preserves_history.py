@@ -52,6 +52,7 @@ class SummaryHistoryTests(unittest.IsolatedAsyncioTestCase):
 
             async def ainvoke(self, request, **_kwargs):
                 self.contexts.append(request["messages"])
+                self.resources = _kwargs["context"].resources
                 return {"messages": [AIMessage(content="new answer")]}
 
         with tempfile.TemporaryDirectory() as directory:
@@ -76,17 +77,17 @@ class SummaryHistoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.messages[0].artifacts[0].model_dump(), artifact)
             self.assertEqual(response.messages[-2].content, "new question")
             self.assertEqual(response.messages[-1].content, "new answer")
-            self.assertEqual(len(agent.contexts[0]), 17)
-            excerpt = agent.contexts[0][3]
+            self.assertEqual(len(agent.contexts[0]), 15)
+            excerpt = agent.contexts[0][1]
             self.assertIsInstance(excerpt, HumanMessage)
             self.assertIn('"question 0"', excerpt.content)
             self.assertNotIn("answer 0", excerpt.content)
-            self.assertEqual(agent.contexts[0][4].content, "question 20")
+            self.assertEqual(agent.contexts[0][2].content, "question 20")
             self.assertEqual(agent.contexts[0][-1].content, "new question")
             self.assertEqual(agent.contexts[0][0].type, "system")
-            self.assertIn("relaxed", agent.contexts[0][0].content)
-            self.assertIn("Skill", agent.contexts[0][1].content)
-            self.assertIn("concise summary", agent.contexts[0][2].content)
+            self.assertIn("relaxed", agent.resources)
+            self.assertIn("Skill", agent.resources)
+            self.assertIn("concise summary", agent.contexts[0][0].content)
             self.assertEqual(storage.load_context_summary("user", "session")["covered_count"], 40)
             self.assertEqual(len(model.prompts), 1)
 

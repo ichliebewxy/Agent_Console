@@ -9,7 +9,6 @@ import socket
 from contextlib import nullcontext
 from importlib.metadata import version
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
@@ -23,20 +22,6 @@ else:
 
 DATA = Path(__file__).with_name("memory_cases.json")
 SUMMARY = "Earlier work was discussed."
-
-
-class Capture:
-    """Inspect the actual agent input without asking an LLM to judge itself."""
-
-    messages = None
-
-    async def ainvoke(self, payload, **_):
-        self.messages = payload["messages"]
-        return {"output": "ok"}
-
-    def invoke(self, _):
-        # Deliberately omit every user constraint. Both policies see this output.
-        return SimpleNamespace(content=SUMMARY)
 
 
 async def chat(client, capture, user, session, query):
@@ -147,9 +132,25 @@ async def run(cases):
     import agent
     import memory_service
     from app import app
+    from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
-    capture = Capture()
-    agent.agent = agent.model = capture
+    class Capture(FakeListChatModel):
+        """Observe the model input after the supervisor's prompt middleware."""
+
+        messages: list | None = None
+
+        def bind_tools(self, tools, **kwargs):
+            return self
+
+        def _call(self, messages, **kwargs):
+            self.messages = messages
+            return "ok"
+
+    capture = Capture(responses=["ok"])
+    with patch.object(agent, "_create_chat_model", return_value=capture):
+        await agent.init_agent_async()
+    # Deliberately omit every user constraint. Both policies see this summary.
+    agent.model = FakeListChatModel(responses=[SUMMARY])
     agent.PLAN_EXECUTE_ENABLED = False
     history = {}
     async with httpx.AsyncClient(

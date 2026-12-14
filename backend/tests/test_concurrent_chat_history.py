@@ -46,10 +46,12 @@ class ConcurrentChatHistoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_two_normal_turns_keep_both_questions_and_answers(self):
         seen_contexts = []
+        resources = []
 
         class FakeAgent:
             async def ainvoke(self, request, **_kwargs):
                 seen_contexts.append([message.content for message in request["messages"]])
+                resources.append(_kwargs["context"].resources)
                 await asyncio.sleep(0.05)
                 question = request["messages"][-1].content
                 return {"messages": [AIMessage(content=f"reply: {question}")]}
@@ -72,9 +74,9 @@ class ConcurrentChatHistoryTests(unittest.IsolatedAsyncioTestCase):
             [message.content for message in history],
             ["first", "reply: first", "second", "reply: second"],
         )
-        self.assertIn("relaxed", seen_contexts[1][0])
-        self.assertIn("Skill", seen_contexts[1][1])
-        self.assertEqual(seen_contexts[1][2:], ["first", "reply: first", "second"])
+        self.assertIn("relaxed", resources[1])
+        self.assertIn("Skill", resources[1])
+        self.assertEqual(seen_contexts[1], ["first", "reply: first", "second"])
 
     async def test_two_streamed_turns_keep_both_questions_and_answers(self):
         class FakeAgent:

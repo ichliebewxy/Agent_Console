@@ -135,7 +135,7 @@ MODEL_PRICES_PER_MILLION='{"deepseek-v4-flash":{"input":1.23,"output":4.56}}'
 
 `backend/session_resources.py` 持久化会话资源配置。`skill_resolver.py` 计算本轮可见的 Skill，`memory_scope.py` 计算 mem0 namespace，`resource_context.py` 组装本轮模型上下文。对话历史仍由 `ConversationStorage` 按 `user_id/session_id` 保存。
 
-会话配置保存在 `data/session_resources.json`。配置中心可设置项目 ID、会话 Skill 清单、记忆读取范围和默认写入范围。`skills: null` 表示继承安装目录及用户/项目默认绑定，空数组表示禁用全部 Skill。用户与项目的 Skill 覆盖规则保存在 `data/skill_bindings.json`；按用户 → 项目 → 会话的顺序解析，项目绑定使用同一用户内的项目 ID。Skill 正文仍在调用 `load_skill` 时才加载，`read_skill_resource` 也会再次检查当前会话的可见清单。切换会话配置后，下一轮从持久化的用户/助手消息重新组装资源上下文；工作流检查点只保留原始会话历史，规划和执行步骤会重新解析资源。此前助手的回答或对话摘要可能已经包含旧资源的信息，要求严格切换时应新建会话。
+会话配置保存在 `data/session_resources.json`。配置中心可设置项目 ID、会话 Skill 清单、记忆读取范围和默认写入范围。`skills: null` 表示继承安装目录及用户/项目默认绑定，空数组表示禁用全部 Skill。用户与项目的 Skill 覆盖规则保存在 `data/skill_bindings.json`；按用户 → 项目 → 会话的顺序解析，项目绑定使用同一用户内的项目 ID。Skill 正文仍在调用 `load_skill` 时才加载，`read_skill_resource` 也会再次检查当前会话的可见清单。切换会话配置后，下一轮从持久化的用户/助手消息重新组装资源上下文；工作流的 `history` 字段保存本轮历史视图，规划和执行步骤会重新解析资源。此前助手的回答或对话摘要可能已经包含旧资源的信息，要求严格切换时应新建会话。
 
 主要 API：
 
@@ -345,7 +345,7 @@ sequenceDiagram
     A->>M: search_scoped_context 仅检索授权范围
     M-->>A: 带来源的相关记忆（仅本轮注入）
     alt 简单问答（未命中多步骤门控）
-        A->>T: create_agent 循环（历史 + 当前消息）
+        A->>T: create_agent 按会话恢复上下文并处理新消息
         loop 工具调用（上限 AGENT_TOOL_CALL_LIMIT）
             T-->>A: tool_step / rag_step 事件
         end
@@ -374,28 +374,32 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A[用户输入 与 session_id] --> B[_prepare_messages]
+    A[用户和会话 ID] --> B[读取原始对话]
     B --> C{历史超过 50 条或含本轮请求超过 50000 字符}
-    C -->|是| D[最早消息摘要后拼接近期消息]
-    C -->|否| E[保留完整历史]
-    D --> F[build_resource_context 解析 Skill 与记忆]
+    C -->|是| D[摘要和用户约束摘录 + 近期对话]
+    C -->|否| E[完整历史]
+    D --> F{本轮执行方式}
     E --> F
-    F --> G{_should_plan_execute}
-    G -->|否| H[create_agent 直接调用 带历史]
-    G -->|是| I[initial_workflow_state 携带 history]
-    I --> J[规划器与每个步骤执行器 均读取 history]
-    H --> K[_persist_response 保存 历史+当前+回答]
-    J --> K
-    K --> L[下一轮 ConversationStorage.load 重载]
+    F -->|普通聊天| G{检查点与历史视图一致}
+    G -->|是| H[沿用 thread_id 只提交新消息]
+    G -->|否| I[用历史视图和新消息重建线程]
+    H --> J[主 Agent 通过动态提示读取本轮资源]
+    I --> J
+    F -->|Goal 或直接验收| J
+    F -->|工作流| K[按 run_id 保存进度 每步重新解析资源]
+    J --> L[保存原始请求和最终回复]
+    K --> L
     L --> B
 ```
 
-要点：
+[主 Agent](backend/agent_factory.py) 通过 LangChain [create_agent](https://docs.langchain.com/oss/python/langchain/agents) 配置[短期记忆](https://docs.langchain.com/oss/python/langchain/short-term-memory) 和[运行时上下文](https://docs.langchain.com/oss/python/langchain/context-engineering)。客户端继续传 `user_id` 和 `session_id`，无需管理检查点。
 
-- **历史持久化**：`ConversationStorage` 只保存真实对话轮次（用户 + 助手）；`build_resource_context` 注入的 Skill 目录和记忆只用于当前模型调用，不随历史落库。
-- **记忆分流**：每轮都会进入当前会话历史；有长期价值的用户消息另由后台任务写入当前会话配置的默认记忆范围。
-- **历史压缩**　简单问答使用本轮整理的消息，工作流把同一份历史视图序列化进 `WorkflowState.history`，供规划器和步骤执行器读取。历史超过 50 条，或连同本轮请求序列化后超过 50,000 字符时，模型视图会用摘要替代早期消息。原始对话仍保留，摘要可能遗漏细节。
-- **工具轨迹**：核心工具、MCP、知识库检索、Skill/子代理调用都经 `tool_instrumentation.py` 包装成 `tool_step` / `rag_step` 事件推送 SSE，前端据此叠加渲染“检索与调用轨迹”。
+- **连续对话**　`/chat` 与 `/chat/stream` 共用 [SessionAgent](backend/chat_sessions.py)。服务端根据两个 ID 生成 `chat:` 开头的 `thread_id`。检查点与本轮历史的角色、内容和顺序一致时，只向 Agent 传入新增消息。模型仍能看到之前的对话。
+- **历史与恢复**　`ConversationStorage` 保存完整对话和回复元数据。`InMemorySaver` 在普通聊天结束时保存对话历史视图和最终回复，最多保留 32 个空闲会话。重启、淘汰、历史修订或摘要变化后，从持久化历史重建。删除会话会清理对应线程。流式调用失败或中途取消时，未完成的回答不会成为下轮上下文。
+- **临时资源**　工作目录、权限、Skill 目录和按范围召回的 mem0 记忆通过 `context_schema=SessionContext` 传入。`@dynamic_prompt` 在模型调用时注入这些信息，`@after_agent` 在保存普通聊天检查点前去掉工具中间消息。助手主动引用的内容仍会随回复保存。
+- **长对话和任务**　历史超过 50 条，或连同本轮请求序列化后超过 50,000 字符时，沿用增量摘要、用户原话摘录和近期消息。Goal 续轮和直接验收使用各自的执行记录。工作流将历史视图存入 `WorkflowState.history`，用独立的 `run_id` 和 SQLite 检查点恢复。任务的最终回复会进入后续对话。
+
+在项目根目录执行 `python -B -m unittest discover -s backend/tests -p "test_chat_sessions.py" -v`，可用离线模型通过 FastAPI 路由验证多轮对话、会话隔离、历史恢复、资源切换和异常清理。
 
 ## OpenCLI Skill 详解
 
@@ -512,6 +516,7 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | --- | --- |
 | `backend/agent.py` | 维护主 Agent 生命周期与会话锁，选择运行路径，共用普通和流式聊天的准备、收尾流程。 |
 | `backend/agent_factory.py` | 装配模型、工具、中间件和规划器可见的工具目录。 |
+| `backend/chat_sessions.py` | 生成对话线程 ID，管理短期检查点，通过动态提示注入本轮资源。 |
 | `backend/chat_turn.py` | 保存单轮输入和结果，执行直接调用、Goal 及工作流步骤，聚合验收证据。 |
 | `backend/chat_stream.py` | 将模型片段、工具进度及工作流更新转成 SSE，连接结束时回收后台任务。 |
 | `backend/chat_history.py` | 转换消息角色、写入原始历史与回复元数据，异步提交长期记忆。 |

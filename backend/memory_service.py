@@ -276,6 +276,10 @@ def delete_memory(memory_id):
 
 
 def delete_all(user_id):
+    # A chat may never have used mem0. Deleting it must not require model
+    # credentials or embedding weights just to create an empty local store.
+    if _memory is None and not (MEM0_DIR / "qdrant").exists():
+        return
     memory = init_memory()
     with _call_lock:
         return memory.delete_all(user_id=user_id)

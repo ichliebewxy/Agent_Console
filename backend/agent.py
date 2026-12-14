@@ -1,7 +1,7 @@
 """Construct the main agent and orchestrate one locked chat or workflow turn."""
 
 import asyncio
-from contextlib import aclosing
+from contextlib import aclosing, asynccontextmanager
 
 import memory_service
 import plan_execute
@@ -16,6 +16,7 @@ from chat_history import messages_from_history as _messages_from_history
 from chat_history import persist_response as _persist_response
 from chat_history import serialize_history as _serialize_history
 from chat_models import build_chat_model
+from chat_sessions import SessionAgent, session_context
 from chat_stream import DONE, sse_event, stream_direct, stream_workflow
 from chat_stream import chunk_text as _chunk_text
 from chat_stream import message_stream_id as _message_stream_id
@@ -36,7 +37,6 @@ from goal_mode import (
 )
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
-from resource_context import build_resource_context
 from run_metrics import current_metrics, measure
 from runtime_context import (
     bind_runtime_context,
@@ -55,6 +55,7 @@ __all__ = [
     "agent",
     "chat_with_agent",
     "chat_with_agent_stream",
+    "discard_chat_thread",
     "execute_workflow_step",
     "init_agent_async",
     "model",
@@ -109,6 +110,11 @@ def _should_plan_execute(user_text: str, *, has_checks: bool = False) -> bool:
     return has_checks or plan_execute.is_multi_step_task(user_text)
 
 
+def discard_chat_thread(user_id: str, session_id: str) -> None:
+    if isinstance(agent, SessionAgent):
+        agent.discard(user_id, session_id)
+
+
 async def execute_workflow_step(instruction: str) -> dict:
     """Graph callback. Use the active worker even after tools are refreshed."""
     return await invoke_step(agent, instruction)
@@ -138,8 +144,11 @@ async def _prepare_turn(user_text, user_id, session_id, checks) -> ChatTurn:
         turn.start_workflow()
     else:
         # Workflow steps build their own context in the staging workspace.
-        turn.messages = await build_resource_context(
-            turn.messages, directive.prompt, user_id, session_id
+        turn.context = await session_context(
+            directive.prompt,
+            user_id,
+            session_id,
+            use_chat_thread=not (directive.condition or directive.checks),
         )
     return turn
 
@@ -190,26 +199,37 @@ async def _invoke_workflow(turn: ChatTurn):
     turn.finish_workflow(state)
 
 
+@asynccontextmanager
+async def _chat_session(user_id: str, session_id: str):
+    async with session_async_lock(user_id, session_id):
+        with bind_runtime_context(user_id, session_id), agent_cycle_budget(), measure():
+            try:
+                yield
+            except BaseException:
+                # A stream can close or persistence can fail after the graph exits.
+                discard_chat_thread(user_id, session_id)
+                raise
+
+
 async def chat_with_agent(
     user_text: str,
     user_id: str = "default_user",
     session_id: str = "default_session",
     acceptance_checks: list[dict] | None = None,
 ):
-    async with session_async_lock(user_id, session_id):
-        with agent_cycle_budget(), measure(), bind_runtime_context(user_id, session_id):
-            turn = await _prepare_turn(
-                user_text, user_id, session_id, acceptance_checks
+    async with _chat_session(user_id, session_id):
+        turn = await _prepare_turn(
+            user_text, user_id, session_id, acceptance_checks
+        )
+        if turn.directive.response:
+            return command_response(
+                storage, user_text, user_id, session_id, turn.directive.response
             )
-            if turn.directive.response:
-                return command_response(
-                    storage, user_text, user_id, session_id, turn.directive.response
-                )
-            if turn.initial is not None:
-                await _invoke_workflow(turn)
-            else:
-                await invoke_turn(turn, agent, model, storage)
-            return await _finish_turn(turn, turn.take_trace())
+        if turn.initial is not None:
+            await _invoke_workflow(turn)
+        else:
+            await invoke_turn(turn, agent, model, storage)
+        return await _finish_turn(turn, turn.take_trace())
 
 
 async def _chat_with_agent_stream_bound(
@@ -253,11 +273,10 @@ async def chat_with_agent_stream(
     session_id: str = "default_session",
     acceptance_checks: list[dict] | None = None,
 ):
-    async with session_async_lock(user_id, session_id):
-        with bind_runtime_context(user_id, session_id), agent_cycle_budget(), measure():
-            stream = _chat_with_agent_stream_bound(
-                user_text, user_id, session_id, acceptance_checks
-            )
-            async with aclosing(stream):
-                async for event in stream:
-                    yield event
+    async with _chat_session(user_id, session_id):
+        stream = _chat_with_agent_stream_bound(
+            user_text, user_id, session_id, acceptance_checks
+        )
+        async with aclosing(stream):
+            async for event in stream:
+                yield event

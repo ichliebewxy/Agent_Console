@@ -105,6 +105,7 @@ async def run_goal_loop(
     session_id: str,
     *,
     recursion_limit: int,
+    context,
     on_progress: Callable[[str], Awaitable[None]] | None = None,
 ) -> str:
     """Run, judge, and continue one active goal under the shared 100-cycle cap."""
@@ -124,7 +125,9 @@ async def run_goal_loop(
         rounds += 1
         try:
             result = await worker.ainvoke(
-                {"messages": current}, config={"recursion_limit": recursion_limit}
+                {"messages": current},
+                config={"recursion_limit": recursion_limit},
+                context=context,
             )
         except AgentCircuitOpen:
             return fuse()
