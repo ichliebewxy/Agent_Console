@@ -2,9 +2,11 @@
 
 import plan_execute
 from agent_prompt import SYSTEM_PROMPT
+from chat_sessions import SessionAgent, SessionContext, keep_chat_reply, session_prompt
 from context_compaction import ToolResultCompactionMiddleware
 from core_tools import REVIEW_TOOLS, TOOLS
 from goal_mode import AgentCycleLimitMiddleware
+from langgraph.checkpoint.memory import InMemorySaver
 from runtime_context import active_workspace_dir
 from subagents import build_subagent_tools
 
@@ -27,7 +29,11 @@ def build_main_agent(model, *, create_agent, instrument_tools):
     worker = create_agent(
         model=model,
         tools=instrument_tools(runtime_tools),
+        context_schema=SessionContext,
+        checkpointer=InMemorySaver(),
         middleware=[
+            session_prompt,
+            keep_chat_reply,
             ToolResultCompactionMiddleware(
                 lambda: active_workspace_dir() / ".context_tool_results",
                 display_root=".context_tool_results",
@@ -43,4 +49,4 @@ def build_main_agent(model, *, create_agent, instrument_tools):
         "bash/read_file/write_file/edit_file/glob、review、Skills/Subagent；"
         f"启动发现 MCP({len(mcp_tools)})。"
     )
-    return worker
+    return SessionAgent(worker)

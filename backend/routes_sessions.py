@@ -2,7 +2,7 @@
 import asyncio
 
 import memory_service
-from agent import storage
+from agent import discard_chat_thread, storage
 from checkpoint_service import delete_session_runs
 from fastapi import APIRouter, HTTPException
 from memory_scope import namespace_for_scope
@@ -78,7 +78,7 @@ async def get_session_messages(user_id: str, session_id: str):
         ]
         return SessionMessagesResponse(messages=messages)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @router.get("/sessions/{user_id}", response_model=SessionListResponse)
@@ -101,7 +101,7 @@ async def list_sessions(user_id: str):
         sessions.sort(key=lambda item: item.updated_at, reverse=True)
         return SessionListResponse(sessions=sessions)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @router.delete("/sessions/{user_id}/{session_id}", response_model=SessionDeleteResponse)
@@ -118,9 +118,10 @@ async def delete_session(user_id: str, session_id: str):
             await delete_session_runs(user_id, session_id)
             if has_history and not storage.delete_session(user_id, session_id):
                 raise HTTPException(status_code=404, detail="会话不存在")
+            discard_chat_thread(user_id, session_id)
             SESSION_RESOURCES.delete(user_id, session_id)
         return SessionDeleteResponse(session_id=session_id, message="成功删除会话")
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+        raise HTTPException(status_code=500, detail=str(exc)) from exc

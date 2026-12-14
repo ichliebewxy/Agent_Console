@@ -12,9 +12,9 @@ from agent_state import (
     reset_tool_call_guards,
 )
 from chat_history import messages_from_history, serialize_history
+from chat_sessions import SessionContext, session_context
 from goal_mode import AgentCircuitOpen, GoalDirective, run_goal_loop
 from langchain_core.messages import HumanMessage
-from resource_context import build_resource_context
 from run_metrics import accumulate, current_metrics
 from runtime_context import current_runtime_context
 from settings import AGENT_TOOL_CALL_LIMIT
@@ -31,6 +31,7 @@ class ChatTurn:
     directive: GoalDirective
     messages: list
     raw_history: list
+    context: SessionContext | None = None
     initial: dict | None = None
     workflow: dict | None = None
     acceptance: dict | None = None
@@ -97,10 +98,13 @@ def _goal_acceptance(storage, directive, user_id: str, session_id: str):
     }
 
 
-async def _checked_direct_turn(worker, user_text, directive, messages):
+async def _checked_direct_turn(worker, turn):
+    user_text, directive = turn.request, turn.directive
     try:
         result = await worker.ainvoke(
-            {"messages": messages}, config={"recursion_limit": RECURSION_LIMIT}
+            {"messages": turn.messages},
+            config={"recursion_limit": RECURSION_LIMIT},
+            context=turn.context,
         )
     except AgentCircuitOpen as exc:
         return str(exc), {
@@ -135,20 +139,20 @@ async def invoke_turn(turn: ChatTurn, worker, model, storage, *, on_progress=Non
             turn.user_id,
             turn.session_id,
             recursion_limit=RECURSION_LIMIT,
+            context=turn.context,
             on_progress=on_progress,
         )
         turn.acceptance = _goal_acceptance(
             storage, directive, turn.user_id, turn.session_id
         )
     elif directive.checks:
-        turn.response, turn.acceptance = await _checked_direct_turn(
-            worker, turn.request, directive, turn.messages
-        )
+        turn.response, turn.acceptance = await _checked_direct_turn(worker, turn)
     else:
         try:
             result = await worker.ainvoke(
                 {"messages": turn.messages},
                 config={"recursion_limit": RECURSION_LIMIT},
+                context=turn.context,
             )
             turn.response = extract_response(result)
         except AgentCircuitOpen as exc:
@@ -164,12 +168,10 @@ async def invoke_step(worker, instruction: str) -> dict:
     messages = messages_from_history(get_conversation_history())
     messages.append(HumanMessage(content=instruction))
     context = current_runtime_context()
-    messages = await build_resource_context(
-        messages, instruction, context.user_id, context.session_id
-    )
     result = await worker.ainvoke(
         {"messages": messages},
         config={"recursion_limit": RECURSION_LIMIT},
+        context=await session_context(instruction, context.user_id, context.session_id),
     )
     rag_context = get_last_rag_context(clear=True)
     return {

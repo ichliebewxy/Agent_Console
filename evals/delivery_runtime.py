@@ -149,6 +149,7 @@ def configure(case, live, timeout, max_tokens):
     planner.set_runtime_tools([writer])
     if live:
         if agent.agent is None:
+            from chat_sessions import SessionContext, session_prompt
             from goal_mode import AgentCycleLimitMiddleware
 
             agent.model = live_model(0.0, timeout, max_tokens)
@@ -157,7 +158,8 @@ def configure(case, live, timeout, max_tokens):
             agent.agent = agent.create_agent(
                 model=agent.model,
                 tools=[writer],
-                middleware=[AgentCycleLimitMiddleware()],
+                context_schema=SessionContext,
+                middleware=[session_prompt, AgentCycleLimitMiddleware()],
                 system_prompt="只用 write_file 将要求的文件写入 deliverables/。使用相对路径，严格遵循输出格式。",
             )
         return

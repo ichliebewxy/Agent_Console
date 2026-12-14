@@ -5,13 +5,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 import agent as agent_module
+from chat_sessions import SessionContext
 from langchain_core.messages import AIMessageChunk
+from langgraph.checkpoint.memory import InMemorySaver
 from subagents import SkillAgentRegistry
 
 
@@ -75,6 +76,9 @@ class AgentArchitectureTests(unittest.IsolatedAsyncioTestCase):
             return object()
 
         with (
+            patch("agent.agent", None),
+            patch("agent.model", None),
+            patch("plan_execute._RUNTIME_TOOLS", ()),
             patch("agent._create_chat_model", return_value=object()),
             patch("agent.create_agent", side_effect=fake_create_agent),
             patch("agent.instrument_tools", side_effect=lambda tools: tools),
@@ -98,6 +102,8 @@ class AgentArchitectureTests(unittest.IsolatedAsyncioTestCase):
                 "delegate_to_skill_agent",
             },
         )
+        self.assertIs(captured["context_schema"], SessionContext)
+        self.assertIsInstance(captured["checkpointer"], InMemorySaver)
         self.assertNotIn("get_current_weather", {tool.name for tool in captured["tools"]})
         self.assertIn("OpenCLI", captured["system_prompt"])
 

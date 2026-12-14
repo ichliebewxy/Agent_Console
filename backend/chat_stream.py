@@ -59,6 +59,7 @@ async def _stream_model(turn: ChatTurn, worker, queue):
     async for msg, metadata in worker.astream(
         {"messages": turn.messages},
         stream_mode="messages",
+        context=turn.context,
         config={"recursion_limit": RECURSION_LIMIT},
     ):
         # Only the supervisor's messages are intended for the user.
@@ -105,8 +106,6 @@ async def _produce(turn, worker, model, storage, queue):
     except AgentCircuitOpen as exc:
         turn.response = str(exc)
         await queue.put({"type": "content", "content": turn.response})
-    except Exception as exc:  # noqa: BLE001 - deliver the error via the active SSE response
-        await queue.put({"type": "error", "content": str(exc)})
     finally:
         set_rag_step_queue(None)
         set_tool_step_queue(None)
@@ -123,7 +122,10 @@ async def stream_direct(turn: ChatTurn, worker, model, storage):
     finally:
         if not task.done():
             task.cancel()
-        with suppress(asyncio.CancelledError):
+            with suppress(asyncio.CancelledError):
+                await task
+        else:
+            # Propagate failures to the route before an incomplete reply is saved.
             await task
 
 
