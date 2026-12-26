@@ -1,8 +1,9 @@
 window.NebulaNestApp.components.KnowledgePanel = {
-  props: { documents: Array, documentsLoading: Boolean, loadDocuments: Function },
+  components: { PromptOptimization: window.NebulaNestApp.components.PromptOptimization },
+  props: { active: Boolean, documents: Array, documentsLoading: Boolean, loadDocuments: Function },
   emits: ["delete", "notify"],
   data() {
-    return { selectedFile: null, isUploading: false, uploadProgress: "" };
+    return { optimizing: false, selectedFile: null, isUploading: false, uploadProgress: "" };
   },
   methods: {
     getFileIcon: messageFormatters.getFileIcon,
@@ -48,7 +49,12 @@ window.NebulaNestApp.components.KnowledgePanel = {
   },
   template: `
     <section class="panel-view">
-      <div class="section-head">
+      <div class="knowledge-views" role="group" aria-label="知识库视图">
+        <button :aria-pressed="!optimizing" @click="optimizing = false">文档管理</button>
+        <button :aria-pressed="optimizing" @click="optimizing = true">GEPA 提示词优化</button>
+      </div>
+      <prompt-optimization v-if="active && optimizing"></prompt-optimization>
+      <div class="section-head" v-show="!optimizing">
         <div>
           <h3>文档管理</h3>
           <p>本地 Milvus 使用 BGE 稠密向量和 BM25 稀疏向量做混合召回。</p>
@@ -56,7 +62,7 @@ window.NebulaNestApp.components.KnowledgePanel = {
         <button class="secondary-action inline" @click="loadDocuments"><i class="fas fa-rotate"></i>刷新</button>
       </div>
 
-      <div class="upload-band">
+      <div class="upload-band" v-show="!optimizing">
         <input ref="fileInput" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt" @change="handleFileSelect" hidden>
         <button class="primary-action" @click="$refs.fileInput.click()"><i class="fas fa-cloud-arrow-up"></i>选择文件</button>
         <span v-if="selectedFile">{{ selectedFile.name }}</span>
@@ -66,7 +72,7 @@ window.NebulaNestApp.components.KnowledgePanel = {
         <p v-if="uploadProgress">{{ uploadProgress }}</p>
       </div>
 
-      <div class="table-list">
+      <div class="table-list" v-show="!optimizing">
         <div class="table-row head">
           <span>文件</span><span>类型</span><span>片段</span><span>操作</span>
         </div>

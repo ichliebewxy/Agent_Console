@@ -1,15 +1,17 @@
 """LangGraph RAG orchestration."""
 from chat_models import build_chat_model
 from event_stream import emit_rag_step
+from grade_rules import active_rule
 from langgraph.graph import END, StateGraph
 from query_expansion import generate_hypothetical_document, step_back_expand
 from rag_expanded import retrieve_expanded
 from rag_state import (
-    GRADE_PROMPT,
     RAGState,
     RewriteStrategy,
     empty_rag_state,
     format_docs,
+    grade_prompt,
+    parse_grade,
 )
 from rag_utils import retrieve_documents
 from settings import CHAT_API_KEY, CHAT_MODEL, GRADE_MODEL
@@ -73,27 +75,18 @@ def grade_documents_node(state: RAGState) -> RAGState:
         emit_rag_step("⚠️", "未检索到片段，准备改写查询")
         return _grade_update(state, "no_docs", "rewrite_question")
     emit_rag_step("📊", "正在评估文档相关性...")
-    prompt = (
-        GRADE_PROMPT.format(question=state["question"], context=state.get("context", ""))
-        + "\nReturn exactly one word: yes or no."
-    )
     try:
         grader = _get_grader_model()
         if not grader:
             return _grade_update(state, "unknown", "generate_answer")
+        prompt = grade_prompt(state["question"], state.get("context", ""), active_rule())
         response = grader.invoke([{"role": "user", "content": prompt}])
     except Exception as exc:  # noqa: BLE001 - grading failures retain original evidence
         # Both the event and the trace are visible outside the provider boundary.
         error = type(exc).__name__
         emit_rag_step("!", "Document grading failed; using retrieved chunks", error)
         return _grade_update(state, "error", "generate_answer", error)
-    content = getattr(response, "content", response)
-    if isinstance(content, list):
-        parts = (item.get("text") if isinstance(item, dict) else item for item in content)
-        content = "".join(part for part in parts if isinstance(part, str))
-    # "not sure" must not reject evidence as an explicit "no".
-    score_text = str(content or "").strip().lower().rstrip(".。!！")
-    score = score_text if score_text in {"yes", "no"} else "unknown"
+    score = parse_grade(response)
     route = "generate_answer" if score == "yes" else "rewrite_question"
     emit_rag_step("✅" if route == "generate_answer" else "⚠️", "文档相关性评估完成", f"评分: {score}")
     return _grade_update(state, score, route)

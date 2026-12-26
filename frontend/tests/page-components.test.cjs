@@ -137,3 +137,93 @@ test("configuration, memory and document panels preserve their requests and form
   assert.equal(requests.find(r => r.url === "/documents/upload").body.get("file").name, "a.csv");
   assert.match(get(".upload-band").textContent, /入库成功/);
 });
+
+const seed = { available: true, grade_model: "grade", reflection_model: "reflect", active_prompt: "seed", is_default: true, job: null };
+const running = { id: "run-1", rounds: 2, calls: 1, max_calls: 58, status: "running" };
+const candidate = "<img src=x onerror=alert(1)>";
+const result = {
+  candidates: [{ prompt: "seed", validation_score: .5, parent: null }, { prompt: candidate, validation_score: .875, parent: 0 }],
+  best_index: 1, baseline_test_score: .75, best_test_score: .875,
+};
+const done = { ...seed, job: { ...running, status: "completed", calls: 50, result } };
+
+async function openOptimization(t, initial) {
+  const ui = await mount(t);
+  await ui.click('.nav-list [aria-label="打开知识库"]');
+  const calls = [];
+  const { window } = ui;
+  let poll;
+  const api = { reply: initial, calls, poll: () => poll };
+  window.fetch = async (url, options = {}) => {
+    calls.push([url, options.method || "GET", options.body && JSON.parse(options.body)]);
+    const reply = api.reply;
+    return { ok: true, json: async () => reply };
+  };
+  window.setTimeout = callback => { poll = callback; return 1; };
+  window.clearTimeout = () => { poll = null; };
+  window.confirm = () => true;
+  await ui.click(".knowledge-views button:last-child");
+  assert.deepEqual(calls, [["/prompt-optimization", "GET", undefined]]);
+  return { ...ui, api };
+}
+
+test("GEPA previews cost, polls the run, displays plain text and confirms global prompt changes", async t => {
+  const { get, click, change, window, flush, api } = await openOptimization(t, seed);
+  await change(".prompt-optimization select", "2");
+  assert.match(get(".optimization-card").textContent, /58 次/);
+  window.confirm = () => false;
+  await click(".optimization-card .primary-action");
+  assert.equal(api.calls.length, 1);
+  api.reply = { ...seed, job: running };
+  window.confirm = () => true;
+  await click(".optimization-card .primary-action");
+  assert.deepEqual(api.calls.at(-1), ["/prompt-optimization/runs", "POST", { rounds: 2 }]);
+  assert.equal(get(".optimization-card progress").max, 58);
+  api.reply = done;
+  await api.poll()();
+  await flush();
+  assert.equal(api.poll(), null);
+  assert.match(get(".optimization-scores").textContent, /50% → 87.5%/);
+  assert.match(get(".optimization-scores").textContent, /75% → 87.5%/);
+  assert.equal(get(".optimization-card details[open] pre").textContent, candidate);
+  assert.equal(window.document.querySelector(".optimization-card img"), null);
+  window.confirm = () => false;
+  await click(".optimization-card:last-child .primary-action");
+  assert.equal(api.calls.at(-1)[1], "GET");
+  window.confirm = () => true;
+  api.reply = { ...done, is_default: false, active_prompt: candidate };
+  await click(".optimization-card:last-child .primary-action");
+  assert.deepEqual(api.calls.at(-1), ["/prompt-optimization/runs/run-1/apply", "POST", {}]);
+  assert.equal(get(".optimization-card pre").textContent, candidate);
+  api.reply = seed;
+  await click(".optimization-card .secondary-action");
+  assert.deepEqual(api.calls.at(-1), ["/prompt-optimization/reset", "POST", {}]);
+  assert.equal(get(".optimization-card pre").textContent, "seed");
+});
+
+test("a late GEPA poll cannot replace a cancellation or restart polling after leaving", async t => {
+  const { api, get, click, flush } = await openOptimization(t, { ...seed, job: running });
+  let finish;
+  api.reply = new Promise(resolve => { finish = resolve; });
+  const stale = api.poll()();
+  api.reply = { ...seed, job: { ...running, status: "cancelling" } };
+  await click(".optimization-card .secondary-action");
+  assert.deepEqual(api.calls.at(-1), ["/prompt-optimization/runs/run-1/cancel", "POST", {}]);
+  finish(done);
+  await stale;
+  await flush();
+  assert.match(get(".optimization-card").textContent, /正在停止/);
+  assert.equal(get(".optimization-card .secondary-action").disabled, true);
+  await click(".knowledge-views button:first-child");
+  assert.equal(api.poll(), null);
+});
+
+test("GEPA blocks unavailable runs and candidates that regress on held-out questions", async t => {
+  const { api, click, get, window } = await openOptimization(t, { ...seed, available: false, unavailable_reason: "缺少配置" });
+  assert.match(get(".optimization-card [role=alert]").textContent, /缺少配置/);
+  assert.equal(get(".optimization-card .primary-action").disabled, true);
+  api.reply = { ...done, job: { ...done.job, result: { ...result, best_test_score: .5 } } };
+  await click(".prompt-optimization .section-head button");
+  assert.match(get(".optimization-card:last-child").textContent, /留出集准确率下降/);
+  assert.equal(window.document.querySelector(".optimization-card:last-child .primary-action"), null);
+});

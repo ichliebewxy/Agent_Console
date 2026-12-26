@@ -4,13 +4,31 @@ from typing import List, Literal, Optional, TypedDict
 from pydantic import BaseModel, Field
 
 
-GRADE_PROMPT = (
-    "You are a grader assessing relevance of a retrieved document to a user question.\n"
-    "Here is the retrieved document:\n\n{context}\n\n"
-    "Here is the user question: {question}\n"
+DEFAULT_GRADE_RULE = (
     "If the document contains keywords or semantic meaning related to the question, "
-    "grade it as relevant. Give a binary score 'yes' or 'no'."
+    "grade it as relevant."
 )
+
+
+def grade_prompt(question: str, context: str, rule: str) -> str:
+    """Only the relevance rule varies between candidates."""
+    return (
+        "You are a grader assessing relevance of a retrieved document to a user question.\n"
+        f"Here is the retrieved document:\n\n{context}\n\n"
+        f"Here is the user question: {question}\n"
+        f"{rule} Give a binary score 'yes' or 'no'.\n"
+        "Return exactly one word: yes or no."
+    )
+
+
+def parse_grade(response) -> str:
+    """Only an explicit 'no' may discard evidence during query expansion."""
+    content = getattr(response, "content", response)
+    if isinstance(content, list):
+        parts = (item.get("text") if isinstance(item, dict) else item for item in content)
+        content = "".join(part for part in parts if isinstance(part, str))
+    score = str(content or "").strip().lower().rstrip(".。!！")
+    return score if score in {"yes", "no"} else "unknown"
 
 
 class GradeDocuments(BaseModel):

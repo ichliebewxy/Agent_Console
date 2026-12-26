@@ -16,14 +16,23 @@ def build_chat_model(
     *,
     temperature: float = 0.0,
     stream_usage: bool = True,
+    timeout: float | None = None,
+    max_retries: int | None = None,
 ):
     """Build a DeepSeek-backed LangChain chat model."""
+    options = {}
+    if timeout is not None:
+        options["timeout"] = timeout
+    if max_retries is not None:
+        options["max_retries"] = max_retries
     return init_chat_model(
         model=model_name,
         model_provider="deepseek",
         api_key=CHAT_API_KEY,
-        base_url=CHAT_BASE_URL,
+        # ChatDeepSeek builds both clients from api_base, not the inherited base_url.
+        api_base=CHAT_BASE_URL,
         temperature=temperature,
         stream_usage=stream_usage,
         callbacks=[UsageCallback(model_name)],
+        **options,
     )

@@ -23,6 +23,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 ## 目录
 
 - [核心亮点](#核心亮点)
+- [GEPA 提示词优化](#gepa-提示词优化)
 - [Goal 模式与循环熔断](#goal-模式与循环熔断)
 - [工具重试与历史分叉](#工具重试与历史分叉)
 - [运行指标与费用估算](#运行指标与费用估算)
@@ -53,6 +54,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 | 分层 RAG | 文档生成 L1/L2 父块和 L3 叶子块；叶子块入 Milvus，父块保存在本地 DocStore，检索时自动向上合并上下文。 |
 | 混合检索 | BGE-M3 dense embedding + BM25 sparse embedding + Milvus Hybrid Search + RRF 融合，可选接入 rerank API。 |
 | 查询扩展 | 初始召回相关性不足时，LangGraph 自动选择 Step-back、HyDE 或 complex 策略再次召回。 |
+| [GEPA 提示词优化](#gepa-提示词优化) | 根据公开样例的判分错误改写知识库相关性规则，对比候选，手动启用或恢复。 |
 | `.doc` 兼容 | `.docx` 走 OpenXML；旧版二进制 `.doc` 在 Windows 优先使用 Word COM，并降级到 LibreOffice/antiword。中文路径会先复制到 ASCII 临时路径。 |
 | 运行文件夹 | 可以选择服务所在电脑的本地文件夹，直接运行命令和编辑文件；也可以不选文件夹，使用独立的 `agent_workspace/sessions/<session-key>/`。下载产物保存在当前工作目录的 `deliverables/`。 |
 | 工具权限 | 会话默认采用宽松权限，允许绝对路径、父目录访问、常规本地命令与 shell 组合；可切换为受限权限或 Docker 命令隔离，另可勾选命令与文件写入逐次审批。系统破坏类命令和高风险 OpenCLI 仍被拦截。 |
@@ -62,6 +64,26 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 | 调用上限 | 每次请求共享 100 轮 Agent 模型调用预算。工具调用另有默认 250 次上限，工作流每次执行步骤时重置工具预算。 |
 | Durable Plan-and-Execute | 默认在托管会话中为多步骤请求或带验收条件的普通请求启用工作流。每个 run 使用独立 `thread_id` 和 SQLite 检查点。选择本地文件夹或进入 Goal 模式时由主 Agent 直接执行。 |
 | 分范围记忆（mem0） | 每个会话独立选择用户、项目、会话记忆的读取范围与默认写入范围。 |
+
+## GEPA 提示词优化
+
+知识库首轮检索后，判分模型决定保留哪些证据。打开 **知识库 → GEPA 提示词优化**，可用 [GEPA](https://github.com/gepa-ai/gepa) 改进这一步的相关性判断规则。主 Agent 的系统提示、工具权限和检索索引保持不变。
+
+1. 使用 Python 3.12–3.14 执行 `uv sync --frozen`，按[部署说明](#完整部署步骤)配置 `CHAT_API_KEY` 并启动服务。判分用 `GRADE_MODEL`，反思用 `GEPA_REFLECTION_MODEL`，两者共用 `CHAT_BASE_URL`。
+2. 展开查看当前规则，选择 1–10 轮，确认调用上限后点「开始优化」。**会产生模型请求，可能收费**。默认 3 轮最多 75 次，1 轮最多 41 次。关闭页面后任务继续运行。点「停止优化」后，已发出的请求可能仍会计费，后续请求停止。
+3. 对照起始版本和候选的规则、来源及两组分数。验证集准确率严格提高、留出集准确率未下降且起始规则仍有效时，可手动「启用最佳提示词」。确认后对所有会话的后续检索立即生效。点「恢复内置提示词」即可撤销。
+
+**判分依据**　[样本构造](evals/gepa_cases.py)复用 [32 道公开手册题](evals/manuals/cases.json)与[存档](evals/manuals/results.json)中的混合检索加父块 Top 5。命中至少一条标注证据就应判 `yes`，因为 `no` 会丢弃整批原始片段。例如 M04 只命中两条中的一条，也应保留。无答案题应判 `no`。按单证据、双证据、无答案分层，16 题训练、8 题验证、8 题留出。判分准确率只反映这批样本上的证据判断，不能据此推断最终回答质量。
+
+**搜索过程**　[适配器](backend/grade_rules.py)使用与线上相同的提示拼接和输出解析。GEPA 从逐题验证得分形成的 Pareto 前沿选择父候选，将最多 4 道训练题的片段、预测、预期和反馈交给反思模型。新规则先在同一小批次上与父版本比较，严格改进才进入整组验证。搜索结束后只用留出集检查起始版本和验证集最佳版本。每轮最多 4 次父版本判分、1 次反思、4 次新版本判分、8 次验证，另有起始验证 8 次和留出判分最多 16 次。全对的小批次可以跳过改写。
+
+优化任务只向配置的模型发送判分规则、公开题目、手册片段及评测反馈，不读取会话历史或用户上传文档。采用单进程服务，每次仅运行一项任务，最近一次评测结果在新任务开始或服务重启时清除。已启用规则单独保存在本地。
+
+**用于其他文本**　[Python 入口](backend/prompt_optimizer.py) `optimize_text` 接收三组互不重叠的样本、评分函数 `evaluate(候选文本, 样本)` 和反思函数 `reflect(提示词)`。评分函数返回 0–1 分及反馈字典，反思函数返回新文本。自定义调用方控制模型和费用，返回结果仅供比较。[离线示例](evals/test_gepa_optimizer.py)使用固定响应运行真实 GEPA 引擎，以下命令无需模型密钥或 Milvus。
+
+```powershell
+uv run --frozen python -B -m pytest -q evals/test_gepa_cases.py evals/test_gepa_optimizer.py backend/tests/test_prompt_optimization.py
+```
 
 ## Goal 模式与循环熔断
 
@@ -660,6 +682,7 @@ description: What it does and when the specialist should use it.
 | 路径 | 内容 | 是否提交 |
 | --- | --- | --- |
 | `data/documents/` | 上传后保存的原始文档。 | 否，通常加入 Git 忽略。 |
+| `data/grade_rule.txt` | 已确认启用的知识库判分规则，恢复内置版本时移除。 | 否。 |
 | `data/parent_chunks.json` | L1/L2 父块 DocStore。 | 否。 |
 | `data/bm25_state.json` | 默认稀疏词表、编码版本和文档频率，需与对应集合一起备份。 | 否。 |
 | `data/document_versions.sqlite3` | 活动文档版本指针和待清理记录。 | 否。 |
@@ -853,8 +876,9 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 | `CHAT_MODEL` | `deepseek-v4-flash` | 主 Agent 对话模型。 |
 | `CHAT_API_KEY` | 空 | 主模型和查询扩展所需 Key。 |
 | `MODEL_PRICES_PER_MILLION` | 空 | 每个模型每百万输入和输出 token 的单价映射，参见[计量示例](#运行指标与费用估算)。 |
-| `CHAT_BASE_URL` | `https://api.deepseek.com` | OpenAI-compatible 模型服务地址。 |
+| `CHAT_BASE_URL` | `https://api.deepseek.com` | OpenAI-compatible 模型服务地址。未设置时优先沿用 `DEEPSEEK_API_BASE`。 |
 | `GRADE_MODEL` | `deepseek-v4-flash` | RAG 文档相关性评分模型。 |
+| `GEPA_REFLECTION_MODEL` | 同 `CHAT_MODEL` | 手动优化知识库判分规则时用来分析错误、提出修改的模型。 |
 | `QUERY_EXPANSION_MODEL` | `CHAT_MODEL` | Step-back/HyDE/路由模型。 |
 | `AGENT_TOOL_CALL_LIMIT` | `250` | 单次 Agent 执行的工具调用上限；同时影响 LangGraph recursion limit，与 100 轮 Agent 循环熔断独立。 |
 | `PLAN_EXECUTE_ENABLED` | `true` | 为托管会话中带检查条件或多步骤的普通请求启用持久化工作流。 |
@@ -927,6 +951,11 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 | `POST` | `/chat` | 非流式对话，返回 `response`、`artifacts` 和可用的 `acceptance`、`workflow`、`metrics`、`rag_trace`。 |
 | `POST` | `/chat/stream` | SSE 流式对话，事件见上文。 |
 | `GET` | `/documents` | 列出 Milvus 中按文件聚合的文档和叶子 chunk 数。 |
+| `GET` | `/prompt-optimization` | 查询可用性、当前规则和最近一次任务的进度或结果。 |
+| `POST` | `/prompt-optimization/runs` | 以当前规则开始优化，提交 `{"rounds": 3}`，返回 `job.id`。 |
+| `POST` | `/prompt-optimization/runs/{id}/cancel` | 提交 `{}` 停止当前任务。 |
+| `POST` | `/prompt-optimization/runs/{id}/apply` | 提交 `{}` 启用当前任务的最佳规则。 |
+| `POST` | `/prompt-optimization/reset` | 提交 `{}` 恢复内置判分规则。 |
 | `POST` | `/documents/upload` | 上传并解析文档、生成向量、写入 Milvus。单文件上限 50MB。 |
 | `DELETE` | `/documents/{filename}` | 删除同名 Milvus 向量和父块；当前接口不会自动删除 `data/documents` 下的原始文件。 |
 | `GET` | `/sessions/{user_id}` | 获取用户会话列表。 |
