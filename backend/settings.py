@@ -44,8 +44,9 @@ def env_path(name: str, default: Path) -> Path:
 
 CHAT_MODEL = env("CHAT_MODEL", "deepseek-v4-flash")
 CHAT_API_KEY = env("CHAT_API_KEY")
-CHAT_BASE_URL = env("CHAT_BASE_URL", "https://api.deepseek.com")
+CHAT_BASE_URL = env("CHAT_BASE_URL") or env("DEEPSEEK_API_BASE") or "https://api.deepseek.com"
 GRADE_MODEL = env("GRADE_MODEL", "deepseek-v4-flash")
+GEPA_REFLECTION_MODEL = env("GEPA_REFLECTION_MODEL", CHAT_MODEL)
 
 DASHSCOPE_MCP_API_KEY = env("DASHSCOPE_MCP_API_KEY")
 MCP_DISCOVERY_TIMEOUT = env_int("MCP_DISCOVERY_TIMEOUT", 30)

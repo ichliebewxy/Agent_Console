@@ -12,6 +12,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from langchain_core.tools import tool
 
+import chat_models
 from core_tools import (
     CORE_TOOLS,
     _safe_path,
@@ -24,6 +25,20 @@ from core_tools import (
 from mcp_config_service import MCPServerStore
 from mcp_service import discover_configured_mcp_tools
 from runtime_context import bind_runtime_context, session_files_dir
+
+
+class ChatModelTests(unittest.TestCase):
+    def test_optimization_respects_configured_endpoint_and_disables_retries(self):
+        endpoint = "http://127.0.0.1:1/test/v1"
+        with (
+            patch.object(chat_models, "CHAT_API_KEY", "test-only"),
+            patch.object(chat_models, "CHAT_BASE_URL", endpoint),
+        ):
+            model = chat_models.build_chat_model("grader", timeout=90, max_retries=0)
+        for client in (model.root_client, model.root_async_client):
+            self.assertEqual(str(client.base_url).rstrip("/"), endpoint)
+            self.assertEqual(client.max_retries, 0)
+            self.assertEqual(client.timeout, 90)
 
 
 class CoreLangChainToolTests(unittest.IsolatedAsyncioTestCase):

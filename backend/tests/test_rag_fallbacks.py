@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rag_expanded
 import rag_pipeline
 import retrieval_steps
+from rag_state import grade_prompt
 
 
 def chunk(key, **metadata):
@@ -38,6 +39,16 @@ class GradeFallbackTests(unittest.TestCase):
         self.rewrite_search = self.enterContext(
             patch.object(rag_expanded, "retrieve_documents")
         )
+
+    def test_graph_passes_the_active_rule_to_the_grader(self):
+        rule = "Require a concrete fact about {question}."
+        self.grader.return_value.invoke.return_value.content = "yes"
+        with patch.object(rag_pipeline, "active_rule", return_value=rule):
+            result = rag_pipeline.run_rag_graph("q")
+        self.grader.return_value.invoke.assert_called_once_with(
+            [{"role": "user", "content": grade_prompt("q", result["context"], rule)}]
+        )
+        self.assertEqual(result["rag_trace"]["grade_route"], "generate_answer")
 
     def test_only_explicit_negative_grades_discard_the_initial_evidence(self):
         for content, grade in (

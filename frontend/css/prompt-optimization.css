@@ -1,0 +1,67 @@
+.knowledge-views {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.knowledge-views button {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 2px 12px;
+  color: var(--muted);
+  font-size: .92rem;
+  font-weight: 600;
+}
+.knowledge-views button:hover, .knowledge-views [aria-pressed="true"] { color: var(--green-dark); }
+.knowledge-views [aria-pressed="true"] { border-bottom-color: var(--green); }
+
+.prompt-optimization, .optimization-card {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  font-size: .88rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.optimization-card {
+  gap: 12px;
+  padding: clamp(14px, 2vw, 22px);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.optimization-card h4, .optimization-card p { margin: 0; }
+.optimization-card h4 { font-size: 1rem; }
+.optimization-card p, .optimization-line span { color: var(--muted); }
+.prompt-optimization [role="alert"] { color: var(--coral); }
+.optimization-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.optimization-line select {
+  margin-left: 8px;
+  padding: 7px 10px;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.optimization-line progress { flex: 1 1 120px; accent-color: var(--green); }
+.optimization-card summary { cursor: pointer; font-weight: 600; }
+.optimization-card details { border-top: 1px solid var(--line); padding-top: 12px; min-width: 0; }
+.optimization-card summary b { margin-left: 6px; font-size: .8rem; color: var(--green); }
+.optimization-card pre {
+  white-space: pre-wrap;
+  font: .84rem/1.65 var(--font-mono);
+  padding: 12px 14px;
+  margin: 8px 0 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+.optimization-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  color: var(--green-dark);
+  font-size: .82rem;
+}
+.optimization-scores div { padding: 12px 16px; background: var(--success-bg); border-radius: var(--radius); }
+.optimization-scores strong { display: block; font-variant-numeric: tabular-nums; font-size: 1.15rem; }

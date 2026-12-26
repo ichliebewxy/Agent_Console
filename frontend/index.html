@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#122b22">
   <title>Agent Console</title>
   <link rel="icon" type="image/png" href="assets/agent-console-logo.png">
-  <link rel="stylesheet" href="style.css?v=views-1">
+  <link rel="stylesheet" href="style.css?v=gepa-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
@@ -166,7 +166,7 @@
         @refresh="refreshTasks" @select="selectTask" @open-session="loadSession"
         @recover="recoverWorkflow"></task-center>
 
-      <knowledge-panel v-show="activeView === 'knowledge'"
+      <knowledge-panel v-show="activeView === 'knowledge'" :active="activeView === 'knowledge'"
         :documents="documents" :documents-loading="documentsLoading" :load-documents="loadDocuments"
         @delete="deleteDocument" @notify="notify"></knowledge-panel>
 
@@ -253,7 +253,8 @@
   <script src="js/components/run-details.js?v=views-1"></script>
   <script src="js/components/chat-message.js?v=views-1"></script>
   <script src="js/components/task-center.js?v=views-1"></script>
-  <script src="js/components/knowledge-panel.js?v=views-1"></script>
+  <script src="js/components/prompt-optimization.js?v=gepa-1"></script>
+  <script src="js/components/knowledge-panel.js?v=gepa-1"></script>
   <script src="js/components/memory-panel.js?v=views-1"></script>
   <script src="js/components/runtime-config.js?v=views-1"></script>
   <script src="js/components/run-context.js?v=views-1"></script>
