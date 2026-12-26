@@ -4,6 +4,12 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 
 主 Agent 负责路由和工具调用，Skills 子 Agent 按需读取技能文档。托管工作区把规划、执行、验收、发布拆成可恢复步骤。每次发布都能对照实际下载文件，工具重试和历史分叉也能用故障脚本复现。
 
+**[最近更新 · PR #43](https://github.com/ichliebewxy/Agent_Console/pull/43)**
+
+- **知识库** 新增 [GEPA 提示词优化](#gepa-提示词优化)。可以比较新旧判分规则，确认后再启用。开发者也可用 [`optimize_text`](#用-python-优化其他文本) 接入自己的样本和评分函数。
+- **模型连接** 修复了共享 ChatDeepSeek 客户端忽略 `CHAT_BASE_URL` 的问题。使用自建服务或网关时，请在升级前核对[模型服务地址](#配置说明)。
+- **仓库清理** 移除了根目录的 `circuit.kicad_pcb`、`circuit.kicad_pro` 和 `circuit.kicad_sch`。
+
 **从结果读代码**　[评测协议与原始结果](evals/README.md) · [工作流恢复原理](#工具重试与历史分叉) · [检索与索引迁移](#稀疏索引版本与迁移) · [面试演示手卡](docs/agent-review/interview.md) · [近期面经与取样说明](docs/interviews/README.md)
 
 | 可以验证的问题 | 本地结果 | 入口 |
@@ -24,6 +30,7 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 
 - [核心亮点](#核心亮点)
 - [GEPA 提示词优化](#gepa-提示词优化)
+  - [用 Python 优化其他文本](#用-python-优化其他文本)
 - [Goal 模式与循环熔断](#goal-模式与循环熔断)
 - [工具重试与历史分叉](#工具重试与历史分叉)
 - [运行指标与费用估算](#运行指标与费用估算)
@@ -67,19 +74,60 @@ Agent Console 是一个面向本地可信环境的 LangChain 多 Agent + RAG 工
 
 ## GEPA 提示词优化
 
-知识库首轮检索后，判分模型决定保留哪些证据。打开 **知识库 → GEPA 提示词优化**，可用 [GEPA](https://github.com/gepa-ai/gepa) 改进这一步的相关性判断规则。主 Agent 的系统提示、工具权限和检索索引保持不变。
+知识库检索后，判分模型对**整批首轮片段**给出一次判断。判 `yes` 时直接用这批片段回答，判 `no` 时排除首轮结果并改写问题重新检索。[GEPA](https://github.com/gepa-ai/gepa) 根据判分错误改写相关性规则。主 Agent 的系统提示、工具权限和检索索引保持不变。
 
-1. 使用 Python 3.12–3.14 执行 `uv sync --frozen`，按[部署说明](#完整部署步骤)配置 `CHAT_API_KEY` 并启动服务。判分用 `GRADE_MODEL`，反思用 `GEPA_REFLECTION_MODEL`，两者共用 `CHAT_BASE_URL`。
-2. 展开查看当前规则，选择 1–10 轮，确认调用上限后点「开始优化」。**会产生模型请求，可能收费**。默认 3 轮最多 75 次，1 轮最多 41 次。关闭页面后任务继续运行。点「停止优化」后，已发出的请求可能仍会计费，后续请求停止。
-3. 对照起始版本和候选的规则、来源及两组分数。验证集准确率严格提高、留出集准确率未下降且起始规则仍有效时，可手动「启用最佳提示词」。确认后对所有会话的后续检索立即生效。点「恢复内置提示词」即可撤销。
+### 在控制台运行一次优化
 
-**判分依据**　[样本构造](evals/gepa_cases.py)复用 [32 道公开手册题](evals/manuals/cases.json)与[存档](evals/manuals/results.json)中的混合检索加父块 Top 5。命中至少一条标注证据就应判 `yes`，因为 `no` 会丢弃整批原始片段。例如 M04 只命中两条中的一条，也应保留。无答案题应判 `no`。按单证据、双证据、无答案分层，16 题训练、8 题验证、8 题留出。判分准确率只反映这批样本上的证据判断，不能据此推断最终回答质量。
+1. 使用 Python 3.12–3.14 执行 `uv sync --frozen`，按[部署说明](#完整部署步骤)配置 `CHAT_API_KEY` 并启动服务。打开 **知识库 → GEPA 提示词优化**，核对判分模型 `GRADE_MODEL`、反思模型 `GEPA_REFLECTION_MODEL` 和当前判分规则。
+2. 选择 1–10 轮，点「开始优化」并确认。**模型调用可能收费。** 首次可选 1 轮，最多调用 41 次。默认 3 轮最多 75 次。关闭页面后任务继续运行，重新进入可查看进度。点「停止优化」后不再发起新请求，已发出的请求可能仍会计费。
+3. 展开候选查看规则、来源和验证分。候选内容有变化、验证集准确率严格提高、留出集准确率未下降且当前规则仍与起始版本一致时，才可点「启用最佳提示词」。任务完成不会自动切换规则。
+4. 确认启用后，所有会话的后续检索立即使用新规则。点「恢复内置提示词」会移除 `data/grade_rule.txt`，回到随代码发布的默认规则。如需保留上一版自定义规则，请先另存。
 
-**搜索过程**　[适配器](backend/grade_rules.py)使用与线上相同的提示拼接和输出解析。GEPA 从逐题验证得分形成的 Pareto 前沿选择父候选，将最多 4 道训练题的片段、预测、预期和反馈交给反思模型。新规则先在同一小批次上与父版本比较，严格改进才进入整组验证。搜索结束后只用留出集检查起始版本和验证集最佳版本。每轮最多 4 次父版本判分、1 次反思、4 次新版本判分、8 次验证，另有起始验证 8 次和留出判分最多 16 次。全对的小批次可以跳过改写。
+每个服务进程同时只运行一项优化任务。请使用单进程部署，确保页面刷新后仍能查询同一任务。新任务开始或服务重启会清除上次评测结果，已启用的规则仍保存在本地。
 
-优化任务只向配置的模型发送判分规则、公开题目、手册片段及评测反馈，不读取会话历史或用户上传文档。采用单进程服务，每次仅运行一项任务，最近一次评测结果在新任务开始或服务重启时清除。已启用规则单独保存在本地。
+### 如何解读分数和调用次数
 
-**用于其他文本**　[Python 入口](backend/prompt_optimizer.py) `optimize_text` 接收三组互不重叠的样本、评分函数 `evaluate(候选文本, 样本)` 和反思函数 `reflect(提示词)`。评分函数返回 0–1 分及反馈字典，反思函数返回新文本。自定义调用方控制模型和费用，返回结果仅供比较。[离线示例](evals/test_gepa_optimizer.py)使用固定响应运行真实 GEPA 引擎，以下命令无需模型密钥或 Milvus。
+优化使用 [32 道公开手册题](evals/manuals/cases.json)和[检索存档](evals/manuals/results.json)中混合检索加父块的前 5 个片段。配置的模型会收到判分规则、公开题目、片段或训练反馈。优化任务不读取会话历史或用户上传文档。
+
+[样本构造脚本](evals/gepa_cases.py)按单证据、双证据、无答案分层。命中至少一条标注证据就应判 `yes`，例如 [M04](evals/manuals/RANKS.md#双证据) 只命中两条中的一条，也应保留。无答案题应判 `no`。无法解析的输出计为判错。
+
+| 样本 | 用途 | 模型调用上限 |
+| --- | --- | --- |
+| 训练集 16 题 | 每轮取 4 题，将片段、判分、预期和反馈交给反思模型，用同一批题比较新旧规则。 | 每轮 4 次原规则判分、1 次反思、4 次新规则判分 |
+| 验证集 8 题 | 起始规则先跑一遍。新规则在训练小批次上严格提高后，才进入整组验证。 | 起始 8 次，每轮最多再加 8 次 |
+| 留出集 8 题 | 搜索结束后复核起始规则和验证集最佳规则。若起始规则胜出，只测一次。 | 总计最多 16 次 |
+
+GEPA 根据逐题验证分维护 Pareto 前沿，从中选择下一轮要改写的规则。训练小批次全对时可跳过改写，因此实际调用次数可能低于 `24 + 17 × 轮数`。优化任务对每次模型请求设置 90 秒超时，关闭客户端自动重试。
+
+验证集和留出集各 8 题，一道题就会让准确率变化 12.5 个百分点。分数只衡量这批题的证据判断，不能据此推断最终回答质量。[离线回归](evals/test_gepa_optimizer.py)使用真实 GEPA 引擎和固定模型响应，仅验证搜索与选优流程。
+
+### 用 Python 优化其他文本
+
+在仓库根目录运行下面的示例。它用固定的反思回复模拟一次按钮文案改写，无需密钥、网络或 Milvus，也不会修改知识库规则。
+
+```python
+from backend.prompt_optimizer import optimize_text
+
+def evaluate(text, required):
+    hit = required in text
+    return float(hit), {"要求包含": required, "实际文案": text, "符合要求": hit}
+
+result = optimize_text(
+    "下载",
+    train=["CSV"],
+    validation=["下载 CSV"],
+    test=["下载"],
+    evaluate=evaluate,
+    reflect=lambda prompt: "下载 CSV",
+    rounds=1,
+)
+best = result["candidates"][result["best_index"]]
+print(best["prompt"], best["validation_score"])  # 下载 CSV 1.0
+```
+
+接入自己的任务时，给 [`optimize_text`](backend/prompt_optimizer.py) 提供互不重叠的训练、验证和留出样本。`evaluate` 返回 0–1 分和反馈字典，`reflect` 接收包含训练反馈的提示词并返回候选文本。自定义函数的模型调用和费用由调用方控制。
+
+在仓库根目录执行以下命令可离线检查样本划分、候选选择、调用预算和规则恢复。
 
 ```powershell
 uv run --frozen python -B -m pytest -q evals/test_gepa_cases.py evals/test_gepa_optimizer.py backend/tests/test_prompt_optimization.py
@@ -208,6 +256,9 @@ flowchart LR
   User[用户 / Vue 控制台] -->|HTTP + SSE| FastAPI[FastAPI 应用]
   FastAPI --> Chat[Chat 路由]
   FastAPI --> KBAPI[文档路由]
+  FastAPI -->|手动启动| GEPA[GEPA 提示词优化]
+  Samples[公开手册题与检索存档] --> GEPA
+  GEPA -->|用户确认启用| Rule[知识库判分规则]
   FastAPI --> ConfigAPI[运行配置路由]
   FastAPI --> SessionAPI[会话与 Artifact 路由]
 
@@ -225,6 +276,7 @@ flowchart LR
   SkillAgent --> SessionFS[当前会话工作区]
 
   RAGTool --> RAG[LangGraph RAG pipeline]
+  Rule --> RAG
   RAG --> Embed[BGE-M3 dense + BM25 sparse]
   Embed --> Milvus[Milvus standalone]
   RAG --> ParentStore[parent_chunks.json]
@@ -304,14 +356,19 @@ flowchart TD
   Hybrid --> RRF[RRF 融合]
   RRF --> Merge[auto-merging: L3 -> L2 -> L1]
   Merge --> Rerank[可选 rerank]
-  Rerank --> Grade[相关性评分]
-  Grade -->|通过| Answer[交给模型生成]
-  Grade -->|不足/无结果| Expand[Step-back / HyDE / complex]
+  Rerank -->|有片段| Grade[按当前规则对整批片段判分]
+  Rerank -->|无片段| Expand[Step-back / HyDE / complex]
+  Grade -->|yes| Answer[交给模型生成]
+  Grade -->|no 排除首轮结果| Expand
+  Grade -->|输出无法解析 保留首轮结果| Expand
+  Grade -->|模型未配置或调用失败| Answer
   Expand --> Fusion[扩展召回与跨分支 RRF]
   Fusion --> Original[按原问题可选重排后交给模型]
 ```
 
 同名文档更新时，先暂存并解析，按独立版本写入 `data/documents/.versions/<version>/<filename>`、Milvus 叶子块和本地父块。成功后更新 SQLite 活动版本指针，检索与文档列表按该指针过滤。切换前失败仍能使用旧版本，清理失败会登记为待处理。支持格式为 `.pdf`、`.docx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`、`.csv`、`.txt`。
+
+排查[判分规则](#gepa-提示词优化)是否生效时，同时看 `rag_trace.grade_score` 和 `rag_trace.grade_route`。模型输出无法解析时，`unknown` 配合 `rewrite_question` 表示保留首轮片段并扩展检索。未配置判分模型时，`unknown` 配合 `generate_answer` 表示直接使用首轮片段。模型调用异常时会记录 `error` 并保留首轮片段。
 
 `rag_trace.retrieval_mode` 可以区分下面几种情况。
 
@@ -526,6 +583,7 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `backend/schemas.py` | Pydantic 请求/响应模型，约束聊天、文档、MCP、Skill、会话和 Artifact 数据结构。 |
 | `backend/routes_chat.py` | `/chat` 和 `/chat/stream`；将模型异常转换为 HTTP/SSE 错误。 |
 | `backend/routes_documents.py` | 文档上传、列表、删除；扩展名/文件名/50MB 校验、staging、解析和 Milvus 写入。 |
+| [`backend/routes_optimization.py`](backend/routes_optimization.py) | 管理 GEPA 任务、模型调用上限、停止请求、规则启用与恢复。 |
 | `backend/routes_config.py` | MCP/Skill 增删、配置刷新和主 Agent 热重载。 |
 | `backend/routes_sessions.py` | 历史会话列表、消息读取和会话删除；删除时同步清理会话工作区。 |
 | `backend/routes_runs.py` | 工作流状态、检查点历史、人工恢复和回滚/分叉 API。 |
@@ -544,7 +602,8 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `backend/chat_history.py` | 转换消息角色、写入原始历史与回复元数据，异步提交长期记忆。 |
 | `backend/goal_commands.py`、`goal_evaluation.py`、`goal_mode.py` | 分别处理目标指令和状态、独立判分、续轮与熔断。 |
 | `backend/context_budget.py`、`context_compaction.py`、`tool_result_compaction.py` | 分别负责长度计算和分批摘要、历史压缩与约束引用、工具输出归档与模型重试。 |
-| `backend/chat_models.py` | 统一的 DeepSeek LangChain 聊天模型工厂，主 Agent、RAG 评分/路由与查询扩展共用。 |
+| `backend/chat_models.py` | 主 Agent、RAG 判分和路由、查询扩展与 GEPA 共用的模型工厂。通过 `api_base` 为 ChatDeepSeek 设置服务地址。 |
+| [`backend/prompt_optimizer.py`](backend/prompt_optimizer.py) | 提供通用 `optimize_text`，连接 GEPA、评分函数和反思模型，返回候选、父版本及分数。 |
 | `backend/agent_prompt.py` | 主 Agent 和 Skills subagent 的系统提示词、委派原则、工具使用规范和安全要求。 |
 | `backend/core_tools.py` | 主 Agent 固定工具：`bash`、`read_file`、`write_file`、`edit_file`、`glob`，以及只审查不执行的 `review`。 |
 | `backend/workspace_tools.py` | 旧工作区工具兼容层：列出、读取和写入会话目录文件。新代码优先使用 `core_tools.py`。 |
@@ -596,7 +655,9 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `backend/milvus_client.py` | 创建/检查 Milvus collection、插入、查询、Hybrid Search、删除、超时和 `closed channel` 自动重连。 |
 | `backend/milvus_writer.py` | 将叶子块生成向量并批量写入 Milvus。 |
 | `backend/parent_chunk_store.py` | 将 L1/L2 父块保存到本地 `data/parent_chunks.json`，供 auto-merging 回溯。 |
-| `backend/rag_state.py` | LangGraph RAG 状态结构和文档上下文格式化。 |
+| `backend/rag_state.py` | 定义 RAG 状态和内置规则。在线检索与 GEPA 评测共用提示词拼接和判分解析逻辑。 |
+| [`backend/grade_rules.py`](backend/grade_rules.py) | 构造判分反馈，校验规则并原子保存已启用的版本。 |
+| [`evals/gepa_cases.py`](evals/gepa_cases.py) | 从公开手册和已核验的检索存档生成判分标签，按题号划分三组样本。 |
 | `backend/rag_pipeline.py` | 初始召回、相关性评分、查询改写、扩展召回和最终 trace 的 LangGraph 主图。 |
 | `backend/rag_expanded.py` | 扩展分支召回、RRF 融合、按原问题重排及部分失败处理。 |
 | `backend/rag_reindex.py` | 预检并按需在新集合和词表上重建稀疏索引。 |
@@ -622,6 +683,7 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `frontend/js/components/run-context.js`、`task-center.js` | 分别显示当前任务上下文、跨会话任务列表及详情。 |
 | `frontend/js/components/runtime-config.js`、`memory-panel.js` | 运行配置和记忆管理的表单、列表与交互事件。 |
 | `frontend/js/knowledge.js`、`components/knowledge-panel.js` | 前者查询和删除文档，后者校验文件、上传并展示进度。 |
+| [`frontend/js/components/prompt-optimization.js`](frontend/js/components/prompt-optimization.js)、`frontend/css/prompt-optimization.css` | 知识库中的 GEPA 页签、进度轮询、候选对比和启用确认。 |
 | `frontend/js/config.js` | MCP/Skill 配置中心、刷新 catalog、添加/删除配置。 |
 | `frontend/js/markdown.js` | 渲染 Markdown、净化 HTML 与高亮代码。 |
 | `frontend/js/formatters.js` | 整理来源、工具调用分组、文件图标和大小。 |
@@ -647,7 +709,10 @@ Windows 下 URL 中的 `&` 是 `cmd.exe` 的命令分隔符；通过 Bash 执行
 | `backend/tests/test_artifacts.py` | Artifact token、路径隔离、符号链接和下载边界。 |
 | `backend/tests/test_config_service.py` | 配置加载、默认 Bash 权限、脱敏和持久化。 |
 | `backend/tests/test_document_loader.py` | 多格式文档解析、分层切块和 `.doc`/`.docx` 分流。 |
-| `backend/tests/test_langchain_runtime.py` | LangChain 模型/工具装配的运行时行为。 |
+| `backend/tests/test_langchain_runtime.py` | LangChain 模型与工具装配，同步和异步客户端的实际服务地址、超时及重试设置。 |
+| `evals/test_gepa_cases.py`、`evals/test_gepa_optimizer.py` | 样本隔离、判分标签、真实 GEPA 搜索、留出集复核和自定义文本任务。 |
+| `backend/tests/test_prompt_optimization.py`、`backend/tests/test_rag_fallbacks.py` | 任务并发、取消、预算、启用条件、规则持久化与检索路由。 |
+| `frontend/tests/page-components.test.cjs` | 从 Vue 页面入口验证调用预算、停止任务、候选展示和规则切换。 |
 | `backend/tests/test_local_runtime_service.py` | 本地命令超时、输出截断、环境和会话目录。 |
 | `backend/tests/test_routes_documents.py` | 文件名校验、50MB 限制、staging 和失败时保留旧源文件。 |
 | `backend/tests/test_skill_service.py` | Skill frontmatter、catalog、正文/资源加载和路径逃逸防护。 |
@@ -701,7 +766,7 @@ description: What it does and when the specialist should use it.
 ### 必需组件
 
 - Windows 10/11、Linux 或 macOS。
-- Python 3.12 或更高版本。
+- Python 3.12 或更高版本。使用 GEPA 0.1.4 时请选择 Python 3.12–3.14。
 - [uv](https://docs.astral.sh/uv/)；用于创建虚拟环境和按 `uv.lock` 安装依赖。
 - Docker Desktop 或 Docker Engine + Compose v2；仅用于 Milvus 依赖服务。
 - 可访问模型服务的 API Key：至少需要 `CHAT_API_KEY`；如果使用高德 MCP，需要 `DASHSCOPE_MCP_API_KEY`。
@@ -749,6 +814,8 @@ CHAT_API_KEY=你的对话模型Key
 ```
 
 `CHAT_MODEL` 和 `CHAT_BASE_URL` 已有可用默认值，仅在切换模型或服务商时覆盖。`.env.example` 只保留必填凭据、可选集成和少量常用覆盖项；完整默认值集中在 `backend/settings.py`。
+
+共享 ChatDeepSeek 客户端按 `CHAT_BASE_URL` → `DEEPSEEK_API_BASE` → `https://api.deepseek.com` 的顺序使用第一个非空地址。修改后重启服务。使用自建网关时，请确认它同时支持判分模型与反思模型。
 
 生产环境还应设置一枚长随机字符串：
 
@@ -844,6 +911,7 @@ Invoke-WebRequest http://127.0.0.1:8080
 Invoke-WebRequest http://127.0.0.1:8080/docs
 Invoke-RestMethod http://127.0.0.1:8080/runtime-config
 Invoke-RestMethod http://127.0.0.1:8080/documents
+Invoke-RestMethod http://127.0.0.1:8080/prompt-optimization
 ```
 
 浏览器打开 <http://127.0.0.1:8080>，依次检查：
@@ -855,7 +923,7 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 
 ### 8. 首次知识库入库
 
-1. 打开“知识库”页，选择不超过 50MB 的文件。
+1. 打开「知识库 → 文档管理」，选择不超过 50MB 的文件。
 2. 支持 PDF、`.docx`、`.doc`、PPT/PPTX、Excel/XLSX、CSV、TXT。
 3. 点击“入库”，等待解析、embedding 和 Milvus 写入完成。
 4. 在文档列表确认 chunk 数量，再回到对话页提问并检查引用片段。
@@ -992,6 +1060,12 @@ Invoke-RestMethod http://127.0.0.1:8080/documents
 - 不要公开 OpenCLI daemon 端口，不要把 `backend/mcp_servers.json` 中的真实 token 提交到 Git。
 
 ## 常见问题与排障
+
+### GEPA 无法启动或启用候选
+
+- **「开始优化」不可用**　查看 `GET /prompt-optimization` 返回的 `unavailable_reason`。确认 Python 版本、GEPA 依赖、密钥和模型名。该接口只读本地状态，`available: true` 不保证密钥有效或模型服务可达。
+- **启动后失败**　检查 `job.error`、模型服务地址和网关支持的模型名。失败的任务不会改动当前判分规则。
+- **没有「启用最佳提示词」按钮**　先看两组分数及页面提示。验证集打平、留出集退步或规则内容相同都不能启用。若接口返回 409，刷新后核对当前任务和起始规则。
 
 ### 服务启动时报 embedding 维度不一致
 
